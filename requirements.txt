@@ -1,0 +1,28 @@
+# Narasi & Validasi
+google-genai>=1.0.0
+pydantic>=2.7.0
+python-dotenv>=1.0.1
+
+# Voice-Over & Subtitle
+edge-tts>=6.1.12
+faster-whisper>=1.0.3
+pysrt>=1.1.2
+
+# Kurasi Visual Lokal
+torch>=2.2.0
+torchvision>=0.17.0
+open-clip-torch>=2.24.0
+numpy>=1.26.0,<2.3.0
+
+# Pengolahan Media
+Pillow>=10.3.0
+opencv-python>=4.9.0
+tqdm>=4.66.0
+
+# Pengunduh Aset
+requests>=2.31.0
+yt-dlp>=2024.4.9
+
+# Studio Workbench (Web UI & WSGI Server)
+flask>=3.0.0
+waitress>=3.0.0

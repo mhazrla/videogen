@@ -1,0 +1,31 @@
+{
+  "episode_id": "ep00_smoke_test",
+  "title": "The Forgotten Calculators of Apollo",
+  "total_target_words": 280,
+  "chapters": [
+    {
+      "chapter_number": 1,
+      "title": "Human Computers of the Space Race",
+      "summary": "Before digital mainframes dominated NASA, teams of brilliant human mathematicians, predominantly women known as human computers, calculated complex orbital mechanics by hand. Their rigorous mathematical models laid the critical groundwork for the trajectory equations later required for the lunar mission.",
+      "target_words": 140,
+      "visual_keywords": [
+        "NASA human computers calculating room 1960s",
+        "women mathematicians working with slide rules",
+        "handwritten orbital mechanics equations chalkboard",
+        "Langley research center computers vintage photo"
+      ]
+    },
+    {
+      "chapter_number": 2,
+      "title": "The Apollo Guidance Computer Takes the Helm",
+      "summary": "As launch day approached, advanced digital hardware merged with human expertise to guide Apollo 11 safely through the vacuum of space. Inside mission control, engineers monitored the revolutionary onboard computer that ultimately saved the lunar landing from catastrophic overflow errors.",
+      "target_words": 140,
+      "visual_keywords": [
+        "Apollo mission control room 1969 screens",
+        "Apollo Guidance Computer hardware assembly",
+        "Saturn V rocket launchpad 1969",
+        "Margaret Hamilton MIT software engineer vintage"
+      ]
+    }
+  ]
+}

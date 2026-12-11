@@ -1,0 +1,262 @@
+"""Multi-Gemini API Key Pool with Priority Failover, Round-Robin, Cooldown, & Model Fallback."""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from typing import Any, Callable, Optional
+
+from google import genai
+from google.genai import types
+
+from studio.config import (
+    get_raw_enabled_keys,
+    get_raw_key_by_id,
+    list_keys,
+    load_settings,
+)
+
+logger = logging.getLogger(__name__)
+
+
+def _classify_error(exc: Exception) -> str:
+    msg = str(exc).lower()
+    if any(tok in msg for tok in ("401", "403", "api_key_invalid", "permission_denied", "unauthenticated")):
+        return "invalid_key"
+    if any(tok in msg for tok in ("429", "resource_exhausted", "quota", "rate limit", "too many requests")):
+        return "cooldown"
+    if any(tok in msg for tok in ("500", "502", "503", "504", "timeout", "timed out", "unavailable")):
+        return "cooldown"
+    if any(tok in msg for tok in ("404", "not_found", "is not supported", "no longer available")):
+        return "model_not_found"
+    return "transient"
+
+
+class GeminiKeyPool:
+    """Thread-safe pool managing multiple Gemini API keys and model fallbacks."""
+
+    def __init__(self, caller: Optional[Callable[..., str]] = None) -> None:
+        self._lock = threading.Lock()
+        self._cooldown_until: dict[str, float] = {}
+        self._invalid_keys: dict[str, str] = {}
+        self._stats: dict[str, dict[str, Any]] = {}
+        self._rr_cursor: int = 0
+        self._caller = caller or self._default_gemini_call
+
+    @staticmethod
+    def _default_gemini_call(
+        api_key: str,
+        model: str,
+        prompt: str,
+        system_prompt: str,
+        temperature: float,
+        json_mode: bool,
+    ) -> str:
+        client = genai.Client(api_key=api_key)
+        config_kwargs: dict[str, Any] = {"temperature": temperature}
+        if system_prompt:
+            config_kwargs["system_instruction"] = system_prompt
+        if json_mode:
+            config_kwargs["response_mime_type"] = "application/json"
+
+        resp = client.models.generate_content(
+            model=model,
+            contents=prompt,
+            config=types.GenerateContentConfig(**config_kwargs),
+        )
+        text = (resp.text or "").strip()
+        if not text:
+            raise RuntimeError("Gemini returned an empty response.")
+        return text
+
+    def has_enabled_keys(self) -> bool:
+        return len(get_raw_enabled_keys()) > 0
+
+    def reset_runtime_state(self, key_id: Optional[str] = None) -> None:
+        with self._lock:
+            if key_id:
+                self._cooldown_until.pop(key_id, None)
+                self._invalid_keys.pop(key_id, None)
+            else:
+                self._cooldown_until.clear()
+                self._invalid_keys.clear()
+
+    def _ordered_candidates(self) -> list[dict[str, Any]]:
+        keys = get_raw_enabled_keys()
+        if not keys:
+            return []
+        settings = load_settings()
+        mode = settings.get("routing_mode", "priority_failover")
+        now = time.time()
+
+        with self._lock:
+            available = [
+                k
+                for k in keys
+                if k["id"] not in self._invalid_keys
+                and self._cooldown_until.get(k["id"], 0.0) <= now
+            ]
+            if not available:
+                # If all keys are on cooldown (not permanently invalid), try the one whose cooldown expires soonest
+                non_invalid = [k for k in keys if k["id"] not in self._invalid_keys]
+                if non_invalid:
+                    non_invalid.sort(key=lambda k: self._cooldown_until.get(k["id"], 0.0))
+                    return non_invalid
+                return []
+
+            if mode == "round_robin":
+                start = self._rr_cursor % len(available)
+                self._rr_cursor += 1
+                return available[start:] + available[:start]
+            return available
+
+    def generate(
+        self,
+        prompt: str,
+        system_prompt: str = "",
+        temperature: float = 0.7,
+        json_mode: bool = False,
+    ) -> str:
+        settings = load_settings()
+        cooldown_sec = int(settings.get("cooldown_seconds", 60))
+        models = [settings.get("primary_model", "gemini-3.5-flash-lite")] + [
+            m for m in settings.get("fallback_models", []) if m
+        ]
+        # Deduplicate while preserving order
+        models = list(dict.fromkeys(models))
+
+        candidates = self._ordered_candidates()
+        if not candidates:
+            raise RuntimeError("No valid/enabled Gemini keys available in pool.")
+
+        last_err: Optional[Exception] = None
+        for key_entry in candidates:
+            kid = key_entry["id"]
+            klabel = key_entry.get("label", kid)
+            raw_key = key_entry["api_key"]
+
+            for model_name in models:
+                try:
+                    result = self._caller(
+                        raw_key,
+                        model_name,
+                        prompt,
+                        system_prompt,
+                        temperature,
+                        json_mode,
+                    )
+                    with self._lock:
+                        st = self._stats.setdefault(
+                            kid, {"success_count": 0, "error_count": 0, "last_error": ""}
+                        )
+                        st["success_count"] += 1
+                        st["last_error"] = ""
+                    return result
+                except Exception as exc:
+                    last_err = exc
+                    kind = _classify_error(exc)
+                    logger.warning(
+                        "Gemini pool key=%s model=%s failed (%s): %s",
+                        klabel,
+                        model_name,
+                        kind,
+                        exc,
+                    )
+                    with self._lock:
+                        st = self._stats.setdefault(
+                            kid, {"success_count": 0, "error_count": 0, "last_error": ""}
+                        )
+                        st["error_count"] += 1
+                        st["last_error"] = str(exc)[:180]
+
+                    if kind == "model_not_found":
+                        # Try next fallback model on the same key
+                        continue
+                    if kind == "invalid_key":
+                        with self._lock:
+                            self._invalid_keys[kid] = "Invalid or unauthorized key (401/403)"
+                        break
+                    if kind == "cooldown":
+                        with self._lock:
+                            self._cooldown_until[kid] = time.time() + cooldown_sec
+                        break
+                    # Transient error: try next key
+                    break
+
+        raise RuntimeError(f"All Gemini pool keys/models exhausted. Last error: {last_err}")
+
+    def test_key_health(self, key_id: str) -> dict[str, Any]:
+        entry = get_raw_key_by_id(key_id)
+        if not entry:
+            raise KeyError(f"Key id {key_id!r} not found.")
+
+        settings = load_settings()
+        model_name = settings.get("primary_model", "gemini-3.5-flash-lite")
+        t0 = time.perf_counter()
+        try:
+            reply = self._caller(
+                entry["api_key"],
+                model_name,
+                "Reply with exactly: OK",
+                "",
+                0.0,
+                False,
+            )
+            latency_ms = int(round((time.perf_counter() - t0) * 1000))
+            self.reset_runtime_state(key_id)
+            return {
+                "ok": True,
+                "key_id": key_id,
+                "model": model_name,
+                "latency_ms": latency_ms,
+                "message": f"Healthy ({reply[:30]})",
+            }
+        except Exception as exc:
+            latency_ms = int(round((time.perf_counter() - t0) * 1000))
+            kind = _classify_error(exc)
+            if kind == "invalid_key":
+                with self._lock:
+                    self._invalid_keys[key_id] = "Invalid or unauthorized key (401/403)"
+            return {
+                "ok": False,
+                "key_id": key_id,
+                "model": model_name,
+                "latency_ms": latency_ms,
+                "message": f"{kind}: {str(exc)[:160]}",
+            }
+
+    def get_pool_status(self) -> list[dict[str, Any]]:
+        """Return masked key list enriched with runtime health/cooldown status."""
+        keys = list_keys(masked=True)
+        now = time.time()
+        with self._lock:
+            for item in keys:
+                kid = item["id"]
+                st = self._stats.get(kid, {"success_count": 0, "error_count": 0, "last_error": ""})
+                item["success_count"] = st["success_count"]
+                item["error_count"] = st["error_count"]
+                item["last_error"] = st["last_error"]
+                if not item.get("enabled", True):
+                    item["runtime_status"] = "disabled"
+                    item["cooldown_remaining_sec"] = 0
+                elif kid in self._invalid_keys:
+                    item["runtime_status"] = "invalid"
+                    item["cooldown_remaining_sec"] = 0
+                elif self._cooldown_until.get(kid, 0.0) > now:
+                    item["runtime_status"] = "cooldown"
+                    item["cooldown_remaining_sec"] = int(round(self._cooldown_until[kid] - now))
+                else:
+                    item["runtime_status"] = "ready"
+                    item["cooldown_remaining_sec"] = 0
+        return keys
+
+
+_GLOBAL_POOL: Optional[GeminiKeyPool] = None
+
+
+def get_pool() -> GeminiKeyPool:
+    global _GLOBAL_POOL
+    if _GLOBAL_POOL is None:
+        _GLOBAL_POOL = GeminiKeyPool()
+    return _GLOBAL_POOL

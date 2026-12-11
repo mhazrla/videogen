@@ -1,0 +1,108 @@
+{
+  "episodes": [
+    "ep00_smoke_test",
+    "ep01_e2e_test",
+    "ep02_shorts_test"
+  ],
+  "asset_usage": {
+    "wikimedia_50107768.jpg": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_155130325.jpg": [
+      "ep00_smoke_test"
+    ],
+    "archive_0649_Television_Commercials_Color_Camera_Only_20_01_02_00.mp4": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_150425483.jpg": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_26002.jpg": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_20918423.jpg": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_3984038.jpg": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_6448924.jpg": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_83033991.jpg": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_19364851.jpg": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_6739626.jpg": [
+      "ep00_smoke_test"
+    ],
+    "archive_203239_Home_Movie_010956.mp4": [
+      "ep00_smoke_test"
+    ],
+    "archive_0171YourThriftHabits.mp4": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_43961824.jpg": [
+      "ep00_smoke_test"
+    ],
+    "wikimedia_121423132.jpg": [
+      "ep01_e2e_test"
+    ],
+    "wikimedia_145038319.jpg": [
+      "ep01_e2e_test"
+    ],
+    "wikimedia_38397816.jpg": [
+      "ep01_e2e_test"
+    ],
+    "archive_Safeguar1941.mp4": [
+      "ep01_e2e_test"
+    ],
+    "wikimedia_80327832.jpg": [
+      "ep01_e2e_test"
+    ],
+    "wikimedia_86698496.jpg": [
+      "ep01_e2e_test"
+    ],
+    "wikimedia_155545015.jpg": [
+      "ep01_e2e_test"
+    ],
+    "wikimedia_64347421.jpg": [
+      "ep01_e2e_test"
+    ],
+    "wikimedia_19337516.jpg": [
+      "ep01_e2e_test"
+    ],
+    "wikimedia_14676227.jpg": [
+      "ep01_e2e_test"
+    ],
+    "wikimedia_47387467.jpg": [
+      "ep02_shorts_test"
+    ],
+    "wikimedia_43989038.jpg": [
+      "ep02_shorts_test"
+    ],
+    "wikimedia_80016527.jpg": [
+      "ep02_shorts_test"
+    ],
+    "pixabay_131500.mp4": [
+      "ep02_shorts_test"
+    ],
+    "wikimedia_43988989.jpg": [
+      "ep02_shorts_test"
+    ],
+    "wikimedia_99592452.jpg": [
+      "ep02_shorts_test"
+    ],
+    "wikimedia_43988598.jpg": [
+      "ep02_shorts_test"
+    ],
+    "wikimedia_32049.jpg": [
+      "ep02_shorts_test"
+    ],
+    "pixabay_60615.jpg": [
+      "ep02_shorts_test"
+    ]
+  }
+}

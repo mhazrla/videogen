@@ -1,0 +1,19 @@
+{
+  "episode_id": "ep02_shorts_test",
+  "title": "The 1202 Alarm That Saved Apollo 11",
+  "total_target_words": 119,
+  "chapters": [
+    {
+      "chapter_number": 1,
+      "title": "The 1202 Alarm",
+      "summary": "Seconds before landing on the moon, a flashing 1202 computer error threatens to abort the Apollo 11 mission. Thanks to 24-year-old Jack Garman in Mission Control, the team realizes the computer is simply overloaded, not failing.",
+      "target_words": 119,
+      "visual_keywords": [
+        "Apollo 11 lunar module interior dashboard",
+        "NASA mission control room Houston 1969",
+        "Buzz Aldrin Neil Armstrong Apollo 11",
+        "Saturn V rocket launchpad 1969"
+      ]
+    }
+  ]
+}

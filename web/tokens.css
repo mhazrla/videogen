@@ -1,0 +1,33 @@
+/* Design Tokens — WCAG AA Dark & Light Themes */
+:root,
+[data-theme="dark"] {
+  --bg-app: #0e1117;
+  --bg-surface: #161b24;
+  --bg-elevated: #1e2532;
+  --text-primary: #f0f4f8;
+  --text-secondary: #9aa5b4;
+  --accent: #d6aa52;
+  --accent-hover: #e4bc69;
+  --accent-text: #11141b;
+  --border: #2a3241;
+  --status-ok: #2ea043;
+  --status-warn: #d29922;
+  --status-err: #f85149;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="light"] {
+  --bg-app: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ebeef3;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --accent: #a6751a;
+  --accent-hover: #8f6313;
+  --accent-text: #ffffff;
+  --border: #d1d5db;
+  --status-ok: #15803d;
+  --status-warn: #b45309;
+  --status-err: #b91c1c;
+  --shadow: 0 4px 14px rgba(17, 24, 39, 0.08);
+}

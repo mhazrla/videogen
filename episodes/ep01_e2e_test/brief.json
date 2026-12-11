@@ -1,0 +1,18 @@
+{
+  "episode_id": "ep01_e2e_test",
+  "title": "Mission Control: The Voices Behind Apollo 11",
+  "topic": "Inside NASA Houston Mission Control during the 1969 Apollo 11 descent, focusing on flight controllers, telemetry consoles, and Saturn V liftoff.",
+  "target_duration_minutes": 1.5,
+  "language": "en",
+  "voice": "en-US-AndrewNeural",
+  "tone": "serious, investigative documentary",
+  "era_context": "1960s NASA Space Race, Houston Mission Control, Apollo 11 Saturn V launch, vintage telemetry consoles",
+  "search_era_keywords": [
+    "Apollo 11 NASA 1969",
+    "Saturn V launch rocket",
+    "NASA mission control 1960s"
+  ],
+  "bgm_mood": "ambient documentary tension",
+  "include_subtitles": true,
+  "notes": "End-to-end Fase 5 test episode (~1.5 minutes) sharing Space Race vault to verify Anti-Repeat."
+}

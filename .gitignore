@@ -1,0 +1,33 @@
+# Python & Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+data/
+gemini_keys.json
+
+# Media Vault & Cache (ukuran besar)
+vault/media/*
+!vault/media/.gitkeep
+vault/quarantine/*
+!vault/quarantine/.gitkeep
+vault/clip_cache.npz
+
+# Episode Outputs & Work Artifacts
+episodes/*/work/
+episodes/*/*.wav
+episodes/*/*.mp4
+episodes/*/pipeline.log
+
+# Deliverable Archives
+reports/*.zip
+
+# OS & IDE
+Thumbs.db
+.DS_Store
+.vscode/

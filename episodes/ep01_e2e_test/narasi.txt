@@ -1,0 +1,8 @@
+At seven point four million pounds of thrust, the metal frame of the Saturn V behaves like a coiled spring. Inside the Mission Operations Control Room in Houston, twenty-four-year-old guidance officer Steve Bales watches his CRT screen flicker with incoming telemetry data. The clock at the front of the room is locked on zero six minutes and counting.
+
+Every engineer at the console holds a specific piece of the flight architecture. A single voltage drop in the Instrument Unit can trigger an immediate abort. When the ignition sequence begins at three point nine seconds, the roar does not just shake the launchpad in Florida; it hits the floorboards of Building Thirty with a low, mechanical thrum. As the vehicle clears the lightning mast, the room shifts from calculated anticipation to pure execution.
+
+
+One hundred miles above the moon, the lunar module Eagle begins its descent. Inside Mission Control in Houston, twenty-six-year-old computer guidance officer Steve Bales stares at his console. Suddenly, a yellow warning light flashes. A twelve-oh-two program alarm indicates the onboard computer is overloaded with radar data.
+
+Flight Director Gene Kranz demands an immediate answer. If the computer crashes, the spacecraft will plunge into the gray dust of the Sea of Tranquility. Bales and his back-room engineers have less than two seconds to evaluate the telemetry. They confirm the guidance system is coping with the overload. Bales calls out a go. The landing proceeds.

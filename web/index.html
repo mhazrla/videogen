@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Videogen Documentary Studio Workbench</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Videogen Documentary Studio</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="pool-pill" class="pill">Gemini Pool: ...</span>
+      <button id="theme-toggle" class="btn btn-sm" type="button">Light Mode</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" id="nav-tabs">
+    <button class="nav-tab active" data-tab="settings" type="button">Settings &amp; API Keys</button>
+    <button class="nav-tab" data-tab="trends" type="button">Trend Research</button>
+    <button class="nav-tab" data-tab="briefs" type="button">Brief Studio</button>
+    <button class="nav-tab" data-tab="workflow" type="button">Workflow</button>
+    <button class="nav-tab" data-tab="storyboard" type="button">Storyboard &amp; Assets</button>
+    <button class="nav-tab" data-tab="packaging" type="button">YouTube Packaging</button>
+  </nav>
+
+  <main class="container" id="tab-content"></main>
+
+  <aside class="job-drawer" id="job-drawer">
+    <div class="job-drawer-bar" id="job-drawer-toggle">
+      <div>
+        <strong>Background Jobs</strong>
+        <span id="job-summary" class="muted" style="margin-left: 10px;">Memuat...</span>
+      </div>
+      <span class="muted" id="job-drawer-arrow">▲ Buka</span>
+    </div>
+    <div class="job-drawer-body" id="job-drawer-body"></div>
+  </aside>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
