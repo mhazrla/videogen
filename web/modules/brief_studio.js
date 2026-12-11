@@ -20,6 +20,9 @@ export async function renderBriefStudioTab(container) {
   ]);
   const presets = presetsRes.presets || [];
   const voices = voicesRes.voices || [];
+  const geminiVoices = voicesRes.gemini_tts?.all || [];
+  const vocalTags = voicesRes.vocal_tags || [];
+  const ttsStylePresets = voicesRes.tts_style_presets || [];
   const episodes = epRes.episodes || [];
 
   let handoff = null;
@@ -102,7 +105,7 @@ export async function renderBriefStudioTab(container) {
               </select>
             </div>
             <div class="form-row">
-              <label for="bf-voice">Suara Voice-Over (edge-tts)</label>
+              <label for="bf-voice">Suara Edge-TTS (Default / Fallback)</label>
               <div style="display:flex; gap:6px;">
                 <select id="bf-voice">
                   ${voices.map((v) => `<option value="${v.id}">${v.label}</option>`).join("")}
@@ -110,6 +113,57 @@ export async function renderBriefStudioTab(container) {
                 <button id="preview-voice-btn" class="btn btn-sm" type="button">Preview</button>
               </div>
               <audio id="voice-preview-audio" controls style="width:100%; margin-top:6px; display:none;"></audio>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-elevated); padding:12px; border-radius:6px; margin-bottom:14px; border:1px solid var(--border);">
+            <div class="grid-2" style="gap:12px;">
+              <div class="form-row">
+                <label for="bf-tts-provider">TTS Provider</label>
+                <select id="bf-tts-provider">
+                  <option value="edge_tts">Edge TTS (Gratis, Cepat, Default)</option>
+                  <option value="gemini_tts">Gemini TTS (30 Suara, Gaya Bicara, Dialog)</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="bf-tts-mode">Mode Pembicara</label>
+                <select id="bf-tts-mode">
+                  <option value="single">Single Narrator</option>
+                  <option value="dialogue">2-Speaker Dialogue (Speaker 1 &amp; 2)</option>
+                </select>
+              </div>
+            </div>
+            <div id="gemini-tts-options" style="display:none;">
+              <div class="grid-2" style="gap:12px;">
+                <div class="form-row">
+                  <label for="bf-spk1-voice">Speaker 1 Voice (30 Gemini Voices)</label>
+                  <select id="bf-spk1-voice">
+                    ${geminiVoices.map((v) => `<option value="${v.id}" ${v.id === "Charon" ? "selected" : ""}>${v.label}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="bf-spk2-voice">Speaker 2 Voice (Dialogue)</label>
+                  <select id="bf-spk2-voice">
+                    ${geminiVoices.map((v) => `<option value="${v.id}" ${v.id === "Leda" ? "selected" : ""}>${v.label}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <label for="bf-tts-style">Speaking Style (opsional) + Preset Cepat</label>
+                <div style="display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+                  ${ttsStylePresets.map((sp) => `<button type="button" class="btn btn-sm style-chip" data-style="${sp.style}">${sp.label}</button>`).join("")}
+                </div>
+                <input id="bf-tts-style" type="text" placeholder="Contoh: Calm, authoritative 1960s archival documentary narrator">
+              </div>
+              <div class="form-row" style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
+                  <input id="bf-vocal-tags" type="checkbox" style="width:auto;"> Aktifkan Vocal Tags (<code>&lt;short pause&gt;</code>, <code>&lt;breath&gt;</code>)
+                </label>
+                <button id="preview-gemini-voice-btn" class="btn btn-sm" type="button">Preview Gemini Voice</button>
+              </div>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                ${vocalTags.map((t) => `<button type="button" class="btn btn-sm tag-chip" data-tag="${t}">${t}</button>`).join("")}
+              </div>
             </div>
           </div>
 
@@ -195,12 +249,50 @@ export async function renderBriefStudioTab(container) {
     const lang = document.getElementById("bf-lang").value;
     const res = await apiFetch("/api/briefs/voice-preview", {
       method: "POST",
-      body: JSON.stringify({ voice, lang }),
+      body: JSON.stringify({ voice, lang, provider: "edge_tts" }),
     });
     const audio = document.getElementById("voice-preview-audio");
     audio.src = res.url;
     audio.style.display = "block";
     audio.play();
+  });
+
+  const ttsProvEl = document.getElementById("bf-tts-provider");
+  const geminiOptsEl = document.getElementById("gemini-tts-options");
+  ttsProvEl.addEventListener("change", () => {
+    geminiOptsEl.style.display = ttsProvEl.value === "gemini_tts" ? "block" : "none";
+  });
+
+  container.querySelectorAll(".style-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById("bf-tts-style").value = btn.dataset.style;
+    });
+  });
+
+  container.querySelectorAll(".tag-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const hookEl = document.getElementById("bf-hook");
+      hookEl.value = `${hookEl.value} ${btn.dataset.tag}`.trim();
+    });
+  });
+
+  document.getElementById("preview-gemini-voice-btn").addEventListener("click", async () => {
+    const voice = document.getElementById("bf-spk1-voice").value;
+    const lang = document.getElementById("bf-lang").value;
+    const tts_style = document.getElementById("bf-tts-style").value.trim() || null;
+    const statusEl = document.getElementById("bf-gen-status");
+    try {
+      const res = await apiFetch("/api/briefs/voice-preview", {
+        method: "POST",
+        body: JSON.stringify({ voice, lang, provider: "gemini_tts", tts_style }),
+      });
+      const audio = document.getElementById("voice-preview-audio");
+      audio.src = res.url;
+      audio.style.display = "block";
+      audio.play();
+    } catch (err) {
+      statusEl.textContent = `Preview Gemini TTS gagal: ${err.message}`;
+    }
   });
 
   document.getElementById("brief-gen-form").addEventListener("submit", async (e) => {
@@ -226,6 +318,14 @@ export async function renderBriefStudioTab(container) {
           search_era_keywords: kws.length ? kws : null,
           burn_subtitles: burnEl.checked,
           include_end_credits: creditsEl.checked,
+          tts_provider: document.getElementById("bf-tts-provider").value,
+          tts_mode: document.getElementById("bf-tts-mode").value,
+          tts_style: document.getElementById("bf-tts-style").value.trim() || null,
+          speaker_voices: {
+            "Speaker 1": document.getElementById("bf-spk1-voice").value,
+            "Speaker 2": document.getElementById("bf-spk2-voice").value,
+          },
+          enable_vocal_tags: document.getElementById("bf-vocal-tags").checked,
           create_episode: true,
         }),
       });

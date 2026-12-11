@@ -21,7 +21,12 @@ from studio.briefs import (
     save_custom_preset,
 )
 from studio.config import (
+    GEMINI_VOICES_ALL,
+    GEMINI_VOICES_FEMALE,
+    GEMINI_VOICES_MALE,
+    GEMINI_VOCAL_TAGS,
     PROJECT_ROOT as STUDIO_ROOT,
+    TTS_STYLE_PRESETS,
     add_key,
     delete_key,
     load_settings,
@@ -30,6 +35,7 @@ from studio.config import (
 )
 from studio.gemini_pool import get_pool
 from studio.jobs import get_job_manager
+from studio.packaging import generate_youtube_package, load_youtube_package
 from studio.pipeline_bridge import run_pipeline_stages
 from studio.storyboard import (
     get_episode_script,
@@ -207,7 +213,20 @@ def create_app() -> Flask:
 
     @app.get("/api/briefs/voices")
     def api_briefs_voices():
-        return jsonify({"ok": True, "voices": AVAILABLE_VOICES})
+        return jsonify(
+            {
+                "ok": True,
+                "voices": AVAILABLE_VOICES,
+                "edge_tts": AVAILABLE_VOICES,
+                "gemini_tts": {
+                    "female": list(GEMINI_VOICES_FEMALE),
+                    "male": list(GEMINI_VOICES_MALE),
+                    "all": GEMINI_VOICES_ALL,
+                },
+                "vocal_tags": GEMINI_VOCAL_TAGS,
+                "tts_style_presets": TTS_STYLE_PRESETS,
+            }
+        )
 
     @app.get("/api/briefs/presets")
     def api_briefs_presets():
@@ -272,6 +291,12 @@ def create_app() -> Flask:
                 burn_subtitles=payload.get("burn_subtitles"),
                 include_end_credits=payload.get("include_end_credits"),
                 sources_enabled=payload.get("sources_enabled"),
+                tts_provider=payload.get("tts_provider", "edge_tts"),
+                tts_mode=payload.get("tts_mode", "single"),
+                tts_style=payload.get("tts_style"),
+                speaker_voices=payload.get("speaker_voices"),
+                enable_vocal_tags=bool(payload.get("enable_vocal_tags", False)),
+                tts_fallback_edge=bool(payload.get("tts_fallback_edge", True)),
                 create_episode=bool(payload.get("create_episode", True)),
             )
             ctx.set_progress(100)
@@ -309,8 +334,15 @@ def create_app() -> Flask:
         payload = request.get_json(silent=True) or {}
         voice = str(payload.get("voice", "en-US-AndrewNeural")).strip()
         lang = str(payload.get("lang", "en")).strip()
-        mp3_path = generate_voice_preview(voice=voice, lang=lang)
-        return jsonify({"ok": True, "url": f"/api/briefs/voice-preview/{mp3_path.name}"})
+        provider = str(payload.get("provider", "edge_tts")).strip()
+        tts_style = payload.get("tts_style")
+        try:
+            audio_path = generate_voice_preview(
+                voice=voice, lang=lang, provider=provider, tts_style=tts_style
+            )
+            return jsonify({"ok": True, "url": f"/api/briefs/voice-preview/{audio_path.name}"})
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
 
     @app.get("/api/briefs/voice-preview/<filename>")
     def api_briefs_voice_preview_file(filename: str):
@@ -319,7 +351,8 @@ def create_app() -> Flask:
         target = (cfg.DATA_DIR / "voice_previews" / Path(filename).name).resolve()
         if not target.exists():
             return jsonify({"ok": False, "error": "Preview not found"}), 404
-        return send_file(str(target), mimetype="audio/mpeg")
+        mime = "audio/wav" if target.suffix.lower() == ".wav" else "audio/mpeg"
+        return send_file(str(target), mimetype=mime)
 
     # --- Workflow & Pipeline Bridge ---
     @app.get("/api/workflow/<episode_id>")
@@ -435,6 +468,48 @@ def create_app() -> Flask:
         if not target.exists() or not target.is_file():
             return jsonify({"ok": False, "error": "File not found"}), 404
         return send_file(str(target), conditional=True)
+
+    # --- YouTube Packaging & Compliance ---
+    @app.get("/api/packaging/<episode_id>")
+    def api_get_packaging(episode_id: str):
+        try:
+            safe_resolve_under(STUDIO_ROOT / "episodes", Path(episode_id).name)
+        except ValueError:
+            return jsonify({"ok": False, "error": "Invalid episode_id"}), 400
+        pkg = load_youtube_package(episode_id)
+        return jsonify({"ok": True, "package": pkg})
+
+    @app.post("/api/packaging/<episode_id>/generate")
+    def api_generate_packaging(episode_id: str):
+        payload = request.get_json(silent=True) or {}
+        force = bool(payload.get("force", True))
+        try:
+            ep_dir = safe_resolve_under(STUDIO_ROOT / "episodes", Path(episode_id).name)
+        except ValueError:
+            return jsonify({"ok": False, "error": "Invalid episode_id"}), 400
+        if not ep_dir.exists():
+            return jsonify({"ok": False, "error": "Episode not found"}), 404
+
+        job = get_job_manager().submit(
+            job_type="youtube_packaging",
+            title=f"YouTube Packaging: {episode_id}",
+            episode_id=episode_id,
+            fn=lambda ctx: generate_youtube_package(episode_id, force=force),
+        )
+        return jsonify({"ok": True, "job": job}), 202
+
+    @app.get("/api/packaging/<episode_id>/export")
+    def api_export_packaging(episode_id: str):
+        fmt = request.args.get("format", "md").lower()
+        fname = "youtube_package.json" if fmt == "json" else "youtube_package.md"
+        try:
+            ep_dir = safe_resolve_under(STUDIO_ROOT / "episodes", Path(episode_id).name)
+            target = safe_resolve_under(ep_dir, fname)
+        except ValueError:
+            return jsonify({"ok": False, "error": "Forbidden path"}), 403
+        if not target.exists():
+            return jsonify({"ok": False, "error": f"{fname} not found"}), 404
+        return send_file(str(target), as_attachment=True, download_name=f"{episode_id}_{fname}")
 
     # --- SPA Static Files ---
     @app.get("/")

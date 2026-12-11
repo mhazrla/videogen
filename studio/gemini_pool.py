@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import base64
+import io
 import logging
+import os
 import threading
 import time
+import wave
 from typing import Any, Callable, Optional
 
+import requests
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
@@ -18,6 +24,22 @@ from studio.config import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def pcm_to_wav_bytes(
+    pcm_bytes: bytes,
+    sample_rate: int = 24000,
+    channels: int = 1,
+    sample_width: int = 2,
+) -> bytes:
+    """Wrap raw 24kHz 16-bit signed LE mono PCM bytes into a valid WAV container."""
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(channels)
+        wf.setsampwidth(sample_width)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm_bytes)
+    return buf.getvalue()
 
 
 def _classify_error(exc: Exception) -> str:
@@ -185,6 +207,136 @@ class GeminiKeyPool:
                     break
 
         raise RuntimeError(f"All Gemini pool keys/models exhausted. Last error: {last_err}")
+
+    @staticmethod
+    def _default_tts_call(
+        api_key: str,
+        model: str,
+        parts: list[dict[str, Any]],
+        speech_config: dict[str, Any],
+    ) -> bytes:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = {
+            "contents": [{"parts": parts}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": speech_config,
+            },
+        }
+        resp = requests.post(
+            url,
+            params={"key": api_key},
+            json=payload,
+            timeout=120,
+        )
+        if resp.status_code >= 400:
+            raise RuntimeError(f"{resp.status_code} {resp.text[:240]}")
+        data = resp.json()
+        resp_parts = (
+            data.get("candidates", [{}])[0]
+            .get("content", {})
+            .get("parts", [])
+        )
+        for part in resp_parts:
+            inline = part.get("inlineData") or {}
+            b64 = inline.get("data")
+            if b64:
+                return base64.b64decode(b64)
+        raise RuntimeError("Gemini TTS returned no inlineData audio.")
+
+    def generate_tts_pcm(
+        self,
+        text: str,
+        voice_name: str = "Charon",
+        tts_mode: str = "single",
+        speaker_voices: Optional[dict[str, str]] = None,
+        tts_style: Optional[str] = None,
+        tts_caller: Optional[Callable[..., bytes]] = None,
+    ) -> bytes:
+        """Generate 24kHz 16-bit mono PCM audio via Gemini Multi-Key Pool (or .env fallback)."""
+        from src.tts_parser import parse_script_turns
+
+        settings = load_settings()
+        tts_model = settings.get("gemini_tts_model", "gemini-3.8-flash-tts")
+        cooldown_sec = int(settings.get("cooldown_seconds", 60))
+
+        if tts_mode == "dialogue" and speaker_voices and len(speaker_voices) >= 2:
+            speakers = list(speaker_voices.items())[:2]
+            speech_config: dict[str, Any] = {
+                "multiSpeakerVoiceConfig": {
+                    "speakerVoiceConfigs": [
+                        {
+                            "speaker": spk,
+                            "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": vname}},
+                        }
+                        for spk, vname in speakers
+                    ]
+                }
+            }
+            _, turns = parse_script_turns(text)
+            parts: list[dict[str, Any]] = [
+                {
+                    "text": t["text"],
+                    "speechMetadata": {"speaker": t["speaker"]},
+                }
+                for t in turns
+            ] or [{"text": text, "speechMetadata": {"speaker": speakers[0][0]}}]
+        else:
+            speech_config = {
+                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}
+            }
+            styled_text = (
+                f"Audio style: {tts_style.strip()}\n\n{text}"
+                if (tts_style and tts_style.strip())
+                else text
+            )
+            parts = [{"text": styled_text}]
+
+        candidates = self._ordered_candidates()
+        if not candidates:
+            load_dotenv()
+            env_key = os.getenv("GEMINI_API_KEY", "").strip()
+            if env_key and env_key != "your_gemini_api_key_here":
+                candidates = [{"id": "__env__", "label": ".env GEMINI_API_KEY", "api_key": env_key}]
+            else:
+                raise RuntimeError("No enabled Gemini keys in pool or .env for TTS.")
+
+        fn = tts_caller or self._default_tts_call
+        last_err: Optional[Exception] = None
+
+        for key_entry in candidates:
+            kid = key_entry["id"]
+            klabel = key_entry.get("label", kid)
+            try:
+                pcm = fn(key_entry["api_key"], tts_model, parts, speech_config)
+                if kid != "__env__":
+                    with self._lock:
+                        st = self._stats.setdefault(
+                            kid, {"success_count": 0, "error_count": 0, "last_error": ""}
+                        )
+                        st["success_count"] += 1
+                        st["last_error"] = ""
+                return pcm
+            except Exception as exc:
+                last_err = exc
+                kind = _classify_error(exc)
+                logger.warning("Gemini TTS key=%s model=%s failed (%s): %s", klabel, tts_model, kind, exc)
+                if kid != "__env__":
+                    with self._lock:
+                        st = self._stats.setdefault(
+                            kid, {"success_count": 0, "error_count": 0, "last_error": ""}
+                        )
+                        st["error_count"] += 1
+                        st["last_error"] = str(exc)[:180]
+                    if kind == "invalid_key":
+                        with self._lock:
+                            self._invalid_keys[kid] = "Invalid or unauthorized key (401/403)"
+                    elif kind == "cooldown":
+                        with self._lock:
+                            self._cooldown_until[kid] = time.time() + cooldown_sec
+                continue
+
+        raise RuntimeError(f"All Gemini TTS keys exhausted ({tts_model}). Last error: {last_err}")
 
     def test_key_health(self, key_id: str) -> dict[str, Any]:
         entry = get_raw_key_by_id(key_id)

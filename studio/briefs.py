@@ -298,6 +298,12 @@ def generate_brief(
     burn_subtitles: Optional[bool] = None,
     include_end_credits: Optional[bool] = None,
     sources_enabled: Optional[list[str]] = None,
+    tts_provider: str = "edge_tts",
+    tts_mode: str = "single",
+    tts_style: Optional[str] = None,
+    speaker_voices: Optional[dict[str, str]] = None,
+    enable_vocal_tags: bool = False,
+    tts_fallback_edge: bool = True,
     create_episode: bool = True,
     llm_client: Optional[LLMClient] = None,
 ) -> dict[str, Any]:
@@ -378,6 +384,12 @@ Return ONLY valid JSON:
         sources_enabled=sources_enabled or ["wikimedia", "prelinger", "pixabay", "pexels"],
         burn_subtitles=resolved["burn_subtitles"],
         include_end_credits=resolved["include_end_credits"],
+        tts_provider=tts_provider,
+        tts_mode=tts_mode,
+        tts_style=tts_style,
+        speaker_voices=speaker_voices or {"Speaker 1": "Charon", "Speaker 2": "Leda"},
+        enable_vocal_tags=enable_vocal_tags,
+        tts_fallback_edge=tts_fallback_edge,
     )
 
     brief_path: Optional[Path] = None
@@ -452,20 +464,42 @@ async def _synth_preview(text: str, voice: str, out_mp3: Path) -> None:
     await edge_tts.Communicate(text=text, voice=voice).save(str(out_mp3))
 
 
-def generate_voice_preview(voice: str, lang: str = "en") -> Path:
-    """Render and cache a short 3-5s voice sample MP3 in data/voice_previews/."""
-    safe_voice = re.sub(r"[^a-zA-Z0-9_-]", "_", voice)
+def generate_voice_preview(
+    voice: str,
+    lang: str = "en",
+    provider: str = "edge_tts",
+    tts_style: Optional[str] = None,
+) -> Path:
+    """Render and cache a short 3-5s voice sample in data/voice_previews/ (MP3 or WAV)."""
     out_dir = _voice_previews_dir()
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_mp3 = out_dir / f"{safe_voice}.mp3"
-    if out_mp3.exists() and out_mp3.stat().st_size > 1000:
-        return out_mp3
-
     sample = (
         "Pada Juli 1969, ruang kendali misi menghadapi alarm kritis beberapa detik sebelum pendaratan."
         if lang.lower().startswith("id") or voice.startswith("id-")
         else "In July 1969, mission control faced a critical computer alarm seconds before lunar touchdown."
     )
+
+    if provider == "gemini_tts":
+        from studio.gemini_pool import get_pool, pcm_to_wav_bytes
+
+        style_tag = re.sub(r"[^a-zA-Z0-9]", "", (tts_style or "")[:16]) or "default"
+        safe_voice = re.sub(r"[^a-zA-Z0-9_-]", "_", voice)
+        out_wav = out_dir / f"gemini_{safe_voice}_{style_tag}.wav"
+        if out_wav.exists() and out_wav.stat().st_size > 1000:
+            return out_wav
+        pcm = get_pool().generate_tts_pcm(
+            text=sample,
+            voice_name=voice,
+            tts_mode="single",
+            tts_style=tts_style,
+        )
+        out_wav.write_bytes(pcm_to_wav_bytes(pcm, sample_rate=24000))
+        return out_wav
+
+    safe_voice = re.sub(r"[^a-zA-Z0-9_-]", "_", voice)
+    out_mp3 = out_dir / f"{safe_voice}.mp3"
+    if out_mp3.exists() and out_mp3.stat().st_size > 1000:
+        return out_mp3
     asyncio.run(_synth_preview(sample, voice, out_mp3))
     return out_mp3
 

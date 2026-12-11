@@ -1,0 +1,162 @@
+{
+  "episode_id": "ep01_e2e_test",
+  "upload_target": "youtube_main",
+  "canvas_format": "landscape",
+  "duration_sec": 85.768,
+  "generated_at": "2026-12-11T14:31:22.062527+00:00",
+  "titles": [
+    "Mission Control: The Voices Behind Apollo 11",
+    "Inside Apollo 11 Mission Control: The Untold Story",
+    "The 1969 Space Race: Inside NASA Houston Mission Control",
+    "Apollo 11 Saturn V Launch: The Men Behind the Consoles",
+    "Survival at 1202: Inside Apollo 11 Mission Control"
+  ],
+  "description": "Step inside Houston Mission Control during the tense, historic moments of the 1969 Apollo 11 moon landing. Experience the Space Race from the perspective of the flight controllers who monitored vintage telemetry consoles and guided humanity to the lunar surface against impossible odds.\n\nFrom the thunderous Saturn V liftoff to the nail-biting moments of the lunar descent and the dreaded 1202 computer alarms, discover the split-second decisions that saved the mission. This documentary brings to life the unsung heroes whose voices echoed through Mission Control as history unfolded.\n\nCHAPTERS:\n00:00 Ignition and Liftoff\n00:50 The Lunar Descent\n\nARCHIVAL SOURCES & CREDITS:\n- Wikimedia Commons | Apollo 10 Mission Control (by NASA) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:Apollo_10_Mission_Control.jpg\n- Wikimedia Commons | Flight Director Gene Kranz Prepares for Gemini-Titan (GT)-4 During a Simulation (by NASA on The Commons) \u2014 No restrictions | https://commons.wikimedia.org/wiki/File:Flight_Director_Gene_Kranz_Prepares_for_Gemini-Titan_(GT)-4_During_a_Simulation.jpg\n- Wikimedia Commons | Apollo 13 (9460197822) (by NASA on The Commons) \u2014 No restrictions | https://commons.wikimedia.org/wiki/File:Apollo_13_(9460197822).jpg\n- Internet Archive (Prelinger) | Safeguarding Military Information (by Academy of Motion Picture Arts and Sciences) \u2014 Public Domain | https://archive.org/details/Safeguar1941\n- Wikimedia Commons | 1970 Mission Control Apollo 13 (by NASA) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:1970_Mission_Control_Apollo_13.jpg\n- Wikimedia Commons | Eidophor display Mission Control Center Houston (by NASA) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:Eidophor_display_Mission_Control_Center_Houston.jpg\n- Wikimedia Commons | APOLLO XIII CREW - MISSION OPERATIONS CONTROL ROOM (MOCR) - APOLLO XII - LUNAR EXTRAVEHICULAR ACTIVITY (EVA) - MSC (S69-59525) (by NASA Johnson Space Center) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:APOLLO_XIII_CREW_-_MISSION_OPERATIONS_CONTROL_ROOM_(MOCR)_-_APOLLO_XII_-_LUNAR_EXTRAVEHICULAR_ACTIVITY_(EVA)_-_MSC_(S69-59525).jpg\n- Wikimedia Commons | Apollo 11 Mission Control Center - landing trajectory (by NASA) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:Apollo_11_Mission_Control_Center_-_landing_trajectory.jpg\n- Wikimedia Commons | Apollo 11 David Scott in Mission Control (by NASA) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:Apollo_11_David_Scott_in_Mission_Control.jpg\n- Wikimedia Commons | Alan Shepard Mission Control (by NASA) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:Alan_Shepard_Mission_Control.jpg\n\n#Apollo11 #SpaceRace #Documentary #NASA #History",
+  "timestamps": [
+    {
+      "chapter_number": 1,
+      "time": "00:00",
+      "seconds": 0.0,
+      "title": "Ignition and Liftoff"
+    },
+    {
+      "chapter_number": 2,
+      "time": "00:50",
+      "seconds": 50.41,
+      "title": "The Lunar Descent"
+    }
+  ],
+  "attributions": [
+    {
+      "filename": "wikimedia_121423132.jpg",
+      "title": "Apollo 10 Mission Control",
+      "source_name": "Wikimedia Commons",
+      "creator": "NASA",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:Apollo_10_Mission_Control.jpg"
+    },
+    {
+      "filename": "wikimedia_145038319.jpg",
+      "title": "Flight Director Gene Kranz Prepares for Gemini-Titan (GT)-4 During a Simulation",
+      "source_name": "Wikimedia Commons",
+      "creator": "NASA on The Commons",
+      "license": "No restrictions",
+      "url": "https://commons.wikimedia.org/wiki/File:Flight_Director_Gene_Kranz_Prepares_for_Gemini-Titan_(GT)-4_During_a_Simulation.jpg"
+    },
+    {
+      "filename": "wikimedia_38397816.jpg",
+      "title": "Apollo 13 (9460197822)",
+      "source_name": "Wikimedia Commons",
+      "creator": "NASA on The Commons",
+      "license": "No restrictions",
+      "url": "https://commons.wikimedia.org/wiki/File:Apollo_13_(9460197822).jpg"
+    },
+    {
+      "filename": "archive_Safeguar1941.mp4",
+      "title": "Safeguarding Military Information",
+      "source_name": "Internet Archive (Prelinger)",
+      "creator": "Academy of Motion Picture Arts and Sciences",
+      "license": "Public Domain",
+      "url": "https://archive.org/details/Safeguar1941"
+    },
+    {
+      "filename": "wikimedia_80327832.jpg",
+      "title": "1970 Mission Control Apollo 13",
+      "source_name": "Wikimedia Commons",
+      "creator": "NASA",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:1970_Mission_Control_Apollo_13.jpg"
+    },
+    {
+      "filename": "wikimedia_86698496.jpg",
+      "title": "Eidophor display Mission Control Center Houston",
+      "source_name": "Wikimedia Commons",
+      "creator": "NASA",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:Eidophor_display_Mission_Control_Center_Houston.jpg"
+    },
+    {
+      "filename": "wikimedia_155545015.jpg",
+      "title": "APOLLO XIII CREW - MISSION OPERATIONS CONTROL ROOM (MOCR) - APOLLO XII - LUNAR EXTRAVEHICULAR ACTIVITY (EVA) - MSC (S69-59525)",
+      "source_name": "Wikimedia Commons",
+      "creator": "NASA Johnson Space Center",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:APOLLO_XIII_CREW_-_MISSION_OPERATIONS_CONTROL_ROOM_(MOCR)_-_APOLLO_XII_-_LUNAR_EXTRAVEHICULAR_ACTIVITY_(EVA)_-_MSC_(S69-59525).jpg"
+    },
+    {
+      "filename": "wikimedia_64347421.jpg",
+      "title": "Apollo 11 Mission Control Center - landing trajectory",
+      "source_name": "Wikimedia Commons",
+      "creator": "NASA",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:Apollo_11_Mission_Control_Center_-_landing_trajectory.jpg"
+    },
+    {
+      "filename": "wikimedia_19337516.jpg",
+      "title": "Apollo 11 David Scott in Mission Control",
+      "source_name": "Wikimedia Commons",
+      "creator": "NASA",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:Apollo_11_David_Scott_in_Mission_Control.jpg"
+    },
+    {
+      "filename": "wikimedia_14676227.jpg",
+      "title": "Alan Shepard Mission Control",
+      "source_name": "Wikimedia Commons",
+      "creator": "NASA",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:Alan_Shepard_Mission_Control.jpg"
+    }
+  ],
+  "hashtags": [
+    "#Apollo11",
+    "#SpaceRace",
+    "#Documentary",
+    "#NASA",
+    "#History"
+  ],
+  "tags": [
+    "Apollo 11",
+    "Mission Control",
+    "NASA Houston",
+    "Saturn V launch",
+    "space race documentary",
+    "1969 moon landing",
+    "flight controllers",
+    "vintage telemetry consoles"
+  ],
+  "tags_csv": "Apollo 11, Mission Control, NASA Houston, Saturn V launch, space race documentary, 1969 moon landing, flight controllers, vintage telemetry consoles",
+  "pinned_comment": "If you were in Mission Control during the 1202 alarm, would you have called to abort or continue the landing? Let us know your thoughts below!",
+  "compliance": [
+    {
+      "item": "Public Domain / License Metadata",
+      "status": "PASS",
+      "detail": "Seluruh 10 aset unik memiliki metadata sumber & lisensi lengkap."
+    },
+    {
+      "item": "Anti-Repeat Guardrail",
+      "status": "PASS",
+      "detail": "Riwayat pemakaian aset tercatat di vault/usage_history.json."
+    },
+    {
+      "item": "AI Clich\u00e9 Hygiene",
+      "status": "PASS",
+      "detail": "Naskah bebas frasa klise AI."
+    },
+    {
+      "item": "Voice-Over (-14 LUFS)",
+      "status": "PASS",
+      "detail": "vo.wav tersedia."
+    },
+    {
+      "item": "Main Video Format (16:9 & End Credits)",
+      "status": "PASS",
+      "detail": "Kanvas landscape, durasi 85.77s, include_end_credits=True."
+    },
+    {
+      "item": "YouTube Synthetic Content Disclosure",
+      "status": "WARN",
+      "detail": "Ingat centang opsi 'Altered or synthetic content' di YouTube Studio jika memakai narasi/VO AI."
+    }
+  ]
+}

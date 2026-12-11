@@ -53,12 +53,14 @@ STRICT RULES:
 5. Separate paragraphs with a single blank line."""
 
 
-def clean_narration_text(raw: str) -> str:
-    """Strip any stray markdown, headings, stage cues, or narrator labels."""
+def clean_narration_text(
+    raw: str,
+    preserve_vocal_tags: bool = False,
+    preserve_speakers: bool = False,
+) -> str:
+    """Strip any stray markdown, headings, or stage cues while optionally keeping Gemini TTS markup."""
     text = raw.replace("\r\n", "\n").strip()
-    # Remove markdown code fences if any
     text = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
-    # Remove bracketed or parenthetical stage directions like [pause], [SFX: ...], (beat)
     text = re.sub(r"\[[^\]]{1,80}\]", "", text)
     text = re.sub(
         r"\((?:pause|beat|music|sfx|archival|cut to|fade)[^)]{0,60}\)",
@@ -66,6 +68,13 @@ def clean_narration_text(raw: str) -> str:
         text,
         flags=re.IGNORECASE,
     )
+    if not preserve_vocal_tags:
+        text = re.sub(
+            r"<(?:short pause|long pause|chuckle|sigh|gasp|laugh|breath)>|\|(?:mhm|yeah)\|",
+            " ",
+            text,
+            flags=re.IGNORECASE,
+        )
 
     cleaned_lines: list[str] = []
     for line in text.splitlines():
@@ -73,21 +82,18 @@ def clean_narration_text(raw: str) -> str:
         if not stripped:
             cleaned_lines.append("")
             continue
-        # Drop markdown headings or chapter labels
         if re.match(r"^#{1,6}\s+", stripped):
             continue
         if re.match(r"^(?:chapter|bab)\s+\d+[:.\-\s]*", stripped, flags=re.IGNORECASE):
             continue
-        # Strip leading bullet markers and narrator prefixes
         stripped = re.sub(r"^[-*•]\s+", "", stripped)
-        stripped = re.sub(r"^(?:narrator|narasi|vo)\s*:\s*", "", stripped, flags=re.IGNORECASE)
-        # Strip markdown bold/italic/backtick characters
+        if not preserve_speakers:
+            stripped = re.sub(r"^(?:narrator|narasi|vo|speaker\s*[12])\s*:\s*", "", stripped, flags=re.IGNORECASE)
         stripped = stripped.replace("**", "").replace("__", "").replace("*", "").replace("`", "")
         stripped = re.sub(r"\s{2,}", " ", stripped).strip()
         if stripped:
             cleaned_lines.append(stripped)
 
-    # Normalize paragraph breaks to double newline
     joined = "\n".join(cleaned_lines)
     joined = re.sub(r"\n{3,}", "\n\n", joined).strip()
     return joined
@@ -172,6 +178,21 @@ def generate_chapters_narration(
 
     all_banned = list(dict.fromkeys([*BANNED_CLICHES, *(c.lower().strip() for c in brief.forbidden_cliches if c.strip())]))
     is_shorts = brief.upload_target == "youtube_shorts"
+    use_gemini_tts = brief.tts_provider == "gemini_tts"
+    use_dialogue = use_gemini_tts and brief.tts_mode == "dialogue"
+    use_vocal_tags = use_gemini_tts and brief.enable_vocal_tags
+
+    if use_dialogue:
+        sys_prompt += (
+            "\n\nTWO-SPEAKER DOCUMENTARY FORMAT:\n"
+            "Format every spoken line with 'Speaker 1: ' (Main Narrator) or 'Speaker 2: ' "
+            "(archival quote, historical log, or second documentary voice). Alternate naturally. No markdown."
+        )
+    if use_vocal_tags:
+        sys_prompt += (
+            "\n\nVOCAL TAGS:\n"
+            "Sparingly insert natural vocal tags (<short pause>, <long pause>, <breath>) where dramatic pacing fits."
+        )
 
     for ch in outline.chapters:
         logger.info(
@@ -212,7 +233,11 @@ Remember:
             temperature=0.65,
             json_mode=False,
         )
-        cleaned = clean_narration_text(raw_text)
+        cleaned = clean_narration_text(
+            raw_text,
+            preserve_vocal_tags=use_vocal_tags,
+            preserve_speakers=use_dialogue,
+        )
 
         lowered = cleaned.lower()
         found_cliches = [c for c in all_banned if c in lowered]
@@ -229,7 +254,9 @@ Remember:
                     system_prompt=sys_prompt,
                     temperature=0.5,
                     json_mode=False,
-                )
+                ),
+                preserve_vocal_tags=use_vocal_tags,
+                preserve_speakers=use_dialogue,
             )
 
         chapter_texts.append(cleaned)

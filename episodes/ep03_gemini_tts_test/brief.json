@@ -1,0 +1,27 @@
+{
+  "episode_id": "ep03_gemini_tts_test",
+  "title": "The 1202 Alarm Dialogue",
+  "topic": "A dramatic 30-second dialogue recounting the Apollo 11 1202 alarm between the main narrator and mission control logs.",
+  "target_duration_minutes": 0.5,
+  "language": "en",
+  "voice": "en-US-AndrewNeural",
+  "tone": "urgent, investigative archival documentary",
+  "era_context": "1969 NASA Apollo 11 Mission Control",
+  "search_era_keywords": [
+    "Apollo 11 mission control 1969",
+    "NASA AGC computer"
+  ],
+  "canvas_format": "portrait",
+  "upload_target": "youtube_shorts",
+  "burn_subtitles": true,
+  "include_end_credits": false,
+  "tts_provider": "gemini_tts",
+  "tts_mode": "dialogue",
+  "tts_style": "Urgent, gripping 1969 archival documentary narration",
+  "speaker_voices": {
+    "Speaker 1": "Charon",
+    "Speaker 2": "Leda"
+  },
+  "enable_vocal_tags": true,
+  "tts_fallback_edge": true
+}

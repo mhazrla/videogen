@@ -55,6 +55,10 @@ export async function renderSettingsTab(container, onStatusChange) {
             <input id="fallback-models" type="text" value="${(settings.fallback_models || []).join(", ")}">
           </div>
           <div class="form-row">
+            <label for="gemini-tts-model">Gemini TTS Model (<code>GEMINI_TTS_MODEL</code>)</label>
+            <input id="gemini-tts-model" type="text" value="${settings.gemini_tts_model || "gemini-3.8-flash-tts"}">
+          </div>
+          <div class="form-row">
             <label for="cooldown-sec">Cooldown Error 429/5xx (detik)</label>
             <input id="cooldown-sec" type="number" value="${settings.cooldown_seconds || 60}" min="10" max="600">
           </div>
@@ -135,6 +139,7 @@ export async function renderSettingsTab(container, onStatusChange) {
         routing_mode: document.getElementById("routing-mode").value,
         primary_model: document.getElementById("primary-model").value.trim(),
         fallback_models: fallbacks,
+        gemini_tts_model: document.getElementById("gemini-tts-model").value.trim(),
         cooldown_seconds: Number(document.getElementById("cooldown-sec").value),
       }),
     });

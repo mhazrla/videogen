@@ -23,7 +23,8 @@ def get_workflow_overview(episode_id: str) -> dict[str, Any]:
         "srt": (ep_dir / "narasi.srt").exists(),
         "visual_plan": (ep_dir / "visual_plan.json").exists(),
         "final_video": (ep_dir / "final_output.mp4").exists(),
-        "youtube_package": (ep_dir / "youtube_package.json").exists(),
+        "youtube_package": (ep_dir / "youtube_package.json").exists()
+        and (ep_dir / "youtube_package.md").exists(),
     }
 
     stages = [

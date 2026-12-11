@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
@@ -21,9 +24,31 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "routing_mode": "priority_failover",  # "priority_failover" | "round_robin"
     "primary_model": "gemini-3.5-flash-lite",
     "fallback_models": ["gemini-2.0-flash", "gemini-2.5-flash"],
+    "gemini_tts_model": os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"),
     "cooldown_seconds": 60,
     "theme": "dark",
 }
+
+GEMINI_VOICES_FEMALE: tuple[str, ...] = (
+    "Zephyr", "Kore", "Leda", "Aoede", "Callirrhoe", "Autonoe", "Despina",
+    "Erinome", "Laomedeia", "Achernar", "Gacrux", "Pulcherrima", "Vindemiatrix", "Sulafat",
+)
+GEMINI_VOICES_MALE: tuple[str, ...] = (
+    "Puck", "Charon", "Fenrir", "Orus", "Enceladus", "Iapetus", "Umbriel", "Algieba",
+    "Algenib", "Rasalgethi", "Alnilam", "Schedar", "Achird", "Zubenelgenubi", "Sadachbia", "Sadaltager",
+)
+GEMINI_VOICES_ALL: list[dict[str, str]] = [
+    *[{"id": v, "label": f"{v} (Female)", "gender": "female"} for v in GEMINI_VOICES_FEMALE],
+    *[{"id": v, "label": f"{v} (Male)", "gender": "male"} for v in GEMINI_VOICES_MALE],
+]
+GEMINI_VOCAL_TAGS: list[str] = [
+    "<short pause>", "<long pause>", "<breath>", "<chuckle>", "<sigh>", "<gasp>", "<laugh>", "|mhm|", "|yeah|"
+]
+TTS_STYLE_PRESETS: list[dict[str, str]] = [
+    {"id": "1960s_doc", "label": "1960s Documentary", "style": "Calm, authoritative 1960s archival documentary narrator, measured pacing"},
+    {"id": "dramatic_shorts", "label": "Dramatic Shorts Hook", "style": "Urgent, gripping investigative storytelling with crisp pauses"},
+    {"id": "warm_story", "label": "Warm Storytelling", "style": "Warm, reflective historical storyteller, natural conversational cadence"},
+]
 
 
 def ensure_data_dir() -> None:
@@ -39,17 +64,21 @@ def mask_api_key(key: str) -> str:
 
 
 def load_settings() -> dict[str, Any]:
+    load_dotenv()
     with _LOCK:
         ensure_data_dir()
+        base = dict(DEFAULT_SETTINGS)
+        env_tts = os.getenv("GEMINI_TTS_MODEL", "").strip()
+        if env_tts:
+            base["gemini_tts_model"] = env_tts
         if not STUDIO_SETTINGS_PATH.exists():
-            return dict(DEFAULT_SETTINGS)
+            return base
         try:
             data = json.loads(STUDIO_SETTINGS_PATH.read_text(encoding="utf-8"))
-            merged = dict(DEFAULT_SETTINGS)
-            merged.update(data)
-            return merged
+            base.update(data)
+            return base
         except Exception:
-            return dict(DEFAULT_SETTINGS)
+            return base
 
 
 def save_settings(updates: dict[str, Any]) -> dict[str, Any]:
@@ -61,7 +90,7 @@ def save_settings(updates: dict[str, Any]) -> dict[str, Any]:
                 current.update(json.loads(STUDIO_SETTINGS_PATH.read_text(encoding="utf-8")))
             except Exception:
                 pass
-        for k in ("routing_mode", "primary_model", "fallback_models", "cooldown_seconds", "theme"):
+        for k in ("routing_mode", "primary_model", "fallback_models", "gemini_tts_model", "cooldown_seconds", "theme"):
             if k in updates:
                 current[k] = updates[k]
         STUDIO_SETTINGS_PATH.write_text(json.dumps(current, indent=2), encoding="utf-8")

@@ -89,6 +89,10 @@ def cmd_brief(args: argparse.Namespace) -> int:
         target_duration_minutes=args.duration,
         voice=args.voice or None,
         style_preset_id=args.preset or None,
+        tts_provider=args.tts_provider,
+        tts_mode=args.tts_mode,
+        tts_style=args.tts_style or None,
+        enable_vocal_tags=args.vocal_tags,
         create_episode=args.create_episode,
     )
     brief = res["brief"]
@@ -131,6 +135,22 @@ def cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_package(args: argparse.Namespace) -> int:
+    from studio.packaging import generate_youtube_package
+
+    ep_id = Path(args.episode).name
+    pkg = generate_youtube_package(ep_id, force=args.force)
+    print(f"\n=== YOUTUBE PACKAGE: {pkg['episode_id']} ({pkg['upload_target']} / {pkg['canvas_format']}) ===")
+    print("Top Titles:")
+    for idx, t in enumerate(pkg.get("titles", []), start=1):
+        print(f"  {idx}. {t}")
+    print(f"\nTags ({len(pkg.get('tags_csv', ''))} chars): {pkg.get('tags_csv', '')}")
+    print("\nCompliance:")
+    for c in pkg.get("compliance", []):
+        print(f"  [{c['status']}] {c['item']}: {c['detail']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cli.py",
@@ -168,6 +188,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_brief.add_argument("--duration", type=float, default=None, help="Target duration in minutes")
     p_brief.add_argument("--voice", default="", help="edge-tts voice ID")
     p_brief.add_argument("--preset", default="", help="Style preset ID")
+    p_brief.add_argument("--tts-provider", default="edge_tts", choices=["edge_tts", "gemini_tts"])
+    p_brief.add_argument("--tts-mode", default="single", choices=["single", "dialogue"])
+    p_brief.add_argument("--tts-style", default="", help="Speaking style instruction for Gemini TTS")
+    p_brief.add_argument("--vocal-tags", action="store_true", help="Allow vocal tags in Gemini TTS script")
     p_brief.add_argument("--create-episode", action="store_true", help="Create episodes/<id>/brief.json")
     p_brief.add_argument("--thumbnails-out", default="", help="Export thumbnail prompts to .txt or .json")
     p_brief.set_defaults(func=cmd_brief)
@@ -189,6 +213,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--force", action="store_true", help="Force re-run stages")
     p_run.add_argument("--clean-work", action="store_true", help="Clean temporary beat clips after 04")
     p_run.set_defaults(func=cmd_run)
+
+    p_pkg = sub.add_parser("package", help="Generate YouTube upload package & compliance checklist")
+    p_pkg.add_argument("--episode", required=True, help="Path to episode directory")
+    p_pkg.add_argument("--force", action="store_true", help="Overwrite existing youtube_package files")
+    p_pkg.set_defaults(func=cmd_package)
 
     return parser
 

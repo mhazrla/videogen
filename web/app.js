@@ -1,4 +1,5 @@
 import { renderBriefStudioTab } from "/modules/brief_studio.js";
+import { renderPackagingTab } from "/modules/packaging.js";
 import { renderSettingsTab } from "/modules/settings.js";
 import { renderStoryboardTab } from "/modules/storyboard.js";
 import { renderTrendsTab } from "/modules/trends.js";
@@ -67,7 +68,7 @@ async function renderActiveTab() {
   } else if (activeTab === "storyboard") {
     await renderStoryboardTab(tabContent);
   } else if (activeTab === "packaging") {
-    renderPlaceholderTab("YouTube Packaging & Compliance", "Fase S5");
+    await renderPackagingTab(tabContent);
   }
 }
 

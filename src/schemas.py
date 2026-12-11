@@ -59,6 +59,16 @@ class BriefConfig(BaseModel):
     burn_subtitles: bool = Field(default=False)
     include_end_credits: bool = Field(default=True)
 
+    # Fase S6 Gemini TTS extensions (all optional with backward-compatible defaults)
+    tts_provider: Literal["edge_tts", "gemini_tts"] = Field(default="edge_tts")
+    tts_mode: Literal["single", "dialogue"] = Field(default="single")
+    tts_style: Optional[str] = Field(default=None)
+    speaker_voices: dict[str, str] = Field(
+        default_factory=lambda: {"Speaker 1": "Charon", "Speaker 2": "Leda"}
+    )
+    enable_vocal_tags: bool = Field(default=False)
+    tts_fallback_edge: bool = Field(default=True)
+
 
 class ChapterOutline(BaseModel):
     """Single chapter entry inside outline.json."""
