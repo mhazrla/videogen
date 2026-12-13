@@ -48,3 +48,45 @@ Untuk produksi harian tanpa membuka Web UI:
 .\run_episode.ps1 -EpisodeDir episodes/ep01_produksi -StartFrom 02 -Force
 .\run_episode.ps1 -EpisodeDir episodes/ep01_produksi -CleanWork
 ```
+
+---
+
+## 4. Production-to-Upload Workflow (YouTube Main)
+
+### A. Produksi Rutin Episode Baru (`ep02`+)
+1. **Generate Naskah, VO, SRT, Aset, & Storyboard (`00a` → `02`):**
+   ```powershell
+   .\.venv\Scripts\python.exe cli.py run --episode episodes/<episode_id> --stop-after 02
+   ```
+   Tahap ini otomatis mengeksekusi naskah (`00a`), VO + jeda bab `2.0s` + `work/chapter_timestamps.json` (`00b`), Whisper SRT (`00c`), fetch & filter aset (`01a`–`01b`), serta matcher + Vision QC grid `3×2` (`02`).
+2. **Review Cepat Storyboard (~2 menit):**
+   - Buka Web UI (`run.bat`) → tab **Storyboard & Assets**.
+   - Periksa hanya beat berstatus `flagged` (jika ada), lakukan *swap* manual via dropdown, lalu klik **Simpan Beat**.
+   - Verifikasi 5 titik transisi chapter di `visual_plan.json` sudah dimulai bersih tepat pada kata pertama tiap bab.
+3. **Render Final (`03` → `04`):**
+   ```powershell
+   .\.venv\Scripts\python.exe cli.py run --episode episodes/<episode_id> --start-from 03
+   ```
+   *(Jika hanya mengganti 1–2 beat manual setelah render selesai, hapus file `beat_XXX.mp4` terkait saja lalu jalankan `03_compose_beats.py` tanpa `--force` dan lanjut `04_assemble_video.py --force`.)*
+4. **Generate Packaging:**
+   - Buka tab **YouTube Packaging** → klik **Generate Upload Package**.
+   - Pastikan durasi, chapter timestamps, tags (`350–480/500` chars), dan daftar atribusi `CC BY-SA` sudah sinkron dengan render terbaru.
+
+### B. Warm-Up Channel, Compliance & Upload Checklist YouTube Studio
+1. **Warm-Up Akun Baru (Khusus Channel Baru, 1–2 Hari):**
+   - Gunakan akun Brand Account secara wajar sebelum upload perdana: tonton beberapa video dan *subscribe* 3–5 channel se-niche (*Practical Engineering*, *Real Engineering*, *Mustard*, *Animagraffs*) agar sistem anti-spam mengenali pola pengguna normal.
+   - Pastikan verifikasi **Intermediate Features** (nomor HP → buka *custom thumbnail*) dan **Advanced Features** (video wajah/KTP → buka *pinned comment* & tautan) sudah aktif.
+2. **Upload Video & Metadata (`final_output.mp4`):**
+   - Upload `final_output.mp4` dengan visibilitas awal **Unlisted**.
+   - Tempel **Judul**, **Deskripsi SEO + Chapters + Archival Credits**, dan **Tags** dari `youtube_package.json` (cek sekilas jika ada typo kata).
+   - Unggah **Thumbnail 16:9** (pastikan teks & siluet terbaca di ukuran pratinjau mobile ~150px).
+3. **Pengaturan Compliance & Elemen Video:**
+   - **Category:** `Science & Technology` (atau `Education`).
+   - **Video & Metadata Language:** `English (United States)`.
+   - **Altered or synthetic content:** Pilih **Yes** (aman untuk YPP/monetisasi dan menghindari risiko kebijakan VO AI).
+   - **Subtitles:** Unggah file `narasi.srt` sebagai **English (United States)** untuk akurasi CC dan indeksasi SEO.
+   - **End Screen:** Pasang kartu *Subscribe* / *Best for viewer* pada 20 detik terakhir video (pastikan tidak menutupi *stat callout*).
+4. **Verifikasi Akhir & Publikasi:**
+   - Tunggu ~15 menit dalam status **Unlisted** hingga pemrosesan HD 1080p tuntas dan tab **Checks (Copyright)** berstatus hijau.
+   - Ubah ke **Public** atau **Schedule** pada jam prime time audiens AS/Eropa (`20:00–23:00 WIB`).
+   - Segera tempel **Pinned Comment** dari `youtube_package.json` tepat setelah video tayang.
