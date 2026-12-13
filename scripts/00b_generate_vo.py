@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import logging
 import re
 import subprocess
 import sys
 import time
+import wave
 from pathlib import Path
 
 import edge_tts
@@ -29,8 +31,97 @@ logger = logging.getLogger("00b_generate_vo")
 
 MAX_CHARS_PER_CHUNK = 1500
 PARAGRAPH_PAUSE_SEC = 0.5
-CHAPTER_PAUSE_SEC = 1.2
+CHAPTER_PAUSE_SEC = 2.0
 SAMPLE_RATE = 48000
+CHAPTER_TIMESTAMPS_FILENAME = "chapter_timestamps.json"
+SILENCE_CHAP_FILENAME = "silence_chap.wav"
+
+
+def wav_duration_sec(wav_path: Path) -> float:
+    """Exact duration of a PCM WAV file read from its header."""
+    with wave.open(str(wav_path), "rb") as wf:
+        rate = wf.getframerate() or SAMPLE_RATE
+        return wf.getnframes() / float(rate)
+
+
+def compute_chapter_timestamps(
+    concat_entries: list[Path],
+    silence_chap_name: str = SILENCE_CHAP_FILENAME,
+    pause_sec: float = CHAPTER_PAUSE_SEC,
+) -> dict:
+    """Derive exact per-chapter timestamps from the ordered concat list.
+
+    Chapters are delimited by the chapter-silence segment; every other entry
+    (speech chunks and paragraph silences) belongs to the current chapter.
+    """
+    chapters: list[dict] = []
+    cursor = 0.0
+    pause_start = 0.0
+    speech_start: float | None = None
+    speech_end = 0.0
+
+    def _close_chapter() -> None:
+        start = cursor if speech_start is None else speech_start
+        chapters.append(
+            {
+                "chapter_number": len(chapters) + 1,
+                "pause_start_sec": round(pause_start, 3),
+                "speech_start_sec": round(start, 3),
+                "speech_end_sec": round(max(start, speech_end), 3),
+            }
+        )
+
+    for entry in concat_entries:
+        dur = wav_duration_sec(entry)
+        if entry.name == silence_chap_name:
+            _close_chapter()
+            pause_start = cursor
+            cursor += dur
+            speech_start = None
+            speech_end = cursor
+            continue
+        if speech_start is None:
+            speech_start = cursor
+        cursor += dur
+        speech_end = cursor
+    _close_chapter()
+
+    return {
+        "version": 1,
+        "source": "00b_generate_vo",
+        "chapter_pause_sec": pause_sec,
+        "total_duration_sec": round(cursor, 3),
+        "chapters": chapters,
+    }
+
+
+def write_chapter_timestamps(episode_dir: Path, payload: dict) -> Path:
+    out_path = episode_dir / "work" / CHAPTER_TIMESTAMPS_FILENAME
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    logger.info(
+        "Saved %s (%d chapters): %s",
+        out_path.name,
+        len(payload.get("chapters", [])),
+        ", ".join(f"Ch{c['chapter_number']}@{c['speech_start_sec']:.3f}s" for c in payload.get("chapters", [])),
+    )
+    return out_path
+
+
+def rebuild_chapter_timestamps_from_concat(episode_dir: Path) -> Path | None:
+    """Recreate chapter_timestamps.json from an existing work/vo_chunks/concat_vo.txt (no re-synthesis)."""
+    chunks_dir = episode_dir / "work" / "vo_chunks"
+    concat_list = chunks_dir / "concat_vo.txt"
+    if not concat_list.exists():
+        return None
+    entries: list[Path] = []
+    for line in concat_list.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^\s*file\s+'(.*)'\s*$", line)
+        if m:
+            entries.append(Path(m.group(1)))
+    if not entries or not all(p.exists() for p in entries):
+        return None
+    return write_chapter_timestamps(episode_dir, compute_chapter_timestamps(entries))
 
 
 def split_paragraph_chunks(paragraph: str, max_chars: int = MAX_CHARS_PER_CHUNK) -> list[str]:
@@ -200,14 +291,14 @@ def _render_via_gemini_tts(
     chunks_dir: Path,
     vo_path: Path,
     force: bool,
-) -> None:
+) -> list[Path]:
     from studio.gemini_pool import get_pool, pcm_to_wav_bytes
 
     chapters_raw = [c.strip() for c in re.split(r"\n{3,}", narration_text.replace("\r\n", "\n").strip()) if c.strip()]
     if not chapters_raw:
         raise ValueError("narasi.txt contains no speakable text.")
 
-    silence_chap = chunks_dir / "silence_chap.wav"
+    silence_chap = chunks_dir / SILENCE_CHAP_FILENAME
     create_silence_wav(silence_chap, CHAPTER_PAUSE_SEC)
 
     pool = get_pool()
@@ -244,6 +335,7 @@ def _render_via_gemini_tts(
             concat_entries.append(silence_chap)
 
     _concat_and_loudnorm(concat_entries, chunks_dir, vo_path)
+    return concat_entries
 
 
 def _render_via_edge_tts(
@@ -252,14 +344,14 @@ def _render_via_edge_tts(
     chunks_dir: Path,
     vo_path: Path,
     force: bool,
-) -> None:
+) -> list[Path]:
     clean_text = strip_tts_markup(narration_text)
     chapters = parse_narration_structure(clean_text)
     if not chapters:
         raise ValueError("narasi.txt contains no speakable paragraphs.")
 
     silence_para = chunks_dir / "silence_para.wav"
-    silence_chap = chunks_dir / "silence_chap.wav"
+    silence_chap = chunks_dir / SILENCE_CHAP_FILENAME
     create_silence_wav(silence_para, PARAGRAPH_PAUSE_SEC)
     create_silence_wav(silence_chap, CHAPTER_PAUSE_SEC)
 
@@ -292,6 +384,14 @@ def _render_via_edge_tts(
                 concat_entries.append(silence_chap)
 
     _concat_and_loudnorm(concat_entries, chunks_dir, vo_path)
+    return concat_entries
+
+
+def _save_chapter_timestamps_safe(episode_dir: Path, concat_entries: list[Path]) -> None:
+    try:
+        write_chapter_timestamps(episode_dir, compute_chapter_timestamps(concat_entries))
+    except Exception as exc:  # timestamps are an optimisation; never fail the VO stage
+        logger.warning("Could not write %s (%s).", CHAPTER_TIMESTAMPS_FILENAME, exc)
 
 
 def run(episode_dir: Path, force: bool = False, provider: str | None = None) -> None:
@@ -306,6 +406,13 @@ def run(episode_dir: Path, force: bool = False, provider: str | None = None) -> 
 
     if vo_path.exists() and vo_path.stat().st_size > 0 and not force:
         logger.info("Idempotent skip: vo.wav already exists and is non-empty.")
+        ts_path = episode_dir / "work" / CHAPTER_TIMESTAMPS_FILENAME
+        if not ts_path.exists():
+            try:
+                if rebuild_chapter_timestamps_from_concat(episode_dir) is None:
+                    logger.info("No reusable vo_chunks/concat_vo.txt; %s not created.", ts_path.name)
+            except Exception as exc:
+                logger.warning("Could not rebuild %s from vo_chunks (%s).", ts_path.name, exc)
         return
 
     brief = BriefConfig.model_validate_json(brief_path.read_text(encoding="utf-8"))
@@ -316,7 +423,8 @@ def run(episode_dir: Path, force: bool = False, provider: str | None = None) -> 
     eff_provider = provider or brief.tts_provider
     if eff_provider == "gemini_tts":
         try:
-            _render_via_gemini_tts(brief, narration_text, chunks_dir, vo_path, force)
+            entries = _render_via_gemini_tts(brief, narration_text, chunks_dir, vo_path, force)
+            _save_chapter_timestamps_safe(episode_dir, entries)
             return
         except Exception as exc:
             if not brief.tts_fallback_edge:
@@ -327,7 +435,8 @@ def run(episode_dir: Path, force: bool = False, provider: str | None = None) -> 
                 brief.voice,
             )
 
-    _render_via_edge_tts(brief, narration_text, chunks_dir, vo_path, force)
+    entries = _render_via_edge_tts(brief, narration_text, chunks_dir, vo_path, force)
+    _save_chapter_timestamps_safe(episode_dir, entries)
 
 
 def main() -> None:

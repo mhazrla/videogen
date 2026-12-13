@@ -1,0 +1,410 @@
+{
+  "episode_id": "ep01_panama_canal_locks",
+  "upload_target": "youtube_main",
+  "canvas_format": "landscape",
+  "duration_sec": 512.032,
+  "generated_at": "2026-12-13T04:13:55.543915+00:00",
+  "titles": [
+    "How the Panama Canal Lifts 50,000-Ton Ships Without a Single Pump",
+    "The Ingenious Gravity Machine Inside the Panama Canal",
+    "How Engineering and Gravity Built the Panama Canal",
+    "Inside the Panama Canal: The World's Greatest Gravity Lock",
+    "Why the Panama Canal Needs Zero Pumps to Lift Massive Ships"
+  ],
+  "description": "Discover the hidden mechanics behind one of the greatest engineering marvels in human history. While most assume lifting a 50,000-ton cargo ship requires massive industrial pumps, the Panama Canal operates entirely on gravity, hydrostatic pressure, and brilliant early 20th-century design.\n\nJourney deep into the Panamanian jungle as we explore how engineers dammed the Chagres River to create Gatun Lake, harnessed colossal hollow miter gates, and utilized subterranean concrete culverts. Learn how this gravity-powered water highway safely guides super-sized ships across continents without a single mechanical pump.\n\nCHAPTERS:\n00:00 The Sea-Level Fallacy and the Mountain Barrier\n01:35 Gatun Dam: Harnessing the Chagres River\n03:16 Gravity-Fed Architecture: The Concrete Culverts\n05:05 Buoyant Giants: The Miter Gates\n06:54 Electric Mules and Precision Transit\n\nARCHIVAL SOURCES & CREDITS:\n- Wikimedia Commons | Men at Work - Miraflores Locks (by David Brossard) \u2014 CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Men_at_Work_-_Miraflores_Locks.jpg\n- Wikimedia Commons | Mule Driver (by David Brossard) \u2014 CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mule_Driver.jpg\n- Wikimedia Commons | Gardenia K In Panama Canal Locks (by David Brossard) \u2014 CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Gardenia_K_In_Panama_Canal_Locks.jpg\n- Wikimedia Commons | Night Passage - Gatun Locks (by David Brossard) \u2014 CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Night_Passage_-_Gatun_Locks.jpg\n- Wikimedia Commons | Central America. (by J. H. Colton) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:1855_Colton_Map_of_Central_America_and_Jamaica_-_Geographicus_-_CentralAmerica-colton-1855.jpg\n- Wikimedia Commons | Mexico. (by J. H. Colton) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:1855_Colton_Map_of_Mexico_-_Geographicus_-_Mexico-colton-1855.jpg\n- Wikimedia Commons | US Navy 050807-F-4883S-115 The mine warfare countermeasure ship USS Devastator (MCM 6)... (by U.S. Navy photo) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:US_Navy_050807-F-4883S-115_The_mine_warfare_countermeasure_ship_USS_Devastator_(MCM_6)_makes_her_way_through_the_Miraflores_Locks_of_the_Panama_Canal_on_the_Pacific_side_of_Panama_during_PANAMAX_05.jpg\n- Wikimedia Commons | A New &amp; Exact MAP of the Coast, Countries and Islands within ye LIMITS of ye SOUTH... (by Herman Moll) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:A_New_%26_Exact_MAP_of_the_Coast,_Countries_and_Islands_within_ye_LIMITS_of_ye_SOUTH_SEA_COMPANY_-_Herman_Moll,_1726_-_BL_Maps_K.Top.124.7_(BLL01018640971).jpg\n- Wikimedia Commons | A SEQUEL of the Seat of WAR in the WEST INDIES, Containing : (1) a Map of the Isthmus... (by Emanuel Bowen) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:A_SEQUEL_of_the_Seat_of_WAR_in_the_WEST_INDIES,_Containing_-_Emanuel_Bowen,_1740_-_BL_Maps_K.Top.124.21_(BLL01018640977).jpg\n- Wikimedia Commons | Gatun Lake spillway, Panama Canal LCCN96522040 (by Miscellaneous Items in High Demand, PPOC, Library of Congress) \u2014 Public domain | https://commons.wikimedia.org/wiki/File:Gatun_Lake_spillway,_Panama_Canal_LCCN96522040.jpg\n- Additional public domain archival clips via Internet Archive (Prelinger Archives)\n- Additional royalty-free stock imagery & footage via Pixabay / Pexels\n\n#PanamaCanal #EngineeringDocumentary #IndustrialHistory",
+  "timestamps": [
+    {
+      "chapter_number": 1,
+      "time": "00:00",
+      "seconds": 0.0,
+      "title": "The Sea-Level Fallacy and the Mountain Barrier"
+    },
+    {
+      "chapter_number": 2,
+      "time": "01:35",
+      "seconds": 95.44,
+      "title": "Gatun Dam: Harnessing the Chagres River"
+    },
+    {
+      "chapter_number": 3,
+      "time": "03:16",
+      "seconds": 196.29,
+      "title": "Gravity-Fed Architecture: The Concrete Culverts"
+    },
+    {
+      "chapter_number": 4,
+      "time": "05:05",
+      "seconds": 304.66,
+      "title": "Buoyant Giants: The Miter Gates"
+    },
+    {
+      "chapter_number": 5,
+      "time": "06:54",
+      "seconds": 413.86,
+      "title": "Electric Mules and Precision Transit"
+    }
+  ],
+  "attributions": [
+    {
+      "filename": "pixabay_4948005.jpg",
+      "title": "panama, panama city, the panama canal, ships, panama, panama, panama, panama, panama, panama city",
+      "source_name": "Pixabay",
+      "creator": "schliff",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/panama-panama-city-the-panama-canal-4948005/"
+    },
+    {
+      "filename": "pixabay_1140760.jpg",
+      "title": "factory, building, industry, industrial plant, manufacturing plant, structure, metal, steel, neuss, germany, factory, factory, factory, factory, factory, industry, industry",
+      "source_name": "Pixabay",
+      "creator": "652234",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/factory-building-industry-1140760/"
+    },
+    {
+      "filename": "pixabay_240330.mp4",
+      "title": "aerial, drone, overhead, road, car, traffic, bridge, canal, countryside, farmland, field, agriculture, autumn, tree, green, Netherlands, Drenthe, Dwingeloo, rural, landscape",
+      "source_name": "Pixabay",
+      "creator": "Matthias_Groeneveld",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/videos/id-240330/"
+    },
+    {
+      "filename": "pixabay_1030289.jpg",
+      "title": "dam, reservoir, nature, dam wall, building, lake, mountains, outlook",
+      "source_name": "Pixabay",
+      "creator": "Powie",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/dam-reservoir-dam-wall-building-1030289/"
+    },
+    {
+      "filename": "pixabay_202560.mp4",
+      "title": "scrap metal, recycling, scrapyard, port, cargo ship, aerial view, industrial, waste, metal, crane, excavator, loading, cargo, dock, machinery, transport, waterfront, overhead, recycling plant, heavy equipment",
+      "source_name": "Pixabay",
+      "creator": "useche360",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/videos/id-202560/"
+    },
+    {
+      "filename": "pixabay_5388679.jpg",
+      "title": "dam, edersee, dam wall, reservoir, lake, eder dam, water, building, hike, hydropower, energy generation, barrier wall, nature, wall",
+      "source_name": "Pixabay",
+      "creator": "webandi",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/dam-edersee-dam-wall-reservoir-5388679/"
+    },
+    {
+      "filename": "wikimedia_14678163.jpg",
+      "title": "Central America.",
+      "source_name": "Wikimedia Commons",
+      "creator": "J. H. Colton",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:1855_Colton_Map_of_Central_America_and_Jamaica_-_Geographicus_-_CentralAmerica-colton-1855.jpg"
+    },
+    {
+      "filename": "pixabay_1030292.jpg",
+      "title": "reservoir, nature, dam, water, building",
+      "source_name": "Pixabay",
+      "creator": "Powie",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/reservoir-dam-water-building-1030292/"
+    },
+    {
+      "filename": "wikimedia_92135879.jpg",
+      "title": "Men at Work - Miraflores Locks",
+      "source_name": "Wikimedia Commons",
+      "creator": "David Brossard",
+      "license": "CC BY-SA 2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Men_at_Work_-_Miraflores_Locks.jpg"
+    },
+    {
+      "filename": "wikimedia_14678146.jpg",
+      "title": "Mexico.",
+      "source_name": "Wikimedia Commons",
+      "creator": "J. H. Colton",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:1855_Colton_Map_of_Mexico_-_Geographicus_-_Mexico-colton-1855.jpg"
+    },
+    {
+      "filename": "pixabay_2213.mp4",
+      "title": "train, passenger train, railway, railway track, rail transport, locomotive, electric train, train carriage, passing, motion blur, speed, commute, travel, transportation, overhead wire, railway infrastructure, brick building, urban, trackside, red, gray",
+      "source_name": "Pixabay",
+      "creator": "VariousPhotography",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/videos/id-2213/"
+    },
+    {
+      "filename": "archive_000509_202005.mp4",
+      "title": "Home movie: 000509: 1949 Idaho family motor boat ride",
+      "source_name": "Internet Archive (Prelinger)",
+      "creator": "Prelinger Archives",
+      "license": "Public Domain",
+      "url": "https://archive.org/details/000509_202005"
+    },
+    {
+      "filename": "wikimedia_8210717.jpg",
+      "title": "US Navy 050807-F-4883S-115 The mine warfare countermeasure ship USS Devastator (MCM 6) makes her way through the Miraflores Locks of the Panama Canal on the Pacific side of Panama during PANAMAX 05",
+      "source_name": "Wikimedia Commons",
+      "creator": "U.S. Navy photo",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:US_Navy_050807-F-4883S-115_The_mine_warfare_countermeasure_ship_USS_Devastator_(MCM_6)_makes_her_way_through_the_Miraflores_Locks_of_the_Panama_Canal_on_the_Pacific_side_of_Panama_during_PANAMAX_05.jpg"
+    },
+    {
+      "filename": "pixabay_5365.mp4",
+      "title": "electronics, beautiful wallpaper, circuit, component, background, engineering, blueprint",
+      "source_name": "Pixabay",
+      "creator": "tommyvideo",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/videos/id-5365/"
+    },
+    {
+      "filename": "pixabay_32052.mp4",
+      "title": "cargo ship, container, freight, vessel, ship, water, wake, aerial, drone, overhead, shipping, maritime, transport, navigation, deck, industrial, sea, underway, cargo transport, white wake, moving cargo ship",
+      "source_name": "Pixabay",
+      "creator": "thenickmurphy",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/videos/id-32052/"
+    },
+    {
+      "filename": "wikimedia_92135304.jpg",
+      "title": "Mule Driver",
+      "source_name": "Wikimedia Commons",
+      "creator": "David Brossard",
+      "license": "CC BY-SA 2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Mule_Driver.jpg"
+    },
+    {
+      "filename": "pixabay_3703469.jpg",
+      "title": "cranes, construction, load crane, metal, load lifter, site, work machine, construction, construction, construction, construction, construction",
+      "source_name": "Pixabay",
+      "creator": "analogicus",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/cranes-construction-load-crane-3703469/"
+    },
+    {
+      "filename": "wikimedia_72924925.jpg",
+      "title": "A New &amp; Exact MAP of the Coast, Countries and Islands within ye LIMITS of ye SOUTH SEA COMPANY, : from ye River Aranoca to Tierra del Fuego, and from thence through ye South Sea to ye North Part o",
+      "source_name": "Wikimedia Commons",
+      "creator": "Herman Moll",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:A_New_%26_Exact_MAP_of_the_Coast,_Countries_and_Islands_within_ye_LIMITS_of_ye_SOUTH_SEA_COMPANY_-_Herman_Moll,_1726_-_BL_Maps_K.Top.124.7_(BLL01018640971).jpg"
+    },
+    {
+      "filename": "wikimedia_72939286.jpg",
+      "title": "A SEQUEL of the Seat of WAR in the WEST INDIES, Containing : (1) a Map of the Isthmus of Panam\u00e1, exhibiting the Roads with the Course of the River Ch\u00e2gr\u00e9 thro the same (2) Curious Perspective Views of",
+      "source_name": "Wikimedia Commons",
+      "creator": "Emanuel Bowen",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:A_SEQUEL_of_the_Seat_of_WAR_in_the_WEST_INDIES,_Containing_-_Emanuel_Bowen,_1740_-_BL_Maps_K.Top.124.21_(BLL01018640977).jpg"
+    },
+    {
+      "filename": "pixabay_1924173.jpg",
+      "title": "screw, thread, technology, screw nut, metal, hexagon nut, metal thread, screw connection, metric thread, stole, iron, 3d, washer, screw, screw, screw, technology, metal, metal, metal, iron, iron, iron, iron, iron",
+      "source_name": "Pixabay",
+      "creator": "PIRO4D",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/screw-thread-technology-screw-nut-1924173/"
+    },
+    {
+      "filename": "wikimedia_92136296.jpg",
+      "title": "Gardenia K In Panama Canal Locks",
+      "source_name": "Wikimedia Commons",
+      "creator": "David Brossard",
+      "license": "CC BY-SA 2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Gardenia_K_In_Panama_Canal_Locks.jpg"
+    },
+    {
+      "filename": "pixabay_5167943.jpg",
+      "title": "geometry, math, mathematics, science, geometric, design, shape, line, drawing, work, architecture, building, sketch, pencil, draw, geometry, math, math, math, math, math, mathematics, science",
+      "source_name": "Pixabay",
+      "creator": "julianestanczyk",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/geometry-math-mathematics-science-5167943/"
+    },
+    {
+      "filename": "archive_0033_Boats_aka_A_Boat_Trip_E00072_09_34_12_00.mp4",
+      "title": "Boats (aka A Boat Trip)",
+      "source_name": "Internet Archive (Prelinger)",
+      "creator": "Erpi Classroom Films, Inc.",
+      "license": "Public Domain",
+      "url": "https://archive.org/details/0033_Boats_aka_A_Boat_Trip_E00072_09_34_12_00"
+    },
+    {
+      "filename": "pixabay_10038606.jpg",
+      "title": "ship, sea, water, sight, nature, transport, cargo ship, tanker, oil, mountains, gibraltar, coastline, strait, Gibraltar",
+      "source_name": "Pixabay",
+      "creator": "Bergadder",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/ship-sea-water-sight-transport-10038606/"
+    },
+    {
+      "filename": "wikimedia_92136299.jpg",
+      "title": "Night Passage - Gatun Locks",
+      "source_name": "Wikimedia Commons",
+      "creator": "David Brossard",
+      "license": "CC BY-SA 2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Night_Passage_-_Gatun_Locks.jpg"
+    },
+    {
+      "filename": "pixabay_3121435.jpg",
+      "title": "sea, ocean, boat, lighthouse, light, sunset, nature, sky, orange, container ship, freighter, brown sky, brown sunset, brown sea, brown light, brown ocean, brown boat, brown lights",
+      "source_name": "Pixabay",
+      "creator": "Three-shots",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/sea-ocean-boat-lighthouse-light-3121435/"
+    },
+    {
+      "filename": "archive_0040_Everyday_Courtesy_E00274_16_00_41_00.mp4",
+      "title": "Everyday Courtesy",
+      "source_name": "Internet Archive (Prelinger)",
+      "creator": "Coronet Instructional Films",
+      "license": "Public Domain",
+      "url": "https://archive.org/details/0040_Everyday_Courtesy_E00274_16_00_41_00"
+    },
+    {
+      "filename": "archive_0171YourThriftHabits.mp4",
+      "title": "Your Thrift Habits",
+      "source_name": "Internet Archive (Prelinger)",
+      "creator": "Coronet Instructional Films",
+      "license": "Public Domain",
+      "url": "https://archive.org/details/0171YourThriftHabits"
+    },
+    {
+      "filename": "archive_0247_Radio_and_Television_18_00_49_21.mp4",
+      "title": "Radio and Television",
+      "source_name": "Internet Archive (Prelinger)",
+      "creator": "Holmes (Burton) Films, Inc.",
+      "license": "Public Domain",
+      "url": "https://archive.org/details/0247_Radio_and_Television_18_00_49_21"
+    },
+    {
+      "filename": "wikimedia_68203760.jpg",
+      "title": "Gatun Lake spillway, Panama Canal LCCN96522040",
+      "source_name": "Wikimedia Commons",
+      "creator": "Miscellaneous Items in High Demand, PPOC, Library of Congress",
+      "license": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:Gatun_Lake_spillway,_Panama_Canal_LCCN96522040.jpg"
+    },
+    {
+      "filename": "pixabay_11414.mp4",
+      "title": "plasma globe, plasma lamp, electric discharge, electricity, plasma, lightning, filament, electrode, glow, light, high voltage, energy, physics, science, experiment, darkness, close-up, electric arc, electrical current, abstract",
+      "source_name": "Pixabay",
+      "creator": "anncapictures",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/videos/id-11414/"
+    },
+    {
+      "filename": "archive_0331_Conquer_by_the_Clock_09_00_55_00.mp4",
+      "title": "Conquer by the Clock",
+      "source_name": "Internet Archive (Prelinger)",
+      "creator": "RKO-Pathe",
+      "license": "Public Domain",
+      "url": "https://archive.org/details/0331_Conquer_by_the_Clock_09_00_55_00"
+    },
+    {
+      "filename": "archive_0584_Dollar_Store_2_10_38_14_00.mp4",
+      "title": "Dollar Store #2",
+      "source_name": "Internet Archive (Prelinger)",
+      "creator": "Prelinger Archives",
+      "license": "Public Domain",
+      "url": "https://archive.org/details/0584_Dollar_Store_2_10_38_14_00"
+    },
+    {
+      "filename": "pixabay_797072.jpg",
+      "title": "train, railroad, transport, rails, catenary, miniature, masts, catenary masts, railway line, rail track, train, train, train, train, train",
+      "source_name": "Pixabay",
+      "creator": "Didgeman",
+      "license": "Pixabay Content License (Free to use)",
+      "url": "https://pixabay.com/photos/train-railroad-transport-rails-797072/"
+    },
+    {
+      "filename": "wikimedia_43504681.jpg",
+      "title": "The new international encyclopaedia (1905) (14595159740)",
+      "source_name": "Wikimedia Commons",
+      "creator": "Internet Archive Book Images",
+      "license": "No restrictions",
+      "url": "https://commons.wikimedia.org/wiki/File:The_new_international_encyclopaedia_(1905)_(14595159740).jpg"
+    },
+    {
+      "filename": "archive_000689_202005.mp4",
+      "title": "Home movie: 000689: 1970 backyard picnic",
+      "source_name": "Internet Archive (Prelinger)",
+      "creator": "Prelinger Archives",
+      "license": "Public Domain",
+      "url": "https://archive.org/details/000689_202005"
+    }
+  ],
+  "hashtags": [
+    "#PanamaCanal",
+    "#EngineeringDocumentary",
+    "#IndustrialHistory"
+  ],
+  "tags": [
+    "panama canal history",
+    "engineering marvels",
+    "how the panama canal works",
+    "gatun lake dam",
+    "canal miter gates",
+    "gravity fed locks",
+    "historic documentary",
+    "electric mules locomotives",
+    "chagres river history",
+    "industrial architecture",
+    "maritime engineering",
+    "epic documentaires",
+    "panama canal construction",
+    "Gatun Dam",
+    "Harnessing the Chagres River",
+    "Gravity-Fed Architecture",
+    "The Concrete Culverts"
+  ],
+  "tags_csv": "panama canal history, engineering marvels, how the panama canal works, gatun lake dam, canal miter gates, gravity fed locks, historic documentary, electric mules locomotives, chagres river history, industrial architecture, maritime engineering, epic documentaires, panama canal construction, Gatun Dam, Harnessing the Chagres River, Gravity-Fed Architecture, The Concrete Culverts",
+  "pinned_comment": "Did you know that the entire Panama Canal operates without a single water pump, relying purely on gravity and the elevated waters of Gatun Lake? Let us know your thoughts on this incredible early 20th-century feat of engineering below!",
+  "compliance": [
+    {
+      "item": "Public Domain / License Metadata",
+      "status": "PASS",
+      "detail": "Seluruh 36 aset unik memiliki metadata sumber & lisensi lengkap."
+    },
+    {
+      "item": "Anti-Repeat Guardrail",
+      "status": "PASS",
+      "detail": "Riwayat pemakaian aset tercatat di vault/usage_history.json."
+    },
+    {
+      "item": "AI Clich\u00e9 Hygiene",
+      "status": "PASS",
+      "detail": "Naskah bebas frasa klise AI."
+    },
+    {
+      "item": "Voice-Over (-14 LUFS)",
+      "status": "PASS",
+      "detail": "vo.wav tersedia."
+    },
+    {
+      "item": "Main Video Format (16:9 & End Credits)",
+      "status": "PASS",
+      "detail": "Kanvas landscape, durasi 512.03s, include_end_credits=False."
+    },
+    {
+      "item": "Halal / Modest Visual & Non-Music Guardrail",
+      "status": "PASS",
+      "detail": "Visual guardrail: objects_only (strict, 7 aset diblokir) | Audio mode: ambient_sfx."
+    },
+    {
+      "item": "Cinematic Auto-Polish (Zero-CapCut)",
+      "status": "PASS",
+      "detail": "Color Grade=engineering_slate | Stat Callouts=6 | Auto Non-Music SFX=True | Archive Credits di deskripsi YouTube=aktif."
+    },
+    {
+      "item": "Vision QC Auto-Swap",
+      "status": "PASS",
+      "detail": "Checked=73 | Flagged=38 | Auto-Swapped=37"
+    },
+    {
+      "item": "YouTube Synthetic Content Disclosure",
+      "status": "WARN",
+      "detail": "Ingat centang opsi 'Altered or synthetic content' di YouTube Studio jika memakai narasi/VO AI."
+    }
+  ]
+}

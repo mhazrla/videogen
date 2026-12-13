@@ -1,0 +1,56 @@
+1
+00:00:00,000 --> 00:00:05,240
+In Huntsville, Alabama, engineers at NASA's Marshall Space Flight Center faced a
+
+2
+00:00:05,240 --> 00:00:07,320
+brutal calculation of mass and gravity.
+
+3
+00:00:07,840 --> 00:00:10,320
+Their answer was the colossal SC first stage,
+
+4
+00:00:10,800 --> 00:00:13,220
+anchored by five Rocketdyne F -1 engines.
+
+5
+00:00:13,940 --> 00:00:17,260
+Burning kerosene and liquid oxygen at 15 tons per second,
+
+6
+00:00:17,600 --> 00:00:20,860
+this cluster generated 7 .5 million pounds of thrust,
+
+7
+00:00:21,280 --> 00:00:24,840
+enough rock chemical power to lift the 3 ,000 -ton Saturn V
+
+8
+00:00:24,840 --> 00:00:29,820
+off the pad. Inside the vehicle assembly building at Cape Kennedy,
+
+9
+00:00:30,300 --> 00:00:34,160
+heavy overhead cranes stacked the rockets three stages atop the mobile launcher
+
+10
+00:00:34,160 --> 00:00:40,020
+platform. Once structural integration was complete, the 6 million pound crawler transporter
+
+11
+00:00:40,020 --> 00:00:43,980
+slipped beneath the platform, inching the massive stack along the crushed river
+
+12
+00:00:43,980 --> 00:00:46,400
+stone of the crawlerway to pad 39A.
+
+13
+00:00:46,840 --> 00:00:50,640
+At the launch site, technicians prepared the vehicle for umbilical connections,
+
+14
+00:00:51,140 --> 00:00:53,940
+cryogenic propellant loading, and the countdown to ignition.
+

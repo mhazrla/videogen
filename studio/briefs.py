@@ -91,6 +91,64 @@ BUILTIN_PRESETS: list[dict[str, Any]] = [
         "burn_subtitles": True,
         "include_end_credits": False,
     },
+    {
+        "id": "halal_mega_engineering",
+        "name": "Halal Mega-Engineering (Voice Only)",
+        "builtin": True,
+        "language": "en",
+        "voice": "en-US-AndrewNeural",
+        "upload_target": "youtube_main",
+        "canvas_format": "landscape",
+        "target_duration_minutes": 12.0,
+        "tone": "authoritative, technical, engineering documentary",
+        "custom_system_prompt": "Focus strictly on engineering feats, machinery, architecture, blueprints, and historical logistics.",
+        "forbidden_cliches": ["in the tapestry of", "let's delve into"],
+        "burn_subtitles": False,
+        "include_end_credits": False,
+        "visual_guardrail_mode": "halal_modest",
+        "guardrail_sensitivity": "strict",
+        "audio_mode": "ambient_sfx",
+        "speaker_voices": {"Speaker 1": "Charon", "Speaker 2": "Orus"},
+        "show_archive_badge": False,
+        "show_chapter_lower_third": False,
+        "chapter_transition_style": "clean_title_card",
+        "color_grade_preset": "engineering_slate",
+        "enable_hook_pacing": True,
+        "enable_stat_callouts": True,
+        "enable_auto_sfx": True,
+        "sources_enabled": ["wikimedia", "wikimedia_video", "nasa", "pixabay", "pexels"],
+        "enable_fact_grounding": True,
+        "enable_vision_qc": True,
+    },
+    {
+        "id": "halal_islamic_science",
+        "name": "Halal Islamic Golden Age & Science (Objects Only)",
+        "builtin": True,
+        "language": "en",
+        "voice": "en-US-ChristopherNeural",
+        "upload_target": "youtube_main",
+        "canvas_format": "landscape",
+        "target_duration_minutes": 12.0,
+        "tone": "scholarly, respectful historical documentary",
+        "custom_system_prompt": "Focus exclusively on manuscripts, astrolabes, architecture, maps, and scientific discoveries.",
+        "forbidden_cliches": ["in the tapestry of", "let's delve into"],
+        "burn_subtitles": False,
+        "include_end_credits": False,
+        "visual_guardrail_mode": "objects_only",
+        "guardrail_sensitivity": "strict",
+        "audio_mode": "ambient_sfx",
+        "speaker_voices": {"Speaker 1": "Orus", "Speaker 2": "Alnilam"},
+        "show_archive_badge": False,
+        "show_chapter_lower_third": False,
+        "chapter_transition_style": "clean_title_card",
+        "color_grade_preset": "documentary_warm",
+        "enable_hook_pacing": True,
+        "enable_stat_callouts": True,
+        "enable_auto_sfx": True,
+        "sources_enabled": ["wikimedia", "wikimedia_video", "nasa", "pixabay", "pexels"],
+        "enable_fact_grounding": True,
+        "enable_vision_qc": True,
+    },
 ]
 
 
@@ -304,6 +362,22 @@ def generate_brief(
     speaker_voices: Optional[dict[str, str]] = None,
     enable_vocal_tags: bool = False,
     tts_fallback_edge: bool = True,
+    visual_guardrail_mode: Optional[str] = None,
+    negative_visual_prompts: Optional[list[str]] = None,
+    guardrail_sensitivity: Optional[str] = None,
+    audio_mode: Optional[str] = None,
+    ambient_track: Optional[str] = None,
+    show_archive_badge: Optional[bool] = None,
+    show_chapter_lower_third: Optional[bool] = None,
+    chapter_transition_style: Optional[str] = None,
+    color_grade_preset: Optional[str] = None,
+    enable_hook_pacing: Optional[bool] = None,
+    enable_stat_callouts: Optional[bool] = None,
+    enable_auto_sfx: Optional[bool] = None,
+    enable_room_tone_fallback: Optional[bool] = None,
+    enable_fact_grounding: Optional[bool] = None,
+    enable_vision_qc: Optional[bool] = None,
+    vision_qc_max_retries: Optional[int] = None,
     create_episode: bool = True,
     llm_client: Optional[LLMClient] = None,
 ) -> dict[str, Any]:
@@ -335,6 +409,18 @@ def generate_brief(
     eff_tone = preset.get("tone") if preset else "serious, investigative documentary"
     eff_sys_prompt = custom_system_prompt if custom_system_prompt is not None else (preset.get("custom_system_prompt") if preset else None)
     eff_cliches = forbidden_cliches if forbidden_cliches is not None else (preset.get("forbidden_cliches", []) if preset else [])
+    eff_guardrail = visual_guardrail_mode or (preset.get("visual_guardrail_mode") if preset else None) or "off"
+    eff_sens = guardrail_sensitivity or (preset.get("guardrail_sensitivity") if preset else None) or "standard"
+    eff_audio_mode = audio_mode or (preset.get("audio_mode") if preset else None) or "bgm"
+    eff_spk_voices = speaker_voices or (preset.get("speaker_voices") if preset else None) or {"Speaker 1": "Charon", "Speaker 2": "Leda"}
+    eff_show_badge = show_archive_badge if show_archive_badge is not None else (preset.get("show_archive_badge", True) if preset else True)
+    eff_show_lower = show_chapter_lower_third if show_chapter_lower_third is not None else (preset.get("show_chapter_lower_third", True) if preset else True)
+    eff_ch_style = chapter_transition_style or (preset.get("chapter_transition_style") if preset else None) or "lower_third"
+    eff_grade = color_grade_preset or (preset.get("color_grade_preset") if preset else None) or "none"
+    eff_hook_pacing = enable_hook_pacing if enable_hook_pacing is not None else bool(preset.get("enable_hook_pacing", False) if preset else False)
+    eff_stat_callouts = enable_stat_callouts if enable_stat_callouts is not None else bool(preset.get("enable_stat_callouts", False) if preset else False)
+    eff_auto_sfx = enable_auto_sfx if enable_auto_sfx is not None else bool(preset.get("enable_auto_sfx", False) if preset else False)
+    eff_room_tone = enable_room_tone_fallback if enable_room_tone_fallback is not None else bool(preset.get("enable_room_tone_fallback", True) if preset else True)
 
     # Enrich title, era_context, search_era_keywords, hook_angle via Gemini if not all provided
     if not title or not era_context or not search_era_keywords:
@@ -381,15 +467,43 @@ Return ONLY valid JSON:
         custom_system_prompt=eff_sys_prompt,
         hook_angle=hook_angle,
         forbidden_cliches=eff_cliches,
-        sources_enabled=sources_enabled or ["wikimedia", "prelinger", "pixabay", "pexels"],
+        sources_enabled=sources_enabled or preset.get("sources_enabled") or ["wikimedia", "prelinger", "pixabay", "pexels"],
         burn_subtitles=resolved["burn_subtitles"],
         include_end_credits=resolved["include_end_credits"],
         tts_provider=tts_provider,
         tts_mode=tts_mode,
         tts_style=tts_style,
-        speaker_voices=speaker_voices or {"Speaker 1": "Charon", "Speaker 2": "Leda"},
+        speaker_voices=eff_spk_voices,
         enable_vocal_tags=enable_vocal_tags,
         tts_fallback_edge=tts_fallback_edge,
+        visual_guardrail_mode=eff_guardrail,
+        negative_visual_prompts=negative_visual_prompts or [],
+        guardrail_sensitivity=eff_sens,
+        audio_mode=eff_audio_mode,
+        ambient_track=ambient_track,
+        show_archive_badge=eff_show_badge,
+        show_chapter_lower_third=eff_show_lower,
+        chapter_transition_style=eff_ch_style,
+        color_grade_preset=eff_grade,
+        enable_hook_pacing=eff_hook_pacing,
+        enable_stat_callouts=eff_stat_callouts,
+        enable_auto_sfx=eff_auto_sfx,
+        enable_room_tone_fallback=eff_room_tone,
+        enable_fact_grounding=(
+            enable_fact_grounding
+            if enable_fact_grounding is not None
+            else bool((preset or {}).get("enable_fact_grounding", False))
+        ),
+        enable_vision_qc=(
+            enable_vision_qc
+            if enable_vision_qc is not None
+            else bool((preset or {}).get("enable_vision_qc", False))
+        ),
+        vision_qc_max_retries=(
+            vision_qc_max_retries
+            if vision_qc_max_retries is not None
+            else int((preset or {}).get("vision_qc_max_retries", 1))
+        ),
     )
 
     brief_path: Optional[Path] = None

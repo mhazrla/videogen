@@ -1,0 +1,6 @@
+In nineteen sixty-one, the American space program faced a logistical abyss. To carry three men to the moon, engineers at the Marshall Space Flight Center had to build a machine three hundred and sixty-three feet tall. Drafting tables groaned under the weight of thousands of complex blueprints designed to house millions of pounds of volatile kerosene and liquid oxygen. Every foot of the Saturn V required unprecedented metallurgy, demanding new ways to weld high-strength aluminum alloys that could withstand the violent forces of liftoff.
+
+
+At the base of the towering launch vehicle, five colossal F-1 engines stood ready to perform an unprecedented mechanical feat. When ignited, the combustion chambers generated a deafening roar as they consumed fifteen tons of liquid oxygen and five tons of RP-1 kerosene every single second.
+
+This sustained, controlled explosion produced seven and a half million pounds of thrust. Through sheer brute force and precise engineering, the system conquered Earth's gravity to propel humanity toward the lunar horizon.

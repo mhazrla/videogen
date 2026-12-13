@@ -297,6 +297,22 @@ def create_app() -> Flask:
                 speaker_voices=payload.get("speaker_voices"),
                 enable_vocal_tags=bool(payload.get("enable_vocal_tags", False)),
                 tts_fallback_edge=bool(payload.get("tts_fallback_edge", True)),
+                visual_guardrail_mode=payload.get("visual_guardrail_mode"),
+                negative_visual_prompts=payload.get("negative_visual_prompts"),
+                guardrail_sensitivity=payload.get("guardrail_sensitivity"),
+                audio_mode=payload.get("audio_mode"),
+                ambient_track=payload.get("ambient_track"),
+                show_archive_badge=payload.get("show_archive_badge"),
+                show_chapter_lower_third=payload.get("show_chapter_lower_third"),
+                chapter_transition_style=payload.get("chapter_transition_style"),
+                color_grade_preset=payload.get("color_grade_preset"),
+                enable_hook_pacing=payload.get("enable_hook_pacing"),
+                enable_stat_callouts=payload.get("enable_stat_callouts"),
+                enable_auto_sfx=payload.get("enable_auto_sfx"),
+                enable_fact_grounding=payload.get("enable_fact_grounding"),
+                enable_vision_qc=payload.get("enable_vision_qc"),
+                vision_qc_max_retries=payload.get("vision_qc_max_retries"),
+                enable_room_tone_fallback=payload.get("enable_room_tone_fallback"),
                 create_episode=bool(payload.get("create_episode", True)),
             )
             ctx.set_progress(100)
@@ -451,13 +467,15 @@ def create_app() -> Flask:
     @app.get("/api/media/episode/<episode_id>/<path:rel_path>")
     def api_stream_episode_media(episode_id: str, rel_path: str):
         try:
+            clean_rel = rel_path.replace("\\", "/")
             ep_dir = safe_resolve_under(STUDIO_ROOT / "episodes", Path(episode_id).name)
-            target = safe_resolve_under(ep_dir, rel_path)
+            target = safe_resolve_under(ep_dir, clean_rel)
         except ValueError:
             return jsonify({"ok": False, "error": "Forbidden path"}), 403
-        if not target.exists() or not target.is_file():
+        if not target.exists() or not target.is_file() or target.stat().st_size == 0:
             return jsonify({"ok": False, "error": "File not found"}), 404
-        return send_file(str(target), conditional=True)
+        mime = "image/jpeg" if target.suffix.lower() in (".jpg", ".jpeg") else None
+        return send_file(str(target), mimetype=mime, conditional=True)
 
     @app.get("/api/media/vault/<path:filename>")
     def api_stream_vault_media(filename: str):

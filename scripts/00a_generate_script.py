@@ -13,6 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.fact_grounder import build_fact_grounding, format_fact_sheet_prompt_block
 from src.llm_client import LLMClient
 from src.schemas import BriefConfig, OutlineData
 
@@ -99,7 +100,7 @@ def clean_narration_text(
     return joined
 
 
-def generate_outline(llm: LLMClient, brief: BriefConfig) -> OutlineData:
+def generate_outline(llm: LLMClient, brief: BriefConfig, fact_block: str = "") -> OutlineData:
     """Step 1: Generate structured outline.json from brief.json."""
     is_shorts = brief.upload_target == "youtube_shorts"
     if is_shorts:
@@ -116,7 +117,14 @@ def generate_outline(llm: LLMClient, brief: BriefConfig) -> OutlineData:
         "- YOUTUBE SHORTS MODE: Use exactly 1 tight chapter (~110-140 words, <= 55 seconds). "
         "Start immediately with a sharp 3-second hook—NO slow introduction."
         if is_shorts
-        else "- Ensure chronological progression from chapter 1 to chapter {num_chapters}."
+        else f"- Ensure chronological progression from chapter 1 to chapter {num_chapters}."
+    )
+    guardrail_rule = (
+        "\n- VISUAL GUARDRAIL: Focus visual_keywords strictly on architecture, machinery, engineering, "
+        "historical maps, manuscripts, hardware, or natural landscapes. Avoid suggesting women, "
+        "musical instruments/concerts, alcohol, or nightlife."
+        if brief.visual_guardrail_mode in ("halal_modest", "objects_only")
+        else ""
     )
 
     prompt = f"""Create a structured documentary outline in JSON for the following brief:
@@ -149,7 +157,9 @@ Return ONLY valid JSON matching this exact schema:
 Rules:
 - Each chapter MUST have 3 to 5 specific, concrete `visual_keywords` suitable for searching Wikimedia Commons and Internet Archive Prelinger (e.g., "Saturn V rocket launchpad 1969", "NASA mission control room 1969").
 - The sum of `target_words` across all chapters should approximately equal {total_words}.
-{shorts_rule}"""
+{shorts_rule}{guardrail_rule}"""
+    if fact_block:
+        prompt += f"\n\n{fact_block}"
 
     raw_json = llm.generate(
         prompt=prompt,
@@ -164,7 +174,7 @@ Rules:
 
 
 def generate_chapters_narration(
-    llm: LLMClient, brief: BriefConfig, outline: OutlineData
+    llm: LLMClient, brief: BriefConfig, outline: OutlineData, fact_block: str = ""
 ) -> str:
     """Step 2: Sequentially generate clean narration per chapter with rolling context."""
     chapter_texts: list[str] = []
@@ -175,6 +185,8 @@ def generate_chapters_narration(
         sys_prompt = f"{sys_prompt}\n\nADDITIONAL STYLE DIRECTION:\n{brief.custom_system_prompt.strip()}"
     if brief.forbidden_cliches:
         sys_prompt = f"{sys_prompt}\nALSO FORBIDDEN PHRASES: {', '.join(brief.forbidden_cliches)}"
+    if fact_block:
+        sys_prompt = f"{sys_prompt}\n\n{fact_block}"
 
     all_banned = list(dict.fromkeys([*BANNED_CLICHES, *(c.lower().strip() for c in brief.forbidden_cliches if c.strip())]))
     is_shorts = brief.upload_target == "youtube_shorts"
@@ -289,12 +301,17 @@ def run(episode_dir: Path, force: bool = False) -> None:
         logger.info("Idempotent skip: outline.json and narasi.txt already exist and are valid.")
         return
 
+    fact_block = ""
+    if brief.enable_fact_grounding:
+        facts = build_fact_grounding(brief, episode_dir, force=force)
+        fact_block = format_fact_sheet_prompt_block(facts)
+
     llm = LLMClient()
     logger.info("Using LLM provider: %s", llm.provider)
 
     if not outline_valid or force:
         logger.info("Step 1: Generating outline.json for %s...", brief.episode_id)
-        outline = generate_outline(llm, brief)
+        outline = generate_outline(llm, brief, fact_block=fact_block)
         outline_path.write_text(outline.model_dump_json(indent=2), encoding="utf-8")
         logger.info("Saved outline.json (%d chapters).", len(outline.chapters))
     else:
@@ -302,7 +319,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
 
     if not narasi_path.exists() or narasi_path.stat().st_size == 0 or force:
         logger.info("Step 2: Generating narasi.txt...")
-        narration = generate_chapters_narration(llm, brief, outline)
+        narration = generate_chapters_narration(llm, brief, outline, fact_block=fact_block)
         narasi_path.write_text(narration, encoding="utf-8")
         word_count = len(narration.split())
         logger.info("Saved narasi.txt (%d words).", word_count)

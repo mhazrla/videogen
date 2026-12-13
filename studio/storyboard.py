@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 from typing import Any, Optional
 
 import studio.config as cfg
+from src.cinematic_polish import asset_thumb_filename
 from src.fetchers.base import meta_path_for
 from src.schemas import AssetMetadata, BriefConfig, UsageHistory, VisualPlan
 
@@ -98,6 +100,50 @@ def list_vault_candidates(current_episode_id: str = "") -> list[dict[str, Any]]:
     return items
 
 
+def _ensure_asset_thumbnail(
+    media_path: Path, media_type: str, keyframe_sec: float, out_thumb: Path
+) -> bool:
+    """Generate unique asset-keyed thumbnail on demand if missing. Returns True if ready."""
+    if out_thumb.exists() and out_thumb.stat().st_size > 0:
+        return True
+    if not media_path.exists():
+        return False
+    out_thumb.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        if media_type == "image":
+            from PIL import Image
+
+            with Image.open(media_path) as im:
+                im = im.convert("RGB")
+                im.thumbnail((320, 180))
+                im.save(out_thumb, quality=80)
+            return out_thumb.exists()
+        for seek_t in (max(0.5, float(keyframe_sec or 0.0)), 0.0):
+            cmd = [
+                "ffmpeg",
+                "-y",
+                "-ss",
+                f"{seek_t:.2f}",
+                "-i",
+                str(media_path),
+                "-frames:v",
+                "1",
+                "-vf",
+                "scale=480:-2",
+                "-q:v",
+                "3",
+                str(out_thumb),
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            if res.returncode == 0 and out_thumb.exists() and out_thumb.stat().st_size > 0:
+                return True
+        out_thumb.unlink(missing_ok=True)
+        return False
+    except Exception:
+        return False
+    return False
+
+
 def get_storyboard(episode_id: str) -> dict[str, Any]:
     ep_dir = _episode_dir(episode_id)
     brief = BriefConfig.model_validate_json((ep_dir / "brief.json").read_text(encoding="utf-8"))
@@ -107,15 +153,64 @@ def get_storyboard(episode_id: str) -> dict[str, Any]:
         if plan_path.exists()
         else None
     )
+    if plan and plan.get("beats"):
+        thumbs_dir = ep_dir / "work" / "thumbs"
+        vault_media = cfg.PROJECT_ROOT / "vault" / "media"
+        for b in plan["beats"]:
+            b.setdefault("vision_qc_status", "")
+            b.setdefault("vision_qc_note", "")
+            tname = asset_thumb_filename(b["asset_filename"], b.get("clip_start_sec"))
+            tpath = thumbs_dir / tname
+            _ensure_asset_thumbnail(
+                vault_media / b["asset_filename"],
+                b.get("media_type", "image"),
+                float(b.get("clip_start_sec") or 0.0),
+                tpath,
+            )
+            if tpath.exists():
+                mtime = int(tpath.stat().st_mtime)
+                b["thumb_filename"] = tname
+                b["thumb_url"] = f"/api/media/episode/{episode_id}/work/thumbs/{tname}?v={mtime}"
+            elif b.get("media_type") == "image":
+                b["thumb_filename"] = b["asset_filename"]
+                b["thumb_url"] = f"/api/media/vault/{b['asset_filename']}"
+            else:
+                b["thumb_filename"] = tname
+                b["thumb_url"] = ""
     pacing_path = ep_dir / "work" / "pacing_report.txt"
     pacing_text = pacing_path.read_text(encoding="utf-8") if pacing_path.exists() else ""
+
+    guardrail_path = ep_dir / "work" / "guardrail_report.json"
+    guardrail_report = (
+        json.loads(guardrail_path.read_text(encoding="utf-8"))
+        if guardrail_path.exists()
+        else None
+    )
+    vqc_path = ep_dir / "work" / "vision_qc_report.json"
+    vision_qc_report = (
+        json.loads(vqc_path.read_text(encoding="utf-8"))
+        if vqc_path.exists()
+        else None
+    )
+    blocked_map = {
+        d["filename"]: d.get("reason", "Blocked by guardrail")
+        for d in (guardrail_report or {}).get("blocked_details", [])
+    }
+
+    vault_assets = list_vault_candidates(episode_id)
+    for va in vault_assets:
+        fname = va["filename"]
+        va["guardrail_blocked"] = fname in blocked_map
+        va["guardrail_reason"] = blocked_map.get(fname, "")
 
     return {
         "episode_id": episode_id,
         "brief": brief.model_dump(),
         "visual_plan": plan,
         "pacing_report": pacing_text,
-        "vault_assets": list_vault_candidates(episode_id),
+        "guardrail_report": guardrail_report,
+        "vision_qc_report": vision_qc_report,
+        "vault_assets": vault_assets,
     }
 
 
@@ -150,11 +245,15 @@ def swap_beat_asset(
             if meta.media_type == "video":
                 b.clip_start_sec = 0.0
                 b.video_start_sec = 0.0
-                b.motion_effect = motion_effect or "static_clip"
+                chosen_motion = (motion_effect or "static_clip").lower()
+                b.motion_effect = chosen_motion
+                b.camera_motion = chosen_motion
             else:
                 b.clip_start_sec = None
                 b.video_start_sec = None
-                b.motion_effect = motion_effect or "ken_burns_in"
+                chosen_motion = (motion_effect or "zoom_in").lower()
+                b.motion_effect = chosen_motion
+                b.camera_motion = chosen_motion
             updated_beat = b
             break
 
@@ -162,12 +261,29 @@ def swap_beat_asset(
         raise KeyError(f"Beat index {beat_index} not found.")
 
     plan_path.write_text(plan.model_dump_json(indent=2), encoding="utf-8")
-    return updated_beat.model_dump()
+    tname = asset_thumb_filename(updated_beat.asset_filename, updated_beat.clip_start_sec)
+    tpath = ep_dir / "work" / "thumbs" / tname
+    _ensure_asset_thumbnail(
+        asset_path,
+        updated_beat.media_type,
+        float(updated_beat.clip_start_sec or 0.0),
+        tpath,
+    )
+    res = updated_beat.model_dump()
+    if tpath.exists():
+        res["thumb_url"] = f"/api/media/episode/{episode_id}/work/thumbs/{tname}?v={int(tpath.stat().st_mtime)}"
+    elif updated_beat.media_type == "image":
+        res["thumb_url"] = f"/api/media/vault/{updated_beat.asset_filename}"
+    else:
+        res["thumb_url"] = ""
+    return res
 
 
 def list_studio_assets() -> dict[str, list[dict[str, Any]]]:
     fonts_dir = cfg.PROJECT_ROOT / "assets" / "fonts"
     bgm_dir = cfg.PROJECT_ROOT / "assets" / "bgm"
+    ambient_dir = cfg.PROJECT_ROOT / "assets" / "ambient"
+    sfx_dir = cfg.PROJECT_ROOT / "assets" / "sfx"
     fonts = [
         {"name": p.name, "size_kb": round(p.stat().st_size / 1024, 1)}
         for p in (sorted(fonts_dir.iterdir()) if fonts_dir.exists() else [])
@@ -178,7 +294,17 @@ def list_studio_assets() -> dict[str, list[dict[str, Any]]]:
         for p in (sorted(bgm_dir.iterdir()) if bgm_dir.exists() else [])
         if p.is_file() and p.suffix.lower() in BGM_EXTS
     ]
-    return {"fonts": fonts, "bgm": bgm}
+    ambient = [
+        {"name": p.name, "size_kb": round(p.stat().st_size / 1024, 1)}
+        for p in (sorted(ambient_dir.iterdir()) if ambient_dir.exists() else [])
+        if p.is_file() and p.suffix.lower() in BGM_EXTS
+    ]
+    sfx = [
+        {"name": p.name, "size_kb": round(p.stat().st_size / 1024, 1)}
+        for p in (sorted(sfx_dir.iterdir()) if sfx_dir.exists() else [])
+        if p.is_file() and p.suffix.lower() in BGM_EXTS
+    ]
+    return {"fonts": fonts, "bgm": bgm, "ambient": ambient, "sfx": sfx}
 
 
 def save_uploaded_asset(category: str, filename: str, content: bytes) -> dict[str, Any]:
@@ -192,6 +318,14 @@ def save_uploaded_asset(category: str, filename: str, content: bytes) -> dict[st
         if ext not in BGM_EXTS:
             raise ValueError(f"Unsupported audio extension: {ext}")
         dest_dir = cfg.PROJECT_ROOT / "assets" / "bgm"
+    elif category == "ambient":
+        if ext not in BGM_EXTS:
+            raise ValueError(f"Unsupported audio extension: {ext}")
+        dest_dir = cfg.PROJECT_ROOT / "assets" / "ambient"
+    elif category == "sfx":
+        if ext not in BGM_EXTS:
+            raise ValueError(f"Unsupported audio extension: {ext}")
+        dest_dir = cfg.PROJECT_ROOT / "assets" / "sfx"
     else:
         raise ValueError(f"Unsupported asset category: {category!r}")
 

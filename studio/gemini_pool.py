@@ -6,6 +6,7 @@ import base64
 import io
 import logging
 import os
+import re
 import threading
 import time
 import wave
@@ -24,6 +25,7 @@ from studio.config import (
 )
 
 logger = logging.getLogger(__name__)
+DEFAULT_COOLDOWN_SEC = 60
 
 
 def pcm_to_wav_bytes(
@@ -90,6 +92,40 @@ class GeminiKeyPool:
         text = (resp.text or "").strip()
         if not text:
             raise RuntimeError("Gemini returned an empty response.")
+        return text
+
+    @staticmethod
+    def _default_vision_call(
+        api_key: str,
+        model: str,
+        prompt: str,
+        image_bytes: bytes,
+        mime_type: str,
+        system_prompt: str,
+        temperature: float,
+        json_mode: bool,
+    ) -> str:
+        client = genai.Client(api_key=api_key)
+        config_kwargs: dict[str, Any] = {"temperature": temperature}
+        if system_prompt:
+            config_kwargs["system_instruction"] = system_prompt
+        if json_mode:
+            config_kwargs["response_mime_type"] = "application/json"
+
+        contents = [
+            types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
+            prompt,
+        ]
+        resp = client.models.generate_content(
+            model=model,
+            contents=contents,
+            config=types.GenerateContentConfig(**config_kwargs),
+        )
+        text = (resp.text or "").strip()
+        if not text:
+            raise RuntimeError("Gemini Vision returned an empty response.")
+        if json_mode:
+            text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.IGNORECASE).strip()
         return text
 
     def has_enabled_keys(self) -> bool:
@@ -193,7 +229,9 @@ class GeminiKeyPool:
                         st["last_error"] = str(exc)[:180]
 
                     if kind == "model_not_found":
-                        # Try next fallback model on the same key
+                        continue
+                    if kind == "cooldown" and "503" in str(exc) and model_name != models[-1]:
+                        # Model overloaded (503): try next fallback model before cooling down key
                         continue
                     if kind == "invalid_key":
                         with self._lock:
@@ -207,6 +245,86 @@ class GeminiKeyPool:
                     break
 
         raise RuntimeError(f"All Gemini pool keys/models exhausted. Last error: {last_err}")
+
+    def generate_vision(
+        self,
+        prompt: str,
+        image_bytes: bytes,
+        mime_type: str = "image/jpeg",
+        system_prompt: str = "",
+        temperature: float = 0.2,
+        json_mode: bool = True,
+    ) -> str:
+        """Multimodal Vision call using the same key rotation, cooldown, and model fallback."""
+        settings = load_settings()
+        cooldown_sec = int(settings.get("cooldown_seconds", DEFAULT_COOLDOWN_SEC))
+        models = [settings.get("primary_model", "gemini-3.5-flash-lite")] + [
+            m for m in settings.get("fallback_models", []) if m
+        ]
+        models = list(dict.fromkeys(models))
+
+        candidates = self._ordered_candidates()
+        if not candidates:
+            env_key = os.getenv("GEMINI_API_KEY", "").strip() or os.getenv("GOOGLE_API_KEY", "").strip()
+            if env_key:
+                candidates = [{"id": "env", "label": "env", "api_key": env_key}]
+            else:
+                raise RuntimeError("No valid/enabled Gemini keys available in pool or .env.")
+
+        last_err: Optional[Exception] = None
+        for key_entry in candidates:
+            kid = key_entry["id"]
+            klabel = key_entry.get("label", kid)
+            raw_key = key_entry["api_key"]
+            for model_name in models:
+                try:
+                    result = self._default_vision_call(
+                        raw_key,
+                        model_name,
+                        prompt,
+                        image_bytes,
+                        mime_type,
+                        system_prompt,
+                        temperature,
+                        json_mode,
+                    )
+                    with self._lock:
+                        st = self._stats.setdefault(
+                            kid, {"success_count": 0, "error_count": 0, "last_error": ""}
+                        )
+                        st["success_count"] += 1
+                        st["last_error"] = ""
+                    return result
+                except Exception as exc:
+                    last_err = exc
+                    kind = _classify_error(exc)
+                    logger.warning(
+                        "Gemini Vision key=%s model=%s failed (%s): %s",
+                        klabel,
+                        model_name,
+                        kind,
+                        exc,
+                    )
+                    with self._lock:
+                        st = self._stats.setdefault(
+                            kid, {"success_count": 0, "error_count": 0, "last_error": ""}
+                        )
+                        st["error_count"] += 1
+                        st["last_error"] = str(exc)[:180]
+                    if kind == "model_not_found":
+                        continue
+                    if kind == "cooldown" and "503" in str(exc) and model_name != models[-1]:
+                        continue
+                    if kind == "invalid_key":
+                        with self._lock:
+                            self._invalid_keys[kid] = "Invalid key (401/403)"
+                        break
+                    if kind == "cooldown":
+                        with self._lock:
+                            self._cooldown_until[kid] = time.time() + cooldown_sec
+                        break
+                    break
+        raise RuntimeError(f"All Gemini Vision keys/models exhausted. Last error: {last_err}")
 
     @staticmethod
     def _default_tts_call(

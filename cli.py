@@ -93,6 +93,17 @@ def cmd_brief(args: argparse.Namespace) -> int:
         tts_mode=args.tts_mode,
         tts_style=args.tts_style or None,
         enable_vocal_tags=args.vocal_tags,
+        visual_guardrail_mode=args.guardrail,
+        guardrail_sensitivity="strict" if args.guardrail_strict else None,
+        audio_mode=args.audio_mode,
+        show_archive_badge=False if args.no_archive_badge else None,
+        chapter_transition_style=args.chapter_style,
+        color_grade_preset=args.color_grade,
+        enable_hook_pacing=True if args.hook_pacing else None,
+        enable_stat_callouts=True if args.stat_callouts else None,
+        enable_auto_sfx=True if args.auto_sfx else None,
+        enable_fact_grounding=True if args.fact_grounding else None,
+        enable_vision_qc=True if args.vision_qc else None,
         create_episode=args.create_episode,
     )
     brief = res["brief"]
@@ -192,6 +203,37 @@ def build_parser() -> argparse.ArgumentParser:
     p_brief.add_argument("--tts-mode", default="single", choices=["single", "dialogue"])
     p_brief.add_argument("--tts-style", default="", help="Speaking style instruction for Gemini TTS")
     p_brief.add_argument("--vocal-tags", action="store_true", help="Allow vocal tags in Gemini TTS script")
+    p_brief.add_argument(
+        "--guardrail",
+        default=None,
+        choices=["off", "halal_modest", "objects_only", "custom"],
+        help="Visual guardrail mode",
+    )
+    p_brief.add_argument("--guardrail-strict", action="store_true", help="Use strict guardrail sensitivity")
+    p_brief.add_argument(
+        "--audio-mode",
+        default=None,
+        choices=["bgm", "voice_only", "ambient_sfx"],
+        help="Background audio mode",
+    )
+    p_brief.add_argument("--no-archive-badge", action="store_true", help="Hide on-screen archive badge")
+    p_brief.add_argument(
+        "--chapter-style",
+        default=None,
+        choices=["lower_third", "clean_title_card", "none"],
+        help="Chapter transition overlay style",
+    )
+    p_brief.add_argument(
+        "--color-grade",
+        default=None,
+        choices=["none", "engineering_slate", "documentary_warm", "archival_film"],
+        help="Color grade preset",
+    )
+    p_brief.add_argument("--hook-pacing", action="store_true", help="Enable fast 45s hook pacing")
+    p_brief.add_argument("--stat-callouts", action="store_true", help="Enable kinetic stat callouts")
+    p_brief.add_argument("--auto-sfx", action="store_true", help="Enable automatic non-music foley SFX")
+    p_brief.add_argument("--fact-grounding", action="store_true", help="Enable Wikipedia fact-grounding before script generation")
+    p_brief.add_argument("--vision-qc", action="store_true", help="Enable Gemini Vision contact-sheet Auto-QC & Auto-Swap")
     p_brief.add_argument("--create-episode", action="store_true", help="Create episodes/<id>/brief.json")
     p_brief.add_argument("--thumbnails-out", default="", help="Export thumbnail prompts to .txt or .json")
     p_brief.set_defaults(func=cmd_brief)

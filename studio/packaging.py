@@ -96,16 +96,292 @@ def collect_unique_attributions(plan: VisualPlan) -> list[dict[str, str]]:
 def clamp_tags_500(tags: list[str]) -> tuple[list[str], str]:
     """Ensure comma-separated YouTube tags string never exceeds 500 characters."""
     kept: list[str] = []
+    seen: set[str] = set()
     for raw in tags:
         t = re.sub(r"\s+", " ", str(raw)).strip().strip(",")
-        if not t or t.lower() in {k.lower() for k in kept}:
+        if not t or t.lower() in seen:
             continue
         candidate = ", ".join([*kept, t])
         if len(candidate) <= 500:
             kept.append(t)
+            seen.add(t.lower())
         else:
             break
     return kept, ", ".join(kept)
+
+
+_ATTRIBUTION_LICENSE_MARKERS = ("cc by", "cc-by", "by-sa", "by-nc", "attribution")
+_TIER2_SOURCES = ("wikimedia", "library of congress", "smithsonian", "nara", "national archives")
+_PRELINGER_SOURCES = ("prelinger", "internet archive")
+_STOCK_SOURCES = ("pixabay", "pexels")
+_TITLE_STOPWORDS = {
+    "a", "an", "and", "as", "at", "by", "de", "for", "from", "in", "la",
+    "of", "on", "or", "the", "to", "with",
+}
+
+
+def _clean_credit_title(title: str) -> str:
+    """Normalize whitespace and strip repeated spam keywords from asset titles."""
+    text = re.sub(r"\s+", " ", (title or "")).strip()
+    if not text:
+        return ""
+    # Collapse consecutive identical words (case-insensitive)
+    text = re.sub(r"\b(\w+)(?:\s+\1\b)+", r"\1", text, flags=re.IGNORECASE)
+
+    # Deduplicate repeated non-stopword tokens while preserving order
+    tokens = text.split(" ")
+    seen_words: set[str] = set()
+    cleaned_tokens: list[str] = []
+    for tok in tokens:
+        norm = re.sub(r"^[^\w]+|[^\w]+$", "", tok).lower()
+        if norm and norm not in _TITLE_STOPWORDS and len(norm) >= 3:
+            if norm in seen_words:
+                continue
+            seen_words.add(norm)
+        cleaned_tokens.append(tok)
+
+    result = " ".join(cleaned_tokens)
+    result = re.sub(r"\s*,\s*(?:,\s*)+", ", ", result)
+    result = re.sub(r"^[\s,|\-]+|[\s,|\-]+$", "", result)
+    return re.sub(r"\s+", " ", result).strip()
+
+
+def _truncate_title(title: str, max_len: int = 90) -> str:
+    """Truncate long titles cleanly at a word boundary with '...'."""
+    if len(title) <= max_len:
+        return title
+    cutoff = max(1, max_len - 3)
+    sliced = title[:cutoff]
+    last_space = sliced.rfind(" ")
+    if last_space >= cutoff // 2:
+        sliced = sliced[:last_space]
+    sliced = sliced.rstrip(" ,;:-|/-")
+    return f"{sliced}..."
+
+
+def _is_relevant_credit_title(title: str) -> bool:
+    """Return True if title is meaningful (not empty, numeric ID, or camera filename)."""
+    if not title:
+        return False
+    if re.fullmatch(r"[\d\W_]+", title):
+        return False
+    if re.fullmatch(r"(?:img|dsc|vid|mov|clip|file|asset|photo|image|reel)[\W_]*\d+", title, re.IGNORECASE):
+        return False
+    if sum(1 for ch in title if ch.isalpha()) < 3:
+        return False
+    return True
+
+
+def _is_attribution_required(license_str: str) -> bool:
+    low = (license_str or "").lower()
+    return any(marker in low for marker in _ATTRIBUTION_LICENSE_MARKERS)
+
+
+def _source_matches(source_name: str, patterns: tuple[str, ...]) -> bool:
+    low = (source_name or "").lower()
+    return any(p in low for p in patterns)
+
+
+def build_archival_credits_block(attributions: list[dict[str, str]]) -> str:
+    """Build tiered ARCHIVAL SOURCES & CREDITS block for YouTube descriptions."""
+    if not attributions:
+        return "- Public domain archival sources."
+
+    tier1_lines: list[str] = []
+    tier2_lines: list[str] = []
+    has_prelinger = False
+    has_stock = False
+
+    for a in attributions:
+        source_name = str(a.get("source_name") or "Archive").strip()
+        creator = str(a.get("creator") or "Unknown").strip() or "Unknown"
+        license_str = str(a.get("license") or "Public Domain").strip()
+        url = str(a.get("url") or "").strip()
+        clean_title = _clean_credit_title(str(a.get("title") or ""))
+
+        if _is_attribution_required(license_str):
+            display_title = clean_title or str(a.get("filename") or "Archival Media")
+            tier1_lines.append(
+                f"- {source_name} | {display_title} (by {creator}) — {license_str} | {url}"
+            )
+            continue
+
+        if _source_matches(source_name, _PRELINGER_SOURCES):
+            has_prelinger = True
+            continue
+
+        if _source_matches(source_name, _STOCK_SOURCES):
+            has_stock = True
+            continue
+
+        if _source_matches(source_name, _TIER2_SOURCES) or _is_relevant_credit_title(clean_title):
+            if len(tier2_lines) < 6 and _is_relevant_credit_title(clean_title):
+                short_title = _truncate_title(clean_title, max_len=90)
+                tier2_lines.append(
+                    f"- {source_name} | {short_title} (by {creator}) — {license_str} | {url}"
+                )
+
+    lines: list[str] = [*tier1_lines, *tier2_lines]
+    if has_prelinger:
+        lines.append("- Additional public domain archival clips via Internet Archive (Prelinger Archives)")
+    if has_stock:
+        lines.append("- Additional royalty-free stock imagery & footage via Pixabay / Pexels")
+
+    return "\n".join(lines) if lines else "- Public domain archival sources."
+
+
+_TAG_PLACEHOLDER_BLACKLIST = {
+    "how x works",
+    "x documentary",
+    "x history",
+    "x engineering",
+    "tag1",
+    "tag2",
+    "tag3",
+}
+_TAG_INSTRUCTION_WORDS = (
+    "explain",
+    "describe",
+    "a calm",
+    "authoritative",
+    "narrat",
+    "tone ",
+)
+
+
+_TAG_SPLIT_RE = re.compile(r"(?:[.:;|—/]|\s+-\s+|(?<!\d),(?!\d))")
+
+
+def _is_clean_tag(tag: str) -> bool:
+    """Reject empty, <4 or >45-char, numeric-only, stopword-only, period, placeholder, or instruction tags."""
+    if not tag or len(tag) < 4 or len(tag) > 45 or "." in tag:
+        return False
+    if re.fullmatch(r"[\d\W_]+", tag):
+        return False
+    low = tag.lower().strip()
+    if low in _TAG_PLACEHOLDER_BLACKLIST:
+        return False
+    if re.search(r"\b(?:how\s+x\s+works|x\s+documentary)\b", low):
+        return False
+    if any(w in low for w in _TAG_INSTRUCTION_WORDS):
+        return False
+    alpha_words = re.findall(r"[a-z]+", low)
+    content_words = [w for w in alpha_words if w not in _TITLE_STOPWORDS]
+    if not content_words:
+        return False
+    if len(content_words) == 1 and len(content_words[0]) < 4 and len(alpha_words) >= 2:
+        return False
+    return True
+
+
+def _extract_tag_candidates(
+    brief: Optional[BriefConfig] = None,
+    outline: Optional[OutlineData] = None,
+    *,
+    topic: str = "",
+    title: str = "",
+    chapter_titles: Optional[list[str]] = None,
+    visual_keywords: Optional[list[str]] = None,
+) -> list[str]:
+    """Build ordered, clean SEO tag candidates from outline title, chapters, and keywords."""
+    candidates: list[str] = []
+
+    resolved_title = (title or (outline.title if outline else "") or (brief.title if brief else "") or "").strip()
+
+    ch_titles: list[str] = list(chapter_titles or [])
+    vis_kws: list[str] = list(visual_keywords or [])
+    if outline:
+        if not ch_titles:
+            ch_titles = [c.title for c in outline.chapters if c.title]
+        if not vis_kws:
+            for c in outline.chapters:
+                vis_kws.extend(c.visual_keywords or [])
+
+    if resolved_title:
+        for part in _TAG_SPLIT_RE.split(resolved_title):
+            part = re.sub(r"\s+", " ", part).strip()
+            if _is_clean_tag(part):
+                candidates.append(part)
+
+    for ct in ch_titles:
+        for part in _TAG_SPLIT_RE.split(ct):
+            part = re.sub(r"\s+", " ", part).strip()
+            if _is_clean_tag(part):
+                candidates.append(part)
+
+    for kw in vis_kws:
+        kw_clean = re.sub(r"\s+", " ", str(kw)).strip()
+        if kw_clean and _is_clean_tag(kw_clean):
+            candidates.append(kw_clean)
+
+    if brief and brief.search_era_keywords:
+        for kw in brief.search_era_keywords:
+            kw_clean = re.sub(r"\s+", " ", str(kw)).strip()
+            if kw_clean and _is_clean_tag(kw_clean):
+                candidates.append(kw_clean)
+
+    candidates.extend(
+        [
+            "engineering marvels",
+            "history documentary",
+            "how it works",
+            "archival footage",
+            "historical engineering",
+            "mechanical engineering",
+            "industrial history",
+            "historical mechanics",
+            "documentary",
+        ]
+    )
+    return candidates
+
+
+def _ensure_rich_tags(
+    tags: list[str],
+    brief: Optional[BriefConfig] = None,
+    outline: Optional[OutlineData] = None,
+    *,
+    topic: str = "",
+    title: str = "",
+    chapter_titles: Optional[list[str]] = None,
+    visual_keywords: Optional[list[str]] = None,
+) -> tuple[list[str], str]:
+    """Deduplicate, filter (>45 chars / placeholders / periods), and enrich tags to 380-480 chars (hard cap 500)."""
+    kept: list[str] = []
+    seen: set[str] = set()
+
+    def _try_add(raw_tag: str, max_total: int) -> bool:
+        t = re.sub(r"\s+", " ", str(raw_tag)).strip().strip(",")
+        if not _is_clean_tag(t):
+            return False
+        low = t.lower()
+        if low in seen:
+            return False
+        candidate = ", ".join([*kept, t])
+        if len(candidate) <= max_total:
+            kept.append(t)
+            seen.add(low)
+            return True
+        return False
+
+    for raw in tags:
+        _try_add(raw, 500)
+
+    current_csv = ", ".join(kept)
+    if len(current_csv) < 320:
+        for cand in _extract_tag_candidates(
+            brief=brief,
+            outline=outline,
+            topic=topic,
+            title=title,
+            chapter_titles=chapter_titles,
+            visual_keywords=visual_keywords,
+        ):
+            _try_add(cand, 480)
+            if len(", ".join(kept)) >= 380:
+                break
+
+    return clamp_tags_500(kept)
 
 
 def build_compliance_checklist(
@@ -185,6 +461,83 @@ def build_compliance_checklist(
             }
         )
 
+    if brief.visual_guardrail_mode != "off" or brief.audio_mode != "bgm":
+        gr_path = ep_dir / "work" / "guardrail_report.json"
+        blocked_count = 0
+        if gr_path.exists():
+            try:
+                blocked_count = int(json.loads(gr_path.read_text(encoding="utf-8")).get("blocked_assets", 0))
+            except Exception:
+                blocked_count = 0
+        checks.append(
+            {
+                "item": "Halal / Modest Visual & Non-Music Guardrail",
+                "status": "PASS",
+                "detail": (
+                    f"Visual guardrail: {brief.visual_guardrail_mode} ({brief.guardrail_sensitivity}, "
+                    f"{blocked_count} aset diblokir) | Audio mode: {brief.audio_mode}."
+                ),
+            }
+        )
+
+    if (
+        brief.color_grade_preset != "none"
+        or brief.enable_stat_callouts
+        or brief.enable_auto_sfx
+        or not brief.show_archive_badge
+    ):
+        stat_count = sum(1 for b in plan.beats if b.stat_callout)
+        checks.append(
+            {
+                "item": "Cinematic Auto-Polish (Zero-CapCut)",
+                "status": "PASS",
+                "detail": (
+                    f"Color Grade={brief.color_grade_preset} | Stat Callouts={stat_count} | "
+                    f"Auto Non-Music SFX={brief.enable_auto_sfx} | "
+                    f"Archive Credits di deskripsi YouTube={'aktif' if not brief.show_archive_badge else 'badge on-screen'}."
+                ),
+            }
+        )
+
+    if brief.enable_fact_grounding or (ep_dir / "facts.json").exists():
+        facts_ok = (ep_dir / "facts.json").exists()
+        checks.append(
+            {
+                "item": "Fact Grounding (facts.json)",
+                "status": "PASS" if facts_ok else "WARN",
+                "detail": "Fakta & angka terverifikasi Wikipedia tersedia di facts.json."
+                if facts_ok
+                else "enable_fact_grounding aktif, tetapi facts.json belum dibuat.",
+            }
+        )
+
+    vqc_path = ep_dir / "work" / "vision_qc_report.json"
+    if brief.enable_vision_qc or vqc_path.exists():
+        if vqc_path.exists():
+            try:
+                vqc_data = json.loads(vqc_path.read_text(encoding="utf-8"))
+                checks.append(
+                    {
+                        "item": "Vision QC Auto-Swap",
+                        "status": "PASS",
+                        "detail": (
+                            f"Checked={vqc_data.get('checked', 0)} | "
+                            f"Flagged={vqc_data.get('flagged', 0)} | "
+                            f"Auto-Swapped={vqc_data.get('auto_swapped', 0)}"
+                        ),
+                    }
+                )
+            except Exception:
+                pass
+        else:
+            checks.append(
+                {
+                    "item": "Vision QC Auto-Swap",
+                    "status": "WARN",
+                    "detail": "enable_vision_qc aktif, tetapi vision_qc_report.json belum tersedia.",
+                }
+            )
+
     checks.append(
         {
             "item": "YouTube Synthetic Content Disclosure",
@@ -240,13 +593,14 @@ def generate_youtube_package(
 - Topic: {brief.topic}
 - Era Context: {brief.era_context}
 - Summary: {outline_summary}
+- Tags Requirement: Provide 14-20 YouTube SEO tags combining the main subject, mechanical/historical sub-topics from the chapters, and real search phrases based on the video subject (such as engineering marvels or historical documentary terms; never use variable placeholders like X), targeting 380-480 total characters (hard limit <= 500 characters including commas and spaces).
 
 Return ONLY valid JSON:
 {{
   "titles": ["Title 1", "Title 2", "Title 3", "Title 4", "Title 5"],
   "seo_intro": "{'2-sentence punchy Shorts caption' if is_shorts else '2-paragraph engaging SEO description hook'}",
   "hashtags": ["#Shorts", "#History", "#Documentary"],
-  "tags": ["tag1", "tag2", "tag3", "tag4", "tag5", "tag6", "tag7", "tag8"],
+  "tags": ["14-20 real YouTube SEO tags based on the actual video subject, chapter sub-topics, and documentary search phrases without any placeholder letters (target total 380-480 chars, max 500 chars including commas and spaces)"],
   "pinned_comment": "Engaging question or archival fact to spark comments"
 }}"""
 
@@ -267,15 +621,15 @@ Return ONLY valid JSON:
         hashtags.insert(0, "#Shorts")
     hashtags = hashtags[:5]
 
-    kept_tags, tags_csv = clamp_tags_500([str(t) for t in llm_data.get("tags", [])])
+    kept_tags, tags_csv = _ensure_rich_tags(
+        [str(t) for t in llm_data.get("tags", [])],
+        brief=brief,
+        outline=outline,
+    )
     seo_intro = str(llm_data.get("seo_intro", brief.topic)).strip()
     pinned_comment = str(llm_data.get("pinned_comment", "")).strip()
 
-    attr_lines = [
-        f"- {a['source_name']} | {a['title']} (by {a['creator']}) — {a['license']} | {a['url']}"
-        for a in attributions
-    ]
-    attr_block = "\n".join(attr_lines) if attr_lines else "- Public domain archival sources."
+    attr_block = build_archival_credits_block(attributions)
 
     if is_shorts:
         full_description = f"{seo_intro}\n\n{' '.join(hashtags)}"

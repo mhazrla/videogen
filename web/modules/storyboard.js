@@ -1,6 +1,15 @@
 import { apiFetch } from "/app.js";
 
-const MOTION_OPTIONS = ["ken_burns_in", "ken_burns_out", "pan_left", "pan_right", "static_clip"];
+const MOTION_OPTIONS = [
+  "zoom_in",
+  "zoom_out",
+  "pan_left",
+  "pan_right",
+  "static_hold",
+  "ken_burns_in",
+  "ken_burns_out",
+  "static_clip",
+];
 
 export async function renderStoryboardTab(container) {
   const [epRes, assetsRes] = await Promise.all([
@@ -21,6 +30,13 @@ export async function renderStoryboardTab(container) {
   const sb = await apiFetch(`/api/storyboard/${selectedId}`);
   const plan = sb.visual_plan;
   const vaultAssets = sb.vault_assets || [];
+  const gr = sb.guardrail_report;
+  const guardrailActive = sb.brief.visual_guardrail_mode && sb.brief.visual_guardrail_mode !== "off";
+  const hideBlocked = localStorage.getItem("videogen_hide_blocked") !== "false" && guardrailActive;
+
+  const visibleVaultAssets = hideBlocked
+    ? vaultAssets.filter((va) => !va.guardrail_blocked)
+    : vaultAssets;
 
   container.innerHTML = `
     <div class="card">
@@ -29,13 +45,32 @@ export async function renderStoryboardTab(container) {
           <h3 style="margin:0;">Checkpoint 2: Storyboard Workbench</h3>
           <span class="muted">${sb.brief.title} · <code>${sb.brief.upload_target}</code> · <code>${sb.brief.canvas_format}</code></span>
         </div>
-        <div style="display:flex; gap:8px; align-items:center;">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label style="display:inline-flex; gap:6px; align-items:center; font-size:13px;">
+            <input id="sb-hide-blocked" type="checkbox" style="width:auto;" ${hideBlocked ? "checked" : ""}> Sembunyikan Aset Terblokir Guardrail
+          </label>
           <select id="sb-ep-select" style="width:auto;">
             ${episodes.map((e) => `<option value="${e.episode_id}" ${e.episode_id === selectedId ? "selected" : ""}>${e.episode_id}</option>`).join("")}
           </select>
           <button id="sb-render-btn" class="btn btn-primary btn-sm" type="button">Render 03 → 04</button>
         </div>
       </div>
+      ${
+        gr
+          ? `<div style="margin-top:8px; font-size:13px;">
+               <span class="badge badge-ok">Guardrail: ${gr.mode} (${gr.sensitivity})</span>
+               <span class="muted" style="margin-left:8px;">${gr.passed_assets} lolos · ${gr.blocked_assets} diblokir</span>
+             </div>`
+          : ""
+      }
+      ${
+        sb.vision_qc_report
+          ? `<div style="margin-top:6px; font-size:13px;">
+               <span class="badge badge-ok">Vision QC: ${sb.vision_qc_report.checked || 0} checked</span>
+               <span class="muted" style="margin-left:8px;">${sb.vision_qc_report.flagged || 0} flagged · ${sb.vision_qc_report.auto_swapped || 0} auto-swapped</span>
+             </div>`
+          : ""
+      }
       <div id="sb-msg" class="muted" style="margin-top:8px;"></div>
     </div>
 
@@ -49,31 +84,48 @@ export async function renderStoryboardTab(container) {
               </thead>
               <tbody>
                 ${plan.beats
-                  .map(
-                    (b) => `
+                  .map((b) => {
+                    const activeMotion = String(b.camera_motion || b.motion_effect || "zoom_in").toLowerCase();
+                    const thumbSrc = b.thumb_url || (b.media_type === "image" ? `/api/media/vault/${encodeURIComponent(b.asset_filename)}` : "");
+                    const hasCurrentInList = visibleVaultAssets.some((va) => va.filename === b.asset_filename);
+                    const assetOptions = hasCurrentInList
+                      ? visibleVaultAssets
+                      : [{ filename: b.asset_filename, media_type: b.media_type, recently_used: false, guardrail_blocked: false }, ...visibleVaultAssets];
+                    return `
                   <tr>
                     <td><b>#${b.beat_index}</b><br>${b.start_sec}s–${b.end_sec}s<br><small>Score: ${b.similarity_score}</small></td>
                     <td>
-                      <img src="/api/media/episode/${selectedId}/work/thumbs/beat_${String(b.beat_index).padStart(3, "0")}.jpg" width="160" style="border-radius:4px;" onerror="this.style.display='none'">
+                      <img src="${thumbSrc}" width="160" style="border-radius:4px;" onerror="this.style.display='none'">
                       <br><span class="badge badge-muted">${b.media_type}</span>
+                      <span class="badge badge-muted">${activeMotion}</span>
+                      ${
+                        b.vision_qc_status === "auto_swapped"
+                          ? `<br><span class="badge badge-ok" title="${(b.vision_qc_note || "").replace(/"/g, "&quot;")}">QC: AUTO-SWAPPED</span>`
+                          : b.vision_qc_status === "flagged"
+                            ? `<br><span class="badge badge-warn" title="${(b.vision_qc_note || "").replace(/"/g, "&quot;")}">QC: FLAGGED</span>`
+                            : b.vision_qc_status === "pass"
+                              ? `<br><span class="badge badge-muted">QC: PASS</span>`
+                              : ""
+                      }
+                      ${b.stat_callout ? `<br><span class="badge badge-ok">STAT: ${b.stat_callout.value}</span>` : ""}
                     </td>
                     <td>${b.narration_text}<br><small class="muted">${b.source_badge_text || ""}</small></td>
                     <td style="min-width:240px;">
                       <select class="sb-asset-sel" data-beat="${b.beat_index}" style="margin-bottom:6px;">
-                        ${vaultAssets
+                        ${assetOptions
                           .map(
                             (va) =>
-                              `<option value="${va.filename}" ${va.filename === b.asset_filename ? "selected" : ""}>${va.filename} (${va.media_type}${va.recently_used ? " · recent" : ""})</option>`
+                              `<option value="${va.filename}" ${va.filename === b.asset_filename ? "selected" : ""}>${va.filename} (${va.media_type}${va.recently_used ? " · recent" : ""}${va.guardrail_blocked ? " · [BLOCKED]" : ""})</option>`
                           )
                           .join("")}
                       </select>
                       <select class="sb-motion-sel" data-beat="${b.beat_index}" style="margin-bottom:6px;">
-                        ${MOTION_OPTIONS.map((m) => `<option value="${m}" ${m === b.motion_effect ? "selected" : ""}>${m}</option>`).join("")}
+                        ${MOTION_OPTIONS.map((m) => `<option value="${m}" ${m.toLowerCase() === activeMotion ? "selected" : ""}>${m}</option>`).join("")}
                       </select>
                       <button class="btn btn-sm sb-swap-btn" data-beat="${b.beat_index}" type="button">Simpan Beat</button>
                     </td>
-                  </tr>`
-                  )
+                  </tr>`;
+                  })
                   .join("")}
               </tbody>
             </table>
@@ -98,8 +150,29 @@ export async function renderStoryboardTab(container) {
           <button class="btn btn-sm" type="submit">Upload BGM</button>
         </form>
       </div>
+      <div class="card">
+        <h3>Ambient SFX Non-Musik (<code>assets/ambient/</code>)</h3>
+        <p class="muted">Terpasang: ${(assetsRes.ambient || []).map((f) => f.name).join(", ") || "Kosong"}</p>
+        <form id="upload-ambient-form" style="display:flex; gap:8px; align-items:center;">
+          <input type="file" id="ambient-file" accept=".mp3,.wav,.ogg,.m4a,.flac" required>
+          <button class="btn btn-sm" type="submit">Upload Ambient</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>SFX Foley Non-Musik (<code>assets/sfx/</code>)</h3>
+        <p class="muted">Terpasang: ${(assetsRes.sfx || []).map((f) => f.name).join(", ") || "Kosong (otomatis dibuat starter foley)"}</p>
+        <form id="upload-sfx-form" style="display:flex; gap:8px; align-items:center;">
+          <input type="file" id="sfx-file" accept=".mp3,.wav,.ogg,.m4a,.flac" required>
+          <button class="btn btn-sm" type="submit">Upload SFX</button>
+        </form>
+      </div>
     </div>
   `;
+
+  document.getElementById("sb-hide-blocked").addEventListener("change", (e) => {
+    localStorage.setItem("videogen_hide_blocked", e.target.checked ? "true" : "false");
+    renderStoryboardTab(container);
+  });
 
   document.getElementById("sb-ep-select").addEventListener("change", (e) => {
     localStorage.setItem("videogen_selected_ep", e.target.value);
@@ -119,11 +192,18 @@ export async function renderStoryboardTab(container) {
       const beatIdx = Number(btn.dataset.beat);
       const asset = container.querySelector(`.sb-asset-sel[data-beat="${beatIdx}"]`).value;
       const motion = container.querySelector(`.sb-motion-sel[data-beat="${beatIdx}"]`).value;
-      await apiFetch(`/api/storyboard/${selectedId}/swap`, {
+      const res = await apiFetch(`/api/storyboard/${selectedId}/swap`, {
         method: "POST",
         body: JSON.stringify({ beat_index: beatIdx, asset_filename: asset, motion_effect: motion }),
       });
       document.getElementById("sb-msg").textContent = `Beat #${beatIdx} diperbarui ke ${asset} (${motion}).`;
+      if (res && res.beat && res.beat.thumb_url) {
+        const rowImg = btn.closest("tr")?.querySelector("img");
+        if (rowImg) {
+          rowImg.style.display = "";
+          rowImg.src = res.beat.thumb_url;
+        }
+      }
     });
   });
 
@@ -141,4 +221,6 @@ export async function renderStoryboardTab(container) {
   }
   handleUpload("upload-font-form", "font-file", "fonts");
   handleUpload("upload-bgm-form", "bgm-file", "bgm");
+  handleUpload("upload-ambient-form", "ambient-file", "ambient");
+  handleUpload("upload-sfx-form", "sfx-file", "sfx");
 }

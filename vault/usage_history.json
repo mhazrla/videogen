@@ -2,7 +2,9 @@
   "episodes": [
     "ep00_smoke_test",
     "ep01_e2e_test",
-    "ep02_shorts_test"
+    "ep02_shorts_test",
+    "ep01_panama_canal_locks",
+    "ep05_zero_capcut_test"
   ],
   "asset_usage": {
     "wikimedia_50107768.jpg": [
@@ -42,7 +44,8 @@
       "ep00_smoke_test"
     ],
     "archive_0171YourThriftHabits.mp4": [
-      "ep00_smoke_test"
+      "ep00_smoke_test",
+      "ep01_panama_canal_locks"
     ],
     "wikimedia_43961824.jpg": [
       "ep00_smoke_test"
@@ -63,7 +66,8 @@
       "ep01_e2e_test"
     ],
     "wikimedia_86698496.jpg": [
-      "ep01_e2e_test"
+      "ep01_e2e_test",
+      "ep01_panama_canal_locks"
     ],
     "wikimedia_155545015.jpg": [
       "ep01_e2e_test"
@@ -103,6 +107,274 @@
     ],
     "pixabay_60615.jpg": [
       "ep02_shorts_test"
+    ],
+    "wikimedia_92135320.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_158694682.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_43504681.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_0817_Your_Name_Here_Story_The_Outtakes_05_39_41_00.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_098945.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_0584_Dollar_Store_2_10_38_14_00.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_0247_Radio_and_Television_18_00_49_21.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_2709298.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_205804_Calvin_0010.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_156704429.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_000579-4.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_172575.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_202560.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_5422929.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_4948005.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_202648_Stallings_Collection_001495.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_85905260.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_trik_trak.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_8210717.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_201114_Launch_of_the_SSS_Noreaster.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_92135879.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_80636823.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_102412.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_384111.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_146533208.webp": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_80636695.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_158822917.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "archive_hindenberg_explodes.mp4": [
+      "ep05_zero_capcut_test"
+    ],
+    "archive_PostwarG_2.mp4": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_68203760.jpg": [
+      "ep05_zero_capcut_test",
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_80638184.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_170640780.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_39192143.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_21076483.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_82248561.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "wikimedia_6449831.jpg": [
+      "ep05_zero_capcut_test"
+    ],
+    "pixabay_3741.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_1236578.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_72939342.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_214916.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_14683162.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_1030289.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_797072.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_14678163.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_5365.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_2705809.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_5388679.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_14678146.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_32052.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_4941158.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_5208586.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_1030292.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_92135304.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_298972.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_8487798.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_240330.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_3493887.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_1140760.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_3703469.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_92136296.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_3121435.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_1924173.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_92135319.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_162030490.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_92136297.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_162030496.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_6631117.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_45185827.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_1924174.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_5167943.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_72924925.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_10038606.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_92136299.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "wikimedia_72939286.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_62849.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_3130323.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_3183168.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_1933559.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_10594470.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_6519196.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_9936659.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_186207.jpg": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_2213.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_000509_202005.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_0033_Boats_aka_A_Boat_Trip_E00072_09_34_12_00.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_000689_202005.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_0040_Everyday_Courtesy_E00274_16_00_41_00.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "pixabay_11414.mp4": [
+      "ep01_panama_canal_locks"
+    ],
+    "archive_0331_Conquer_by_the_Clock_09_00_55_00.mp4": [
+      "ep01_panama_canal_locks"
     ]
   }
 }

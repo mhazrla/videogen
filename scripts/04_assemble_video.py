@@ -13,6 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.cinematic_polish import ensure_starter_sfx
 from src.fetchers.base import meta_path_for
 from src.overlay_builder import build_end_credits, build_subtitle_ass, resolve_canvas_size
 from src.schemas import AssetMetadata, BriefConfig, UsageHistory, VisualPlan
@@ -28,6 +29,8 @@ VAULT_DIR = PROJECT_ROOT / "vault"
 VAULT_MEDIA_DIR = VAULT_DIR / "media"
 USAGE_HISTORY_PATH = VAULT_DIR / "usage_history.json"
 ASSETS_BGM_DIR = PROJECT_ROOT / "assets" / "bgm"
+ASSETS_AMBIENT_DIR = PROJECT_ROOT / "assets" / "ambient"
+ASSETS_SFX_DIR = PROJECT_ROOT / "assets" / "sfx"
 BGM_EXTS = {".mp3", ".wav", ".ogg", ".m4a", ".flac"}
 END_CREDITS_SEC = 7.0
 FPS = 30
@@ -145,17 +148,30 @@ def _render_end_credits_clip(
     return mp4_path
 
 
-def _find_bgm_file(preferred_track: str | None = None) -> Path | None:
-    if not ASSETS_BGM_DIR.exists():
+def _find_audio_bed(audio_dir: Path, preferred_track: str | None = None) -> Path | None:
+    if not audio_dir.exists():
         return None
     if preferred_track:
-        specific = ASSETS_BGM_DIR / Path(preferred_track).name
+        specific = audio_dir / Path(preferred_track).name
         if specific.exists() and specific.is_file():
             return specific
     candidates = sorted(
-        p for p in ASSETS_BGM_DIR.iterdir() if p.is_file() and p.suffix.lower() in BGM_EXTS
+        p for p in audio_dir.iterdir() if p.is_file() and p.suffix.lower() in BGM_EXTS
     )
     return candidates[0] if candidates else None
+
+
+def resolve_background_audio(brief: BriefConfig) -> Path | None:
+    """Resolve background audio track strictly honoring audio_mode (bgm | voice_only | ambient_sfx)."""
+    if brief.audio_mode == "voice_only":
+        logger.info("Audio mode 'voice_only': skipping BGM and ambient tracks.")
+        return None
+    if brief.audio_mode == "ambient_sfx":
+        track = _find_audio_bed(ASSETS_AMBIENT_DIR, brief.ambient_track)
+        if not track:
+            logger.warning("Audio mode 'ambient_sfx' but %s is empty; assembling with vo.wav only.", ASSETS_AMBIENT_DIR)
+        return track
+    return _find_audio_bed(ASSETS_BGM_DIR, brief.bgm_track)
 
 
 def _update_usage_history(episode_id: str, used_assets: list[str]) -> None:
@@ -172,6 +188,109 @@ def _update_usage_history(episode_id: str, used_assets: list[str]) -> None:
         len(used_assets),
         episode_id,
     )
+
+
+def _collect_sfx_cues(brief: BriefConfig, plan: VisualPlan) -> list[tuple[Path, int, str]]:
+    """Return list of (sfx_path, delay_ms, volume_str) for chapter starts and stat callouts."""
+    if not brief.enable_auto_sfx or brief.audio_mode == "voice_only":
+        return []
+
+    sfx_map = ensure_starter_sfx(ASSETS_SFX_DIR)
+    cues: list[tuple[Path, int, str]] = []
+    for beat in plan.beats:
+        if beat.is_chapter_start and beat.beat_index > 1:
+            delay_ms = max(0, int(round(beat.start_sec * 1000)))
+            cues.append((sfx_map["whoosh"], delay_ms, "-20dB"))
+        elif beat.is_chapter_start and beat.beat_index == 1 and brief.chapter_transition_style == "clean_title_card":
+            cues.append((sfx_map["chapter"], 0, "-20dB"))
+
+        if brief.enable_stat_callouts and beat.stat_callout:
+            offset = float(beat.stat_callout.get("start_offset_s", 0.35))
+            delay_ms = max(0, int(round((beat.start_sec + offset) * 1000)))
+            cues.append((sfx_map["stat"], delay_ms, "-22dB"))
+    return cues
+
+
+def mix_episode_audio(
+    vo_path: Path,
+    brief: BriefConfig,
+    plan: VisualPlan,
+    video_dur: float,
+    out_wav: Path,
+) -> None:
+    """Mix VO + optional BGM/Ambient/RoomTone + Auto Foley SFX with normalize=0 and alimiter."""
+    bed_file = resolve_background_audio(brief)
+    use_room_tone = (
+        brief.audio_mode == "ambient_sfx"
+        and bed_file is None
+        and brief.enable_room_tone_fallback
+    )
+    sfx_cues = _collect_sfx_cues(brief, plan)
+
+    cmd = ["ffmpeg", "-y", "-i", str(vo_path)]
+    filter_parts = [f"[0:a]apad=whole_dur={video_dur:.3f},aformat=channel_layouts=stereo[vo]"]
+    mix_labels = ["[vo]"]
+    next_idx = 1
+
+    if bed_file is not None:
+        cmd.extend(["-stream_loop", "-1", "-i", str(bed_file)])
+        fade_out_start = max(0.0, video_dur - 2.0)
+        filter_parts.append(
+            f"[{next_idx}:a]atrim=0:{video_dur:.3f},volume=-24dB,"
+            f"afade=t=in:st=0:d=2,afade=t=out:st={fade_out_start:.3f}:d=2,"
+            f"aformat=channel_layouts=stereo[bed]"
+        )
+        mix_labels.append("[bed]")
+        next_idx += 1
+    elif use_room_tone:
+        logger.info("Using warm non-music room tone fallback (-34dB) for ambient_sfx.")
+        cmd.extend(["-f", "lavfi", "-i", f"anoisesrc=color=brown:r=48000:d={video_dur:.3f}"])
+        filter_parts.append(
+            f"[{next_idx}:a]lowpass=f=280,highpass=f=45,volume=-34dB,aformat=channel_layouts=stereo[bed]"
+        )
+        mix_labels.append("[bed]")
+        next_idx += 1
+
+    for c_idx, (sfx_path, delay_ms, vol) in enumerate(sfx_cues):
+        cmd.extend(["-i", str(sfx_path)])
+        lbl = f"[sfx{c_idx}]"
+        filter_parts.append(
+            f"[{next_idx}:a]volume={vol},adelay={delay_ms}|{delay_ms},aformat=channel_layouts=stereo{lbl}"
+        )
+        mix_labels.append(lbl)
+        next_idx += 1
+
+    if len(mix_labels) == 1:
+        filter_parts.append("[vo]alimiter=limit=0.95[aout]")
+    else:
+        filter_parts.append(
+            f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0:dropout_transition=0,"
+            f"alimiter=limit=0.95[aout]"
+        )
+
+    logger.info(
+        "Mixing audio (mode=%s, bed=%s, room_tone=%s, sfx_cues=%d)...",
+        brief.audio_mode,
+        bed_file.name if bed_file else "none",
+        use_room_tone,
+        len(sfx_cues),
+    )
+    cmd.extend(
+        [
+            "-filter_complex",
+            ";".join(filter_parts),
+            "-map",
+            "[aout]",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-c:a",
+            "pcm_s16le",
+            str(out_wav),
+        ]
+    )
+    _run_ffmpeg(cmd)
 
 
 def run(episode_dir: Path, force: bool = False) -> None:
@@ -270,62 +389,8 @@ def run(episode_dir: Path, force: bool = False) -> None:
         video_track = video_subbed
 
     video_dur = _probe_duration(video_track)
-    bgm_file = _find_bgm_file(brief.bgm_track)
     mixed_audio = work_dir / "mixed_audio.wav"
-
-    if bgm_file:
-        logger.info("Mixing vo.wav with looping BGM (%s) at -24dB + 2s fade...", bgm_file.name)
-        fade_out_start = max(0.0, video_dur - 2.0)
-        _run_ffmpeg(
-            [
-                "ffmpeg",
-                "-y",
-                "-i",
-                str(vo_path),
-                "-stream_loop",
-                "-1",
-                "-i",
-                str(bgm_file),
-                "-filter_complex",
-                (
-                    f"[0:a]apad=whole_dur={video_dur:.3f}[vo];"
-                    f"[1:a]atrim=0:{video_dur:.3f},volume=-24dB,"
-                    f"afade=t=in:st=0:d=2,afade=t=out:st={fade_out_start:.3f}:d=2[bgm];"
-                    f"[vo][bgm]amix=inputs=2:duration=first:normalize=0[aout]"
-                ),
-                "-map",
-                "[aout]",
-                "-ar",
-                "48000",
-                "-ac",
-                "2",
-                "-c:a",
-                "pcm_s16le",
-                str(mixed_audio),
-            ]
-        )
-    else:
-        logger.warning(
-            "No BGM audio files found in %s; assembling with vo.wav only.",
-            ASSETS_BGM_DIR,
-        )
-        _run_ffmpeg(
-            [
-                "ffmpeg",
-                "-y",
-                "-i",
-                str(vo_path),
-                "-af",
-                f"apad=whole_dur={video_dur:.3f}",
-                "-ar",
-                "48000",
-                "-ac",
-                "2",
-                "-c:a",
-                "pcm_s16le",
-                str(mixed_audio),
-            ]
-        )
+    mix_episode_audio(vo_path, brief, plan, video_dur, mixed_audio)
 
     logger.info("Muxing final_output.mp4...")
     _run_ffmpeg(

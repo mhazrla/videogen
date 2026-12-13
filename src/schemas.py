@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -69,6 +69,50 @@ class BriefConfig(BaseModel):
     enable_vocal_tags: bool = Field(default=False)
     tts_fallback_edge: bool = Field(default=True)
 
+    # Fase S7 Halal & Modest Visual/Audio Guardrail extensions (backward-compatible)
+    visual_guardrail_mode: Literal["off", "halal_modest", "objects_only", "custom"] = Field(
+        default="off"
+    )
+    negative_visual_prompts: list[str] = Field(default_factory=list)
+    guardrail_sensitivity: Literal["standard", "strict"] = Field(default="standard")
+    audio_mode: Literal["bgm", "voice_only", "ambient_sfx"] = Field(default="bgm")
+    ambient_track: Optional[str] = Field(default=None)
+
+    # Fase S8 Cinematic Auto-Polish (Zero-CapCut) extensions (backward-compatible)
+    show_archive_badge: bool = Field(default=True)
+    show_chapter_lower_third: bool = Field(default=True)
+    chapter_transition_style: Literal["lower_third", "clean_title_card", "none"] = Field(
+        default="lower_third"
+    )
+    color_grade_preset: Literal["none", "engineering_slate", "documentary_warm", "archival_film"] = (
+        Field(default="none")
+    )
+    enable_hook_pacing: bool = Field(default=False)
+    enable_stat_callouts: bool = Field(default=False)
+    enable_auto_sfx: bool = Field(default=False)
+    enable_room_tone_fallback: bool = Field(default=True)
+
+    # Patch S8.2 Aspect & Pillarbox Guard extensions (backward-compatible)
+    prevent_pillarbox: bool = Field(default=True)
+    max_aspect_distortion: float = Field(default=1.65, gt=1.0, le=5.0)
+
+    # Fase S9 Autonomous Editorial Engine extensions (backward-compatible)
+    enable_fact_grounding: bool = Field(default=False)
+    enable_vision_qc: bool = Field(default=False)
+    vision_qc_max_retries: int = Field(default=1, ge=0, le=5)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _sync_asset_sources_alias(cls, data: Any) -> Any:
+        if isinstance(data, dict) and "asset_sources" in data and "sources_enabled" not in data:
+            data = dict(data)
+            data["sources_enabled"] = data["asset_sources"]
+        return data
+
+    @property
+    def asset_sources(self) -> list[str]:
+        return self.sources_enabled
+
 
 class ChapterOutline(BaseModel):
     """Single chapter entry inside outline.json."""
@@ -103,6 +147,9 @@ class AssetMetadata(BaseModel):
     height: Optional[int] = Field(default=None, ge=1)
     duration_sec: Optional[float] = Field(default=None, ge=0.0)
     keywords: list[str] = Field(default_factory=list)
+    source_episodes: list[str] = Field(default_factory=list)
+    vision_flags: list[str] = Field(default_factory=list)
+    vision_has_human: bool = Field(default=False)
 
 
 class VisualBeat(BaseModel):
@@ -124,6 +171,11 @@ class VisualBeat(BaseModel):
     motion_effect: str = Field(default="ken_burns_in")
     source_badge_text: str = Field(default="")
     archive_label: str = Field(default="")
+    camera_motion: Optional[str] = Field(default=None)
+    stat_callout: Optional[dict[str, Any]] = Field(default=None)
+    vision_qc_status: str = Field(default="")
+    vision_qc_note: str = Field(default="")
+    candidate_backups: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _validate_timestamps(self) -> "VisualBeat":

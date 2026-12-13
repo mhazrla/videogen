@@ -13,10 +13,11 @@ async function waitForJob(jobId, statusEl) {
 }
 
 export async function renderBriefStudioTab(container) {
-  const [presetsRes, voicesRes, epRes] = await Promise.all([
+  const [presetsRes, voicesRes, epRes, assetsRes] = await Promise.all([
     apiFetch("/api/briefs/presets"),
     apiFetch("/api/briefs/voices"),
     apiFetch("/api/briefs/episodes"),
+    apiFetch("/api/assets"),
   ]);
   const presets = presetsRes.presets || [];
   const voices = voicesRes.voices || [];
@@ -24,6 +25,7 @@ export async function renderBriefStudioTab(container) {
   const vocalTags = voicesRes.vocal_tags || [];
   const ttsStylePresets = voicesRes.tts_style_presets || [];
   const episodes = epRes.episodes || [];
+  const ambientFiles = assetsRes.ambient || [];
 
   let handoff = null;
   try {
@@ -167,13 +169,111 @@ export async function renderBriefStudioTab(container) {
             </div>
           </div>
 
-          <div class="form-row" style="display:flex; gap:16px; align-items:center;">
+          <div style="background:var(--bg-elevated); padding:12px; border-radius:6px; margin-bottom:14px; border:1px solid var(--border);">
+            <div class="grid-2" style="gap:12px;">
+              <div class="form-row">
+                <label for="bf-guardrail">Visual Guardrail Mode</label>
+                <select id="bf-guardrail">
+                  <option value="off">Off (Default)</option>
+                  <option value="halal_modest">Halal &amp; Modest (No Women/Music/Alcohol)</option>
+                  <option value="objects_only">Objects Only (Architecture/Tech/Maps Only)</option>
+                  <option value="custom">Custom Negative Prompts</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="bf-guardrail-sens">Guardrail Sensitivity</label>
+                <select id="bf-guardrail-sens">
+                  <option value="standard">Standard</option>
+                  <option value="strict">Strict</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row" id="bf-custom-neg-wrap" style="display:none;">
+              <label for="bf-custom-neg">Custom Negative Visual Prompts (pisahkan koma)</label>
+              <input id="bf-custom-neg" type="text" placeholder="Contoh: crowd of people, concert, wine bottle">
+            </div>
+            <div class="grid-2" style="gap:12px;">
+              <div class="form-row">
+                <label for="bf-audio-mode">Audio Mode</label>
+                <select id="bf-audio-mode">
+                  <option value="bgm">BGM (Default)</option>
+                  <option value="voice_only">Voice Only (Non-Musik)</option>
+                  <option value="ambient_sfx">Ambient SFX Only (Non-Musik)</option>
+                </select>
+              </div>
+              <div class="form-row" id="bf-ambient-wrap" style="display:none;">
+                <label for="bf-ambient-track">File Ambient SFX (<code>assets/ambient/</code>)</label>
+                <select id="bf-ambient-track">
+                  <option value="">-- Otomatis (file pertama) --</option>
+                  ${ambientFiles.map((f) => `<option value="${f.name}">${f.name}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-elevated); padding:12px; border-radius:6px; margin-bottom:14px; border:1px solid var(--border);">
+            <strong style="font-size:13px; display:block; margin-bottom:8px;">Cinematic Auto-Polish (Zero-CapCut)</strong>
+            <div class="grid-2" style="gap:12px;">
+              <div class="form-row">
+                <label for="bf-chapter-style">Chapter Transition Style</label>
+                <select id="bf-chapter-style">
+                  <option value="lower_third">Lower Third (Default)</option>
+                  <option value="clean_title_card">Clean Title Card (Zero-Drift)</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="bf-color-grade">Color Grade Preset</label>
+                <select id="bf-color-grade">
+                  <option value="none">None (Default)</option>
+                  <option value="engineering_slate">Engineering Slate</option>
+                  <option value="documentary_warm">Documentary Warm</option>
+                  <option value="archival_film">Archival Film</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
+              <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
+                <input id="bf-show-badge" type="checkbox" style="width:auto;" checked> Archive Badge
+              </label>
+              <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
+                <input id="bf-hook-pacing" type="checkbox" style="width:auto;"> Hook Pacing (45s)
+              </label>
+              <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
+                <input id="bf-stat-callouts" type="checkbox" style="width:auto;"> Stat Callouts
+              </label>
+              <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
+                <input id="bf-auto-sfx" type="checkbox" style="width:auto;"> Auto Non-Music SFX
+              </label>
+            </div>
+          </div>
+
+          <div class="form-row" style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
             <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
               <input id="bf-burn-sub" type="checkbox" style="width:auto;" ${initTarget === "youtube_shorts" ? "checked" : ""}> Burn-in Subtitles
             </label>
             <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
               <input id="bf-credits" type="checkbox" style="width:auto;" ${initTarget === "youtube_shorts" ? "" : "checked"}> End Credits
             </label>
+            <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
+              <input id="bf-fact-grounding" type="checkbox" style="width:auto;"> Wikipedia Fact-Grounding
+            </label>
+            <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
+              <input id="bf-vision-qc" type="checkbox" style="width:auto;"> Vision LLM Auto-QC &amp; Auto-Swap
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label>Sumber Aset Aktif (<code>sources_enabled</code>)</label>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:13px;">
+              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="wikimedia" style="width:auto;" checked> Wikimedia</label>
+              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="wikimedia_video" style="width:auto;" checked> Wikimedia Video</label>
+              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="nasa" style="width:auto;" checked> NASA</label>
+              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="dvids" style="width:auto;"> DVIDS</label>
+              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="prelinger" style="width:auto;"> Prelinger</label>
+              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="pixabay" style="width:auto;" checked> Pixabay</label>
+              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="pexels" style="width:auto;" checked> Pexels</label>
+            </div>
           </div>
 
           <button class="btn btn-primary" type="submit">Generate &amp; Create Episode Folder</button>
@@ -263,6 +363,18 @@ export async function renderBriefStudioTab(container) {
     geminiOptsEl.style.display = ttsProvEl.value === "gemini_tts" ? "block" : "none";
   });
 
+  const guardrailEl = document.getElementById("bf-guardrail");
+  const customNegWrap = document.getElementById("bf-custom-neg-wrap");
+  guardrailEl.addEventListener("change", () => {
+    customNegWrap.style.display = guardrailEl.value === "custom" ? "block" : "none";
+  });
+
+  const audioModeEl = document.getElementById("bf-audio-mode");
+  const ambientWrap = document.getElementById("bf-ambient-wrap");
+  audioModeEl.addEventListener("change", () => {
+    ambientWrap.style.display = audioModeEl.value === "ambient_sfx" ? "block" : "none";
+  });
+
   container.querySelectorAll(".style-chip").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.getElementById("bf-tts-style").value = btn.dataset.style;
@@ -326,6 +438,24 @@ export async function renderBriefStudioTab(container) {
             "Speaker 2": document.getElementById("bf-spk2-voice").value,
           },
           enable_vocal_tags: document.getElementById("bf-vocal-tags").checked,
+          visual_guardrail_mode: guardrailEl.value,
+          guardrail_sensitivity: document.getElementById("bf-guardrail-sens").value,
+          negative_visual_prompts: document
+            .getElementById("bf-custom-neg")
+            .value.split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          audio_mode: audioModeEl.value,
+          ambient_track: document.getElementById("bf-ambient-track").value || null,
+          show_archive_badge: document.getElementById("bf-show-badge").checked,
+          chapter_transition_style: document.getElementById("bf-chapter-style").value,
+          color_grade_preset: document.getElementById("bf-color-grade").value,
+          enable_hook_pacing: document.getElementById("bf-hook-pacing").checked,
+          enable_stat_callouts: document.getElementById("bf-stat-callouts").checked,
+          enable_auto_sfx: document.getElementById("bf-auto-sfx").checked,
+          enable_fact_grounding: document.getElementById("bf-fact-grounding").checked,
+          enable_vision_qc: document.getElementById("bf-vision-qc").checked,
+          sources_enabled: Array.from(container.querySelectorAll(".bf-src-cb:checked")).map((cb) => cb.value),
           create_episode: true,
         }),
       });
