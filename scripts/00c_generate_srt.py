@@ -30,6 +30,15 @@ logger = logging.getLogger("00c_generate_srt")
 
 MIN_WORDS_PER_BLOCK = 8
 MAX_WORDS_PER_BLOCK = 12
+SHORTS_MIN_WORDS_PER_BLOCK = 3
+SHORTS_MAX_WORDS_PER_BLOCK = 5
+
+
+def get_srt_word_bounds(upload_target: str) -> tuple[int, int]:
+    """Return (min_words, max_words) per SRT block based on upload_target."""
+    if upload_target == "youtube_shorts":
+        return SHORTS_MIN_WORDS_PER_BLOCK, SHORTS_MAX_WORDS_PER_BLOCK
+    return MIN_WORDS_PER_BLOCK, MAX_WORDS_PER_BLOCK
 
 
 @dataclass
@@ -171,7 +180,8 @@ def run(episode_dir: Path, force: bool = False, model_size: str | None = None) -
     if not words:
         raise RuntimeError("faster-whisper produced no word timestamps from vo.wav.")
 
-    blocks = group_words_into_srt_blocks(words)
+    min_w, max_w = get_srt_word_bounds(brief.upload_target)
+    blocks = group_words_into_srt_blocks(words, min_words=min_w, max_words=max_w)
     subs = pysrt.SubRipFile()
     for idx, (start_sec, end_sec, text) in enumerate(blocks, start=1):
         # Ensure strictly non-overlapping, positive duration

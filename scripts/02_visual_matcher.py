@@ -26,6 +26,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.cinematic_polish import asset_thumb_filename, extract_stat_callouts
+from src.diagram_planner import generate_diagram_spec, select_diagram_beats
 from src.fetchers.base import meta_path_for
 from src.overlay_builder import resolve_canvas_size
 from src.schemas import (
@@ -913,16 +914,20 @@ def write_storyboard_html(
     rows_html: list[str] = []
 
     for beat in plan.beats:
-        thumb_name = asset_thumb_filename(beat.asset_filename, beat.clip_start_sec)
+        thumb_src_name = beat.fallback_asset if (beat.media_type == "motion_diagram" and beat.fallback_asset) else beat.asset_filename
+        thumb_media_type = "video" if Path(thumb_src_name).suffix.lower() in {".mp4", ".mov", ".mkv", ".webm"} else "image"
+        thumb_name = asset_thumb_filename(thumb_src_name, beat.clip_start_sec)
         thumb_path = thumbs_dir / thumb_name
         _generate_thumbnail(
-            VAULT_MEDIA_DIR / beat.asset_filename,
-            beat.media_type,
+            VAULT_MEDIA_DIR / thumb_src_name,
+            thumb_media_type if beat.media_type == "motion_diagram" else beat.media_type,
             beat.clip_start_sec or 0.0,
             thumb_path,
         )
         rel_thumb = f"thumbs/{thumb_name}"
         badge_cls = "video" if beat.media_type == "video" else "image"
+        diag_tpl = (beat.diagram_spec or {}).get("template", "") if beat.diagram_spec else ""
+        type_label = f"DIAGRAM ({diag_tpl})" if beat.media_type == "motion_diagram" else beat.media_type.upper()
         ch_tag = (
             f"<div class='chap'>Ch.{beat.chapter_number}: {html.escape(beat.chapter_title)}</div>"
             if beat.is_chapter_start and beat.chapter_title
@@ -939,7 +944,7 @@ def write_storyboard_html(
             f"<td><b>#{beat.beat_index:03d}</b><br>{beat.start_sec:.2f}s - {beat.end_sec:.2f}s<br>"
             f"({beat.duration_sec:.2f}s)</td>"
             f"<td><img src='{rel_thumb}' width='240' loading='lazy'><br>"
-            f"<span class='tag {badge_cls}'>{beat.media_type.upper()}</span> "
+            f"<span class='tag {badge_cls}'>{html.escape(type_label)}</span> "
             f"<code>{html.escape(cam_label)}</code></td>"
             f"<td>{ch_tag}{stat_tag}{html.escape(beat.narration_text)}</td>"
             f"<td><b>{beat.similarity_score:.3f}</b><br><small>{html.escape(beat.asset_filename)}</small><br>"
@@ -1252,6 +1257,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
             aspect_penalty[idx] = ap
             aspect_penalized_assets.add(c.filename)
 
+    ignore_eps = {brief.companion_of} if brief.companion_of else None
     used_photos: set[str] = set()
     photo_last_used: dict[str, tuple[int, str]] = {}
     used_videos: set[str] = set()
@@ -1344,7 +1350,9 @@ def run(episode_dir: Path, force: bool = False) -> None:
                             is_controlled_repeat = True
                         elif not allow_photo_reuse:
                             continue
-                if not allow_recent and usage_history.is_recently_used(cand.filename, brief.episode_id, window=5):
+                if not allow_recent and usage_history.is_recently_used(
+                    cand.filename, brief.episode_id, window=5, ignore_episodes=ignore_eps
+                ):
                     anti_repeat_skipped += 1
                     continue
                 if cand.media_type == "video" and visual_beats and visual_beats[-1].asset_filename == cand.filename:
@@ -1466,7 +1474,9 @@ def run(episode_dir: Path, force: bool = False) -> None:
                 continue
             if not bool(in_topic_flags[bi]):
                 continue
-            if usage_history.is_recently_used(bc.filename, brief.episode_id, window=5):
+            if usage_history.is_recently_used(
+                bc.filename, brief.episode_id, window=5, ignore_episodes=ignore_eps
+            ):
                 continue
             backups.append(bc.filename)
             if len(backups) >= 10:
@@ -1518,6 +1528,37 @@ def run(episode_dir: Path, force: bool = False) -> None:
         vqc_flagged = int(vqc_res.get("flagged", 0))
         vqc_swapped = int(vqc_res.get("auto_swapped", 0))
 
+    diagram_count = 0
+    if brief.enable_motion_diagrams:
+        topic_ctx = f"{brief.title} — {brief.topic} ({brief.era_context})"
+        beat_dicts = [b.model_dump() for b in plan.beats]
+        selected_diags = select_diagram_beats(
+            beat_dicts,
+            target_ratio=brief.motion_diagram_ratio,
+            upload_target=brief.upload_target,
+        )
+        beat_by_idx = {b.beat_index: b for b in plan.beats}
+        for sel in selected_diags:
+            b = beat_by_idx.get(sel["beat_index"])
+            if b is None:
+                continue
+            spec = generate_diagram_spec(
+                beat=b.model_dump(),
+                template=sel["template"],
+                topic_context=topic_ctx,
+                canvas_format=brief.canvas_format,
+            )
+            if spec is not None:
+                orig_asset = b.asset_filename
+                b.fallback_asset = orig_asset
+                if orig_asset and orig_asset not in b.candidate_backups:
+                    b.candidate_backups = [orig_asset, *b.candidate_backups][:10]
+                b.asset_type = "motion_diagram"
+                b.media_type = "motion_diagram"
+                b.diagram_spec = spec
+                diagram_count += 1
+        logger.info("Motion Diagram Planner: generated %d/%d diagram beats.", diagram_count, len(selected_diags))
+
     plan_path.write_text(plan.model_dump_json(indent=2), encoding="utf-8")
 
     # Recompute final beat & unique asset counts AFTER Vision QC auto-swaps (Patch S9.2)
@@ -1551,6 +1592,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
         f"Vision QC Checked    : {vqc_checked}",
         f"Vision QC Flagged    : {vqc_flagged}",
         f"Vision QC Auto-Swapped: {vqc_swapped}",
+        f"Motion Diagram Beats : {diagram_count}",
         f"CLIP Cache Hits      : {cache_stats['cache_hits']} | Newly Indexed: {cache_stats['newly_indexed']}",
         f"Execution Time       : {elapsed:.2f}s",
     ]

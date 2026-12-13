@@ -31,3 +31,8 @@ reports/*.zip
 Thumbs.db
 .DS_Store
 .vscode/
+
+# Remotion Motion Diagram Workspace & Temp Artifacts
+remotion/node_modules/
+remotion/out/
+work/

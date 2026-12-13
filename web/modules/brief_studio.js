@@ -65,6 +65,23 @@ export async function renderBriefStudioTab(container) {
 
           <div class="grid-2" style="gap:12px;">
             <div class="form-row">
+              <label for="bf-companion-of">Companion Of (Episode Induk Shorts)</label>
+              <select id="bf-companion-of">
+                <option value="">-- Tidak ada (Standalone) --</option>
+                ${episodes.map((e) => `<option value="${e.episode_id}">${e.episode_id}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="bf-portrait-framing">Portrait Framing (9:16)</label>
+              <select id="bf-portrait-framing">
+                <option value="smart_crop_pan" selected>Smart Crop &amp; Pan (Full-Bleed 9:16)</option>
+                <option value="blur_fit">Blur Background + Fit</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:12px;">
+            <div class="form-row">
               <label for="bf-preset">Style Preset</label>
               <select id="bf-preset">
                 <option value="">-- Default --</option>
@@ -261,6 +278,13 @@ export async function renderBriefStudioTab(container) {
             <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
               <input id="bf-vision-qc" type="checkbox" style="width:auto;"> Vision LLM Auto-QC &amp; Auto-Swap
             </label>
+            <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
+              <input id="bf-motion-diagrams" type="checkbox" style="width:auto;"> Enable Motion Diagrams (Remotion)
+            </label>
+            <label style="display:inline-flex; gap:6px; align-items:center; margin:0;">
+              Ratio:
+              <input id="bf-motion-ratio" type="number" min="0.10" max="0.45" step="0.05" value="0.25" style="width:72px; padding:4px 6px;">
+            </label>
           </div>
 
           <div class="form-row">
@@ -455,6 +479,10 @@ export async function renderBriefStudioTab(container) {
           enable_auto_sfx: document.getElementById("bf-auto-sfx").checked,
           enable_fact_grounding: document.getElementById("bf-fact-grounding").checked,
           enable_vision_qc: document.getElementById("bf-vision-qc").checked,
+          enable_motion_diagrams: document.getElementById("bf-motion-diagrams").checked,
+          motion_diagram_ratio: Number(document.getElementById("bf-motion-ratio").value || 0.25),
+          companion_of: document.getElementById("bf-companion-of").value || null,
+          portrait_framing: document.getElementById("bf-portrait-framing").value || "smart_crop_pan",
           sources_enabled: Array.from(container.querySelectorAll(".bf-src-cb:checked")).map((cb) => cb.value),
           create_episode: true,
         }),

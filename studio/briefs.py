@@ -92,6 +92,38 @@ BUILTIN_PRESETS: list[dict[str, Any]] = [
         "include_end_credits": False,
     },
     {
+        "id": "shorts_mega_engineering",
+        "name": "Shorts Mega-Engineering (9:16)",
+        "builtin": True,
+        "language": "en",
+        "voice": "en-US-AndrewNeural",
+        "upload_target": "youtube_shorts",
+        "canvas_format": "portrait",
+        "target_duration_minutes": 0.75,
+        "tone": "punchy, authoritative engineering documentary",
+        "custom_system_prompt": "Start immediately with a sharp factual hook in the first 3 seconds. Focus strictly on engineering feats, machinery, and scale. Keep under 125 words.",
+        "forbidden_cliches": ["did you know that", "in today's video", "wait until the end", "link in description", "link in comments"],
+        "burn_subtitles": True,
+        "include_end_credits": False,
+        "visual_guardrail_mode": "objects_only",
+        "guardrail_sensitivity": "strict",
+        "audio_mode": "ambient_sfx",
+        "speaker_voices": {"Speaker 1": "Charon", "Speaker 2": "Orus"},
+        "show_archive_badge": False,
+        "show_chapter_lower_third": False,
+        "chapter_transition_style": "none",
+        "color_grade_preset": "engineering_slate",
+        "portrait_framing": "smart_crop_pan",
+        "enable_hook_pacing": True,
+        "enable_stat_callouts": True,
+        "enable_auto_sfx": True,
+        "sources_enabled": ["wikimedia", "wikimedia_video", "nasa", "pixabay", "pexels"],
+        "enable_fact_grounding": True,
+        "enable_vision_qc": True,
+        "enable_motion_diagrams": False,
+        "motion_diagram_ratio": 0.25,
+    },
+    {
         "id": "halal_mega_engineering",
         "name": "Halal Mega-Engineering (Voice Only)",
         "builtin": True,
@@ -119,6 +151,8 @@ BUILTIN_PRESETS: list[dict[str, Any]] = [
         "sources_enabled": ["wikimedia", "wikimedia_video", "nasa", "pixabay", "pexels"],
         "enable_fact_grounding": True,
         "enable_vision_qc": True,
+        "enable_motion_diagrams": False,
+        "motion_diagram_ratio": 0.25,
     },
     {
         "id": "halal_islamic_science",
@@ -378,6 +412,10 @@ def generate_brief(
     enable_fact_grounding: Optional[bool] = None,
     enable_vision_qc: Optional[bool] = None,
     vision_qc_max_retries: Optional[int] = None,
+    companion_of: Optional[str] = None,
+    portrait_framing: Optional[str] = None,
+    enable_motion_diagrams: Optional[bool] = None,
+    motion_diagram_ratio: Optional[float] = None,
     create_episode: bool = True,
     llm_client: Optional[LLMClient] = None,
 ) -> dict[str, Any]:
@@ -503,6 +541,18 @@ Return ONLY valid JSON:
             vision_qc_max_retries
             if vision_qc_max_retries is not None
             else int((preset or {}).get("vision_qc_max_retries", 1))
+        ),
+        companion_of=companion_of or None,
+        portrait_framing=portrait_framing or (preset or {}).get("portrait_framing", "smart_crop_pan"),
+        enable_motion_diagrams=(
+            enable_motion_diagrams
+            if enable_motion_diagrams is not None
+            else bool((preset or {}).get("enable_motion_diagrams", False))
+        ),
+        motion_diagram_ratio=(
+            float(motion_diagram_ratio)
+            if motion_diagram_ratio is not None
+            else float((preset or {}).get("motion_diagram_ratio", 0.25))
         ),
     )
 

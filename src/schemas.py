@@ -101,6 +101,14 @@ class BriefConfig(BaseModel):
     enable_vision_qc: bool = Field(default=False)
     vision_qc_max_retries: int = Field(default=1, ge=0, le=5)
 
+    # Patch S9.6 Companion YouTube Shorts extensions (backward-compatible)
+    companion_of: Optional[str] = Field(default=None)
+    portrait_framing: Literal["smart_crop_pan", "blur_fit"] = Field(default="smart_crop_pan")
+
+    # Patch S10.1 / S10.2 Remotion Motion Diagram Engine extensions (backward-compatible)
+    enable_motion_diagrams: bool = Field(default=False)
+    motion_diagram_ratio: float = Field(default=0.25, ge=0.10, le=0.45)
+
     @model_validator(mode="before")
     @classmethod
     def _sync_asset_sources_alias(cls, data: Any) -> Any:
@@ -164,7 +172,9 @@ class VisualBeat(BaseModel):
     chapter_title: str = Field(default="")
     is_chapter_start: bool = Field(default=False)
     asset_filename: str = Field(..., min_length=1)
-    media_type: Literal["image", "video"]
+    media_type: Literal["image", "video", "motion_diagram"]
+    asset_type: Optional[Literal["image", "video", "motion_diagram"]] = Field(default=None)
+    diagram_spec: Optional[dict[str, Any]] = Field(default=None)
     similarity_score: float
     clip_start_sec: Optional[float] = Field(default=None, ge=0.0)
     video_start_sec: Optional[float] = Field(default=None, ge=0.0)
@@ -176,6 +186,20 @@ class VisualBeat(BaseModel):
     vision_qc_status: str = Field(default="")
     vision_qc_note: str = Field(default="")
     candidate_backups: list[str] = Field(default_factory=list)
+    fallback_asset: Optional[str] = Field(default=None)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _sync_motion_diagram_type(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            asset_type = data.get("asset_type")
+            media_type = data.get("media_type")
+            if asset_type == "motion_diagram" or media_type == "motion_diagram":
+                data = dict(data)
+                data["media_type"] = "motion_diagram"
+                if not data.get("asset_filename"):
+                    data["asset_filename"] = "motion_diagram"
+        return data
 
     @model_validator(mode="after")
     def _validate_timestamps(self) -> "VisualBeat":
@@ -199,10 +223,15 @@ class UsageHistory(BaseModel):
     asset_usage: dict[str, list[str]] = Field(default_factory=dict)
 
     def is_recently_used(
-        self, asset_filename: str, current_episode_id: str, window: int = 5
+        self,
+        asset_filename: str,
+        current_episode_id: str,
+        window: int = 5,
+        ignore_episodes: Optional[set[str]] = None,
     ) -> bool:
-        """Return True if asset was used in the last `window` episodes (excluding current)."""
-        prior_episodes = [ep for ep in self.episodes if ep != current_episode_id]
+        """Return True if asset was used in the last `window` episodes (excluding current/ignored)."""
+        ignore = ignore_episodes or set()
+        prior_episodes = [ep for ep in self.episodes if ep != current_episode_id and ep not in ignore]
         recent_window = set(prior_episodes[-window:])
         used_in = set(self.asset_usage.get(asset_filename, []))
         return bool(recent_window & used_in)

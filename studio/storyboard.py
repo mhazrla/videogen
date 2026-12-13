@@ -155,15 +155,25 @@ def get_storyboard(episode_id: str) -> dict[str, Any]:
     )
     if plan and plan.get("beats"):
         thumbs_dir = ep_dir / "work" / "thumbs"
+        previews_dir = ep_dir / "work" / "remotion_previews"
         vault_media = cfg.PROJECT_ROOT / "vault" / "media"
         for b in plan["beats"]:
             b.setdefault("vision_qc_status", "")
             b.setdefault("vision_qc_note", "")
-            tname = asset_thumb_filename(b["asset_filename"], b.get("clip_start_sec"))
+            is_diag = b.get("asset_type") == "motion_diagram" or b.get("media_type") == "motion_diagram"
+            preview_png = previews_dir / f"beat_{int(b['beat_index']):03d}.png"
+            if is_diag and preview_png.exists():
+                b["thumb_filename"] = preview_png.name
+                b["thumb_url"] = f"/api/media/episode/{episode_id}/work/remotion_previews/{preview_png.name}?v={int(preview_png.stat().st_mtime)}"
+                continue
+
+            src_fname = (b.get("fallback_asset") or b["asset_filename"]) if is_diag else b["asset_filename"]
+            src_mtype = ("video" if Path(src_fname).suffix.lower() in {".mp4", ".mov", ".mkv", ".webm"} else "image") if is_diag else b.get("media_type", "image")
+            tname = asset_thumb_filename(src_fname, b.get("clip_start_sec"))
             tpath = thumbs_dir / tname
             _ensure_asset_thumbnail(
-                vault_media / b["asset_filename"],
-                b.get("media_type", "image"),
+                vault_media / src_fname,
+                src_mtype,
                 float(b.get("clip_start_sec") or 0.0),
                 tpath,
             )
@@ -171,9 +181,9 @@ def get_storyboard(episode_id: str) -> dict[str, Any]:
                 mtime = int(tpath.stat().st_mtime)
                 b["thumb_filename"] = tname
                 b["thumb_url"] = f"/api/media/episode/{episode_id}/work/thumbs/{tname}?v={mtime}"
-            elif b.get("media_type") == "image":
-                b["thumb_filename"] = b["asset_filename"]
-                b["thumb_url"] = f"/api/media/vault/{b['asset_filename']}"
+            elif src_mtype == "image":
+                b["thumb_filename"] = src_fname
+                b["thumb_url"] = f"/api/media/vault/{src_fname}"
             else:
                 b["thumb_filename"] = tname
                 b["thumb_url"] = ""
@@ -239,6 +249,8 @@ def swap_beat_asset(
         if b.beat_index == beat_index:
             b.asset_filename = meta.filename
             b.media_type = meta.media_type
+            b.asset_type = meta.media_type
+            b.diagram_spec = None
             badge = f"{meta.source_name} · {meta.license}"
             b.source_badge_text = badge
             b.archive_label = badge

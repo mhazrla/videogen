@@ -87,6 +87,9 @@ export async function renderStoryboardTab(container) {
                   .map((b) => {
                     const activeMotion = String(b.camera_motion || b.motion_effect || "zoom_in").toLowerCase();
                     const thumbSrc = b.thumb_url || (b.media_type === "image" ? `/api/media/vault/${encodeURIComponent(b.asset_filename)}` : "");
+                    const isDiagram = b.asset_type === "motion_diagram" || b.media_type === "motion_diagram";
+                    const diagTemplate = (b.diagram_spec && b.diagram_spec.template) || "";
+                    const diagTitle = (b.diagram_spec && b.diagram_spec.data && (b.diagram_spec.data.title || b.diagram_spec.data.label)) || "";
                     const hasCurrentInList = visibleVaultAssets.some((va) => va.filename === b.asset_filename);
                     const assetOptions = hasCurrentInList
                       ? visibleVaultAssets
@@ -96,7 +99,11 @@ export async function renderStoryboardTab(container) {
                     <td><b>#${b.beat_index}</b><br>${b.start_sec}s–${b.end_sec}s<br><small>Score: ${b.similarity_score}</small></td>
                     <td>
                       <img src="${thumbSrc}" width="160" style="border-radius:4px;" onerror="this.style.display='none'">
-                      <br><span class="badge badge-muted">${b.media_type}</span>
+                      <br>${
+                        isDiagram
+                          ? `<span class="badge badge-ok">DIAGRAM: ${diagTemplate}</span>${diagTitle ? `<br><small class="muted">${diagTitle}</small>` : ""}`
+                          : `<span class="badge badge-muted">${b.media_type}</span>`
+                      }
                       <span class="badge badge-muted">${activeMotion}</span>
                       ${
                         b.vision_qc_status === "auto_swapped"
@@ -123,6 +130,11 @@ export async function renderStoryboardTab(container) {
                         ${MOTION_OPTIONS.map((m) => `<option value="${m}" ${m.toLowerCase() === activeMotion ? "selected" : ""}>${m}</option>`).join("")}
                       </select>
                       <button class="btn btn-sm sb-swap-btn" data-beat="${b.beat_index}" type="button">Simpan Beat</button>
+                      ${
+                        isDiagram && b.fallback_asset
+                          ? `<button class="btn btn-sm sb-revert-btn" data-beat="${b.beat_index}" data-fallback="${b.fallback_asset}" type="button" style="margin-left:4px;">Revert Fallback</button>`
+                          : ""
+                      }
                     </td>
                   </tr>`;
                   })
@@ -204,6 +216,20 @@ export async function renderStoryboardTab(container) {
           rowImg.src = res.beat.thumb_url;
         }
       }
+    });
+  });
+
+  container.querySelectorAll(".sb-revert-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const beatIdx = Number(btn.dataset.beat);
+      const fallbackAsset = btn.dataset.fallback;
+      if (!fallbackAsset) return;
+      await apiFetch(`/api/storyboard/${selectedId}/swap`, {
+        method: "POST",
+        body: JSON.stringify({ beat_index: beatIdx, asset_filename: fallbackAsset }),
+      });
+      document.getElementById("sb-msg").textContent = `Beat #${beatIdx} dikembalikan ke fallback ${fallbackAsset}.`;
+      await renderStoryboardTab(container);
     });
   });
 

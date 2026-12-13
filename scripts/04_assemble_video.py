@@ -415,7 +415,13 @@ def run(episode_dir: Path, force: bool = False) -> None:
     )
 
     unique_assets = list(dict.fromkeys(b.asset_filename for b in plan.beats))
-    _update_usage_history(brief.episode_id, unique_assets)
+    if brief.upload_target == "youtube_shorts" and brief.companion_of:
+        logger.info(
+            "Companion Short (companion_of=%s): skipping usage_history update to preserve long-form quota.",
+            brief.companion_of,
+        )
+    else:
+        _update_usage_history(brief.episode_id, unique_assets)
 
     elapsed = time.perf_counter() - t0
     logger.info(

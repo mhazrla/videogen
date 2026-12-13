@@ -312,6 +312,10 @@ def create_app() -> Flask:
                 enable_fact_grounding=payload.get("enable_fact_grounding"),
                 enable_vision_qc=payload.get("enable_vision_qc"),
                 vision_qc_max_retries=payload.get("vision_qc_max_retries"),
+                companion_of=payload.get("companion_of"),
+                portrait_framing=payload.get("portrait_framing"),
+                enable_motion_diagrams=payload.get("enable_motion_diagrams"),
+                motion_diagram_ratio=payload.get("motion_diagram_ratio"),
                 enable_room_tone_fallback=payload.get("enable_room_tone_fallback"),
                 create_episode=bool(payload.get("create_episode", True)),
             )

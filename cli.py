@@ -104,6 +104,10 @@ def cmd_brief(args: argparse.Namespace) -> int:
         enable_auto_sfx=True if args.auto_sfx else None,
         enable_fact_grounding=True if args.fact_grounding else None,
         enable_vision_qc=True if args.vision_qc else None,
+        companion_of=args.companion_of or None,
+        portrait_framing=args.portrait_framing or None,
+        enable_motion_diagrams=True if args.motion_diagrams else None,
+        motion_diagram_ratio=args.motion_diagram_ratio,
         create_episode=args.create_episode,
     )
     brief = res["brief"]
@@ -234,6 +238,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_brief.add_argument("--auto-sfx", action="store_true", help="Enable automatic non-music foley SFX")
     p_brief.add_argument("--fact-grounding", action="store_true", help="Enable Wikipedia fact-grounding before script generation")
     p_brief.add_argument("--vision-qc", action="store_true", help="Enable Gemini Vision contact-sheet Auto-QC & Auto-Swap")
+    p_brief.add_argument("--companion-of", default="", help="Parent episode_id for companion Shorts asset reuse")
+    p_brief.add_argument("--portrait-framing", default="", choices=["", "smart_crop_pan", "blur_fit"], help="Portrait framing mode")
+    p_brief.add_argument("--motion-diagrams", action="store_true", help="Enable Remotion Motion Diagrams (Patch S10)")
+    p_brief.add_argument("--motion-diagram-ratio", type=float, default=None, help="Target ratio of diagram beats (0.10-0.45)")
     p_brief.add_argument("--create-episode", action="store_true", help="Create episodes/<id>/brief.json")
     p_brief.add_argument("--thumbnails-out", default="", help="Export thumbnail prompts to .txt or .json")
     p_brief.set_defaults(func=cmd_brief)

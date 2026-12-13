@@ -1382,5 +1382,200 @@ class TestPatchS95PackagingCleanCreditsAndTags(unittest.TestCase):
         self.assertEqual(csv_str, ", ".join(kept))
 
 
+# --- PATCH S9.6: Companion YouTube Shorts Upgrade ---------------------------------------
+
+
+class TestPatchS96CompanionShortsUpgrade(unittest.TestCase):
+    def test_patch_s96_companion_shorts_upgrade(self) -> None:
+        from src.schemas import UsageHistory
+
+        # (a) Preset parity + UsageHistory bypass with companion_of + 01a companion reuse
+        p_short = briefs_mod.get_preset("shorts_mega_engineering")
+        self.assertIsNotNone(p_short)
+        self.assertEqual(p_short["upload_target"], "youtube_shorts")
+        self.assertEqual(p_short["canvas_format"], "portrait")
+        self.assertEqual(p_short["visual_guardrail_mode"], "objects_only")
+        self.assertEqual(p_short["portrait_framing"], "smart_crop_pan")
+        self.assertTrue(p_short["enable_fact_grounding"])
+        self.assertTrue(p_short["enable_vision_qc"])
+
+        hist = UsageHistory(
+            episodes=["ep01_panama", "ep99_other"],
+            asset_usage={"panama.jpg": ["ep01_panama"], "other.jpg": ["ep99_other"]},
+        )
+        self.assertTrue(hist.is_recently_used("panama.jpg", "ep01_short", window=5))
+        self.assertFalse(hist.is_recently_used("panama.jpg", "ep01_short", window=5, ignore_episodes={"ep01_panama"}))
+        self.assertTrue(hist.is_recently_used("other.jpg", "ep01_short", window=5, ignore_episodes={"ep01_panama"}))
+
+        spec1a = importlib.util.spec_from_file_location("m01a_s96", PROJECT_ROOT / "scripts" / "01a_fetch_assets.py")
+        m01a = importlib.util.module_from_spec(spec1a)
+        sys.modules["m01a_s96"] = m01a
+        assert spec1a and spec1a.loader
+        spec1a.loader.exec_module(m01a)
+
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            vault_dir = tdir / "vault" / "media"
+            vault_dir.mkdir(parents=True)
+            parent_assets = tdir / "episodes" / "ep01_panama" / "assets"
+            parent_assets.mkdir(parents=True)
+            Image.new("RGB", (64, 36), (10, 20, 30)).save(parent_assets / "lock.jpg")
+            (parent_assets / "lock.meta.json").write_text(
+                AssetMetadata(
+                    filename="lock.jpg",
+                    media_type="image",
+                    title="Panama Lock",
+                    source_name="Wikimedia",
+                    license="Public Domain",
+                    url="https://example.org/lock.jpg",
+                ).model_dump_json(),
+                encoding="utf-8",
+            )
+            reused = m01a.reuse_companion_assets(
+                "ep01_panama", "ep01_short", vault_dir, episodes_root=tdir / "episodes"
+            )
+            self.assertEqual(reused, ["lock.jpg"])
+            self.assertTrue((vault_dir / "lock.jpg").exists())
+
+        # (b) SRT chunking 3-5 words for Shorts vs 8-12 for Main
+        spec0c = importlib.util.spec_from_file_location("m00c_s96", PROJECT_ROOT / "scripts" / "00c_generate_srt.py")
+        m00c = importlib.util.module_from_spec(spec0c)
+        sys.modules["m00c_s96"] = m00c
+        assert spec0c and spec0c.loader
+        spec0c.loader.exec_module(m00c)
+
+        self.assertEqual(m00c.get_srt_word_bounds("youtube_shorts"), (3, 5))
+        self.assertEqual(m00c.get_srt_word_bounds("youtube_main"), (8, 12))
+        words = [
+            m00c.WordToken(text=w, start=i * 0.4, end=(i + 1) * 0.4)
+            for i, w in enumerate(["Massive", "steel", "gates", "lifted", "giant", "cargo", "ships", "eighty", "feet", "high."])
+        ]
+        min_w, max_w = m00c.get_srt_word_bounds("youtube_shorts")
+        short_blocks = m00c.group_words_into_srt_blocks(words, min_words=min_w, max_words=max_w)
+        self.assertGreaterEqual(len(short_blocks), 2)
+        for _, _, b_txt in short_blocks:
+            self.assertLessEqual(len(b_txt.split()), 5)
+
+        # (c) Portrait framing smart_crop_pan: 16:9 full-bleed vs wide >1.85 dark slate #0F172A
+        spec3 = importlib.util.spec_from_file_location("m03_s96", PROJECT_ROOT / "scripts" / "03_compose_beats.py")
+        m03 = importlib.util.module_from_spec(spec3)
+        sys.modules["m03_s96"] = m03
+        assert spec3 and spec3.loader
+        spec3.loader.exec_module(m03)
+
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            img_16_9 = tdir / "normal_16_9.jpg"
+            Image.new("RGB", (640, 360), (20, 60, 180)).save(img_16_9)
+            c_full = m03._prepare_photo_canvas(
+                img_16_9, 1080, 1920, apply_default_vignette=False, portrait_framing="smart_crop_pan"
+            )
+            self.assertEqual(c_full.shape, (1920, 1080, 3))
+            self.assertGreater(int(c_full[10, 540, 0]), 140)
+
+            img_wide = tdir / "wide_map.jpg"
+            Image.new("RGB", (1200, 400), (20, 60, 180)).save(img_wide)  # aspect = 3.0 > 1.85
+            c_slate = m03._prepare_photo_canvas(
+                img_wide, 1080, 1920, apply_default_vignette=False, portrait_framing="smart_crop_pan"
+            )
+            self.assertEqual(tuple(int(x) for x in c_slate[10, 540]), (42, 23, 15))
+
+        # (d) Shorts packaging: attributions in description before #Shorts, clean pinned_comment
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            ep_dir = tdir / "episodes" / "ep_short_pkg"
+            vault_dir = tdir / "vault" / "media"
+            ep_dir.mkdir(parents=True)
+            vault_dir.mkdir(parents=True)
+
+            (vault_dir / "lock.meta.json").write_text(
+                AssetMetadata(
+                    filename="lock.jpg",
+                    media_type="image",
+                    title="Panama Lock",
+                    source_name="Wikimedia",
+                    creator="USACE",
+                    license="Public Domain",
+                    url="https://commons.wikimedia.org/wiki/File:Lock.jpg",
+                ).model_dump_json(),
+                encoding="utf-8",
+            )
+            brief = BriefConfig(
+                episode_id="ep_short_pkg",
+                title="Panama Canal Short",
+                topic="How Panama Canal locks lift ships",
+                target_duration_minutes=0.75,
+                upload_target="youtube_shorts",
+                canvas_format="portrait",
+                era_context="1914 Panama",
+                search_era_keywords=["panama canal"],
+                companion_of="ep01_panama",
+            )
+            (ep_dir / "brief.json").write_text(brief.model_dump_json(), encoding="utf-8")
+            (ep_dir / "vo.wav").write_bytes(b"0" * 2000)
+            plan = VisualPlan(
+                episode_id="ep_short_pkg",
+                total_duration_sec=42.0,
+                beats=[
+                    VisualBeat(
+                        beat_index=1,
+                        start_sec=0.0,
+                        end_sec=42.0,
+                        duration_sec=42.0,
+                        narration_text="Ships rise 85 feet.",
+                        asset_filename="lock.jpg",
+                        media_type="image",
+                        similarity_score=0.3,
+                    )
+                ],
+            )
+            (ep_dir / "visual_plan.json").write_text(plan.model_dump_json(), encoding="utf-8")
+
+            fake_llm = MagicMock()
+            fake_llm.generate.return_value = json.dumps(
+                {
+                    "titles": ["How Panama Lifts Giant Ships 85 Feet"],
+                    "seo_intro": "Gravity alone powers the Panama Canal locks.",
+                    "hashtags": ["#Shorts", "#Engineering"],
+                    "tags": ["panama canal", "engineering"],
+                    "pinned_comment": "Would you cross the canal on a cargo ship?",
+                }
+            )
+            with patch.object(studio_cfg, "PROJECT_ROOT", tdir):
+                pkg = pkg_mod.generate_youtube_package("ep_short_pkg", force=True, llm_client=fake_llm)
+
+            self.assertIn("ARCHIVAL SOURCES & CREDITS:", pkg["description"])
+            self.assertLess(pkg["description"].index("ARCHIVAL SOURCES & CREDITS:"), pkg["description"].index("#Shorts"))
+            self.assertEqual(pkg["pinned_comment"], "Would you cross the canal on a cargo ship?")
+            self.assertNotIn("https://", pkg["pinned_comment"])
+
+    def test_microfix_stat_callout_comma_hyphen_and_portrait_y1(self) -> None:
+        from src.cinematic_polish import extract_stat_callouts, render_stat_callout_png
+
+        beats = [
+            VisualBeat(
+                beat_index=1,
+                start_sec=0.0,
+                end_sec=5.0,
+                duration_sec=5.0,
+                narration_text="The 50,000-ton battleship entered the lock.",
+                asset_filename="lock.jpg",
+                media_type="image",
+                similarity_score=0.3,
+            )
+        ]
+        callouts = extract_stat_callouts(beats)
+        self.assertIn(1, callouts)
+        self.assertEqual(callouts[1]["value"], "50,000 TONS")
+
+        with tempfile.TemporaryDirectory() as td:
+            out_png = Path(td) / "stat_portrait.png"
+            render_stat_callout_png("50,000 TONS", "TOTAL WEIGHT", out_png, canvas_format="portrait")
+            with Image.open(out_png) as im:
+                # y=150 should be transparent (alpha==0); y=215 should be inside the card (alpha>0)
+                self.assertEqual(im.getpixel((540, 150))[3], 0)
+                self.assertGreater(im.getpixel((540, 215))[3], 100)
+
+
 if __name__ == "__main__":
     unittest.main()

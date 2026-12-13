@@ -5,11 +5,13 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import logging
+import os
 import subprocess
 import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy as np
@@ -25,11 +27,13 @@ from src.cinematic_polish import (
     render_stat_callout_png,
     trim_scan_border,
 )
+from src.diagram_planner import generate_diagram_spec, review_diagram_still_with_vision_qc
 from src.overlay_builder import (
     build_archive_badge,
     build_chapter_lower_third,
     resolve_canvas_size,
 )
+from src.remotion_renderer import render_motion_diagram, render_motion_still
 from src.schemas import BriefConfig, VisualPlan
 
 Image.MAX_IMAGE_PIXELS = None
@@ -43,7 +47,22 @@ logger = logging.getLogger("03_compose_beats")
 
 VAULT_MEDIA_DIR = PROJECT_ROOT / "vault" / "media"
 FPS = 30
-MAX_WORKERS = 2
+
+
+def _resolve_max_workers() -> int:
+    """Resolve safe worker count (default <= 2) to prevent Windows commit-memory exhaustion."""
+    default_workers = min(2, os.cpu_count() or 1)
+    raw = os.environ.get("VIDEOGEN_WORKERS", "").strip()
+    if not raw:
+        return default_workers
+    try:
+        parsed = int(raw)
+        return max(1, min(parsed, os.cpu_count() or parsed))
+    except ValueError:
+        return default_workers
+
+
+MAX_WORKERS = _resolve_max_workers()
 
 
 @dataclass
@@ -65,6 +84,14 @@ class BeatRenderTask:
     color_grade_preset: str
     out_mp4: Path
     prevent_pillarbox: bool = True
+    portrait_framing: str = "smart_crop_pan"
+    diagram_spec: dict[str, Any] | None = None
+    canvas_format: str = "landscape"
+    fallback_media_path: Path | None = None
+    fallback_media_type: str | None = None
+    enable_vision_qc: bool = False
+    topic_context: str = ""
+    narration_text: str = ""
 
 
 def _probe_video_info(video_path: Path) -> tuple[float, int, int, int]:
@@ -121,12 +148,37 @@ def _build_vignette_mask(w: int, h: int) -> np.ndarray:
     return mask[:, :, np.newaxis]
 
 
-def _load_rgba_overlay(png_path: Path) -> tuple[np.ndarray, np.ndarray]:
+def _load_rgba_overlay(
+    png_path: Path,
+) -> tuple[int, int, int, int, np.ndarray, np.ndarray] | None:
+    """Load RGBA PNG and crop to non-zero alpha bounding box to minimize per-worker RAM."""
     with Image.open(png_path) as im:
-        rgba = np.array(im.convert("RGBA"), dtype=np.float32)
-    bgr = rgba[:, :, [2, 1, 0]]
-    alpha = rgba[:, :, 3:4] / 255.0
-    return bgr, alpha
+        rgba = np.array(im.convert("RGBA"), dtype=np.uint8)
+    alpha_u8 = rgba[:, :, 3]
+    ys, xs = np.nonzero(alpha_u8 > 0)
+    if ys.size == 0 or xs.size == 0:
+        return None
+    y0, y1 = int(ys.min()), int(ys.max()) + 1
+    x0, x1 = int(xs.min()), int(xs.max()) + 1
+    roi = rgba[y0:y1, x0:x1]
+    bgr_roi = roi[:, :, [2, 1, 0]].astype(np.float32)
+    alpha_roi = roi[:, :, 3:4].astype(np.float32) / 255.0
+    return y0, y1, x0, x1, bgr_roi, alpha_roi
+
+
+def _blend_overlay_roi_inplace(
+    frame: np.ndarray,
+    overlay: tuple[int, int, int, int, np.ndarray, np.ndarray],
+    weight: float = 1.0,
+) -> None:
+    """Alpha-blend an overlay ROI in-place onto a uint8 BGR frame."""
+    y0, y1, x0, x1, bgr_roi, alpha_roi = overlay
+    eff_a = alpha_roi if weight >= 0.9999 else (alpha_roi * weight)
+    roi_f = frame[y0:y1, x0:x1].astype(np.float32)
+    roi_f *= 1.0 - eff_a
+    roi_f += bgr_roi * eff_a
+    np.clip(roi_f, 0, 255, out=roi_f)
+    frame[y0:y1, x0:x1] = roi_f.astype(np.uint8)
 
 
 def _alpha_window(frame_idx: int, start_f: int, end_f: int, fade_in_f: int, fade_out_f: int) -> float:
@@ -145,6 +197,7 @@ def _prepare_photo_canvas(
     height: int,
     apply_default_vignette: bool = True,
     prevent_pillarbox: bool = True,
+    portrait_framing: str = "smart_crop_pan",
 ) -> np.ndarray:
     with Image.open(img_path) as im:
         im = ImageOps.exif_transpose(im).convert("RGB")
@@ -153,6 +206,7 @@ def _prepare_photo_canvas(
     if prevent_pillarbox:
         bgr = trim_scan_border(bgr)
     ih, iw = bgr.shape[:2]
+    media_aspect = iw / max(1, ih)
 
     scale_cover = max(width / iw, height / ih)
     cw, ch = int(round(iw * scale_cover)), int(round(ih * scale_cover))
@@ -165,6 +219,20 @@ def _prepare_photo_canvas(
     if prevent_pillarbox and width > height:
         # Full-bleed cover/fill on landscape canvas (zero black/blurred pillarbox bars)
         canvas = bg
+    elif height > width and portrait_framing == "smart_crop_pan":
+        if media_aspect > 1.85:
+            # Very wide image (e.g. panoramic map): dark slate letterbox (#0F172A -> BGR 42, 23, 15)
+            slate = np.full((height, width, 3), (42, 23, 15), dtype=np.uint8)
+            scale_fit = min(width / iw, height / ih)
+            fw, fh = int(round(iw * scale_fit)), int(round(ih * scale_fit))
+            fg = cv2.resize(bgr, (fw, fh), interpolation=cv2.INTER_LANCZOS4)
+            fx = (width - fw) // 2
+            fy = (height - fh) // 2
+            slate[fy : fy + fh, fx : fx + fw] = fg
+            canvas = slate
+        else:
+            # Full-bleed 9:16 cover for portrait smart_crop_pan
+            canvas = bg
     else:
         bg = cv2.GaussianBlur(bg, (65, 65), 0)
         bg = (bg.astype(np.float32) * 0.36).astype(np.uint8)
@@ -192,6 +260,7 @@ def _render_photo_beat(task: BeatRenderTask) -> None:
         h,
         apply_default_vignette=(not grade_vf),
         prevent_pillarbox=task.prevent_pillarbox,
+        portrait_framing=task.portrait_framing,
     )
 
     badge_ov = _load_rgba_overlay(task.badge_png) if (task.badge_png and task.badge_png.exists()) else None
@@ -286,28 +355,22 @@ def _render_photo_beat(task: BeatRenderTask) -> None:
                 (w, h),
                 flags=cv2.INTER_LINEAR,
                 borderMode=cv2.BORDER_REFLECT_101,
-            ).astype(np.float32)
+            )
 
             if badge_ov is not None:
-                bbgr, balpha = badge_ov
-                frame = frame * (1.0 - balpha) + bbgr * balpha
+                _blend_overlay_roi_inplace(frame, badge_ov)
             if lower_ov is not None and i < lower_max_f:
-                lbgr, lalpha = lower_ov
-                frame = frame * (1.0 - lalpha) + lbgr * lalpha
+                _blend_overlay_roi_inplace(frame, lower_ov)
             if card_ov is not None:
                 cw = _alpha_window(i, 0, card_max_f, fade_in_f=11, fade_out_f=14)
                 if cw > 0.0:
-                    cbgr, calpha = card_ov
-                    eff_a = calpha * cw
-                    frame = frame * (1.0 - eff_a) + cbgr * eff_a
+                    _blend_overlay_roi_inplace(frame, card_ov, weight=cw)
             if stat_ov is not None:
                 sw = _alpha_window(i, stat_start_f, stat_end_f, fade_in_f=6, fade_out_f=8)
                 if sw > 0.0:
-                    sbgr, salpha = stat_ov
-                    eff_a = salpha * sw
-                    frame = frame * (1.0 - eff_a) + sbgr * eff_a
+                    _blend_overlay_roi_inplace(frame, stat_ov, weight=sw)
 
-            proc.stdin.write(np.clip(frame, 0, 255).astype(np.uint8).tobytes())
+            proc.stdin.write(frame.tobytes())
     finally:
         proc.stdin.close()
 
@@ -340,7 +403,7 @@ def _render_video_beat(task: BeatRenderTask) -> None:
     grade_vf = get_color_grade_vf(task.color_grade_preset)
     grade_chain = f",{grade_vf}" if grade_vf else ",vignette=PI/5"
 
-    if task.prevent_pillarbox and w > h:
+    if (task.prevent_pillarbox and w > h) or (h > w and task.portrait_framing == "smart_crop_pan"):
         filter_parts = [
             f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps=30{grade_chain}[base]",
         ]
@@ -418,10 +481,154 @@ def _render_video_beat(task: BeatRenderTask) -> None:
         raise RuntimeError(f"FFmpeg video beat {task.beat_index} failed:\n{res.stderr}")
 
 
+def _render_slate_fallback_beat(task: BeatRenderTask) -> None:
+    dur_sec = max(0.1, task.n_frames / FPS)
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        f"color=c=0x0B1220:s={task.width}x{task.height}:r={FPS}:d={dur_sec:.3f}",
+        "-frames:v",
+        str(task.n_frames),
+        "-r",
+        str(FPS),
+        "-c:v",
+        "libx264",
+        "-preset",
+        "medium",
+        "-crf",
+        "20",
+        "-pix_fmt",
+        "yuv420p",
+        "-an",
+        str(task.out_mp4),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        raise RuntimeError(f"FFmpeg slate fallback beat {task.beat_index} failed:\n{res.stderr}")
+
+
+def _render_motion_diagram_beat(task: BeatRenderTask) -> None:
+    spec = task.diagram_spec
+    if spec:
+        if task.enable_vision_qc and spec.get("template") == "layered_svg":
+            preview_png = task.out_mp4.parent / "remotion_previews" / f"beat_{task.beat_index:03d}.png"
+            qc_frame = max(1, int(task.n_frames * 0.75))
+            still_ok = render_motion_still(
+                diagram_spec=spec,
+                output_png=preview_png,
+                frame=qc_frame,
+                canvas_format=task.canvas_format,
+                duration_sec=task.n_frames / FPS,
+                fps=FPS,
+                work_dir=task.out_mp4.parent,
+            )
+            if still_ok:
+                qc_res = review_diagram_still_with_vision_qc(
+                    preview_png, task.narration_text, task.topic_context
+                )
+                if qc_res.get("status") == "fail":
+                    logger.warning(
+                        "Beat %03d diagram still Vision QC rejected: %s. Regenerating once...",
+                        task.beat_index,
+                        qc_res.get("reason", ""),
+                    )
+                    regen = generate_diagram_spec(
+                        beat={"narration_text": task.narration_text, "beat_index": task.beat_index},
+                        template="layered_svg",
+                        topic_context=task.topic_context,
+                        canvas_format=task.canvas_format,
+                        qc_feedback=qc_res.get("reason", ""),
+                        max_retries=0,
+                    )
+                    if regen is None:
+                        spec = None
+                    else:
+                        still_ok2 = render_motion_still(
+                            diagram_spec=regen,
+                            output_png=preview_png,
+                            frame=qc_frame,
+                            canvas_format=task.canvas_format,
+                            duration_sec=task.n_frames / FPS,
+                            fps=FPS,
+                            work_dir=task.out_mp4.parent,
+                        )
+                        qc_res2 = (
+                            review_diagram_still_with_vision_qc(
+                                preview_png, task.narration_text, task.topic_context
+                            )
+                            if still_ok2
+                            else {"status": "fail", "reason": "Still re-render failed"}
+                        )
+                        if qc_res2.get("status") == "fail":
+                            logger.warning(
+                                "Beat %03d regenerated diagram still rejected (%s); using fallback asset.",
+                                task.beat_index,
+                                qc_res2.get("reason", ""),
+                            )
+                            spec = None
+                        else:
+                            spec = regen
+
+    if spec:
+        raw_mp4 = task.out_mp4.with_suffix(".remotion.mp4")
+        try:
+            ok = render_motion_diagram(
+                diagram_spec=spec,
+                output_mp4=raw_mp4,
+                duration_sec=task.n_frames / FPS,
+                canvas_format=task.canvas_format,
+                fps=FPS,
+                work_dir=task.out_mp4.parent,
+            )
+            if ok and raw_mp4.exists():
+                sub_task = BeatRenderTask(
+                    **{
+                        **task.__dict__,
+                        "media_path": raw_mp4,
+                        "media_type": "video",
+                        "clip_start_sec": 0.0,
+                    }
+                )
+                _render_video_beat(sub_task)
+                return
+        finally:
+            if raw_mp4.exists():
+                raw_mp4.unlink(missing_ok=True)
+
+    logger.warning(
+        "Beat %03d motion_diagram unavailable/failed; falling back to backup asset or slate.",
+        task.beat_index,
+    )
+    if task.fallback_media_path and task.fallback_media_path.exists():
+        fb_type = task.fallback_media_type or (
+            "video" if task.fallback_media_path.suffix.lower() in {".mp4", ".mov", ".mkv", ".webm"} else "image"
+        )
+        fb_task = BeatRenderTask(
+            **{
+                **task.__dict__,
+                "media_path": task.fallback_media_path,
+                "media_type": fb_type,
+                "clip_start_sec": 0.0,
+            }
+        )
+        if fb_type == "image":
+            _render_photo_beat(fb_task)
+        else:
+            _render_video_beat(fb_task)
+        return
+
+    _render_slate_fallback_beat(task)
+
+
 def _render_worker(task: BeatRenderTask) -> tuple[int, str]:
     tmp_mp4 = task.out_mp4.with_suffix(".tmp.mp4")
     tmp_task = BeatRenderTask(**{**task.__dict__, "out_mp4": tmp_mp4})
-    if task.media_type == "image":
+    if task.media_type == "motion_diagram":
+        _render_motion_diagram_beat(tmp_task)
+    elif task.media_type == "image":
         _render_photo_beat(tmp_task)
     else:
         _render_video_beat(tmp_task)
@@ -450,6 +657,10 @@ def run(episode_dir: Path, force: bool = False) -> None:
     color_grade = brief.color_grade_preset if brief else "none"
     enable_stats = brief.enable_stat_callouts if brief else False
     prevent_pillarbox = brief.prevent_pillarbox if brief else True
+    portrait_framing = brief.portrait_framing if brief else "smart_crop_pan"
+    enable_motion_diagrams = brief.enable_motion_diagrams if brief else False
+    enable_vision_qc = brief.enable_vision_qc if brief else False
+    topic_context = f"{brief.title} — {brief.topic} ({brief.era_context})" if brief else ""
     width, height = resolve_canvas_size(canvas_format)
 
     plan = VisualPlan.model_validate_json(plan_path.read_text(encoding="utf-8"))
@@ -517,8 +728,27 @@ def run(episode_dir: Path, force: bool = False) -> None:
             stat_start_s = float(beat.stat_callout.get("start_offset_s", 0.35))
             stat_dur_s = float(beat.stat_callout.get("duration_s", 3.0))
 
+        is_motion_diagram = (beat.asset_type == "motion_diagram") or (beat.media_type == "motion_diagram")
         media_path = VAULT_MEDIA_DIR / beat.asset_filename
-        if not media_path.exists():
+        fallback_media_path: Path | None = None
+        fallback_media_type: str | None = None
+
+        if is_motion_diagram:
+            cand_names: list[str] = []
+            if beat.fallback_asset:
+                cand_names.append(beat.fallback_asset)
+            if beat.asset_filename and beat.asset_filename != "motion_diagram":
+                cand_names.append(beat.asset_filename)
+            cand_names.extend(beat.candidate_backups or [])
+            for cand in cand_names:
+                cand_path = VAULT_MEDIA_DIR / cand
+                if cand_path.exists():
+                    fallback_media_path = cand_path
+                    fallback_media_type = (
+                        "video" if cand_path.suffix.lower() in {".mp4", ".mov", ".mkv", ".webm"} else "image"
+                    )
+                    break
+        elif not media_path.exists():
             raise FileNotFoundError(f"Missing media asset for beat {beat.beat_index}: {media_path}")
 
         tasks_to_run.append(
@@ -528,7 +758,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
                 width=width,
                 height=height,
                 media_path=media_path,
-                media_type=beat.media_type,
+                media_type="motion_diagram" if is_motion_diagram else beat.media_type,
                 camera_motion=beat.camera_motion or beat.motion_effect,
                 clip_start_sec=beat.clip_start_sec or 0.0,
                 badge_png=badge_png,
@@ -540,6 +770,14 @@ def run(episode_dir: Path, force: bool = False) -> None:
                 color_grade_preset=color_grade,
                 out_mp4=out_mp4,
                 prevent_pillarbox=prevent_pillarbox,
+                portrait_framing=portrait_framing,
+                diagram_spec=(beat.diagram_spec if (is_motion_diagram and enable_motion_diagrams) else None),
+                canvas_format=canvas_format,
+                fallback_media_path=fallback_media_path,
+                fallback_media_type=fallback_media_type,
+                enable_vision_qc=enable_vision_qc,
+                topic_context=topic_context,
+                narration_text=beat.narration_text,
             )
         )
 
@@ -557,7 +795,8 @@ def run(episode_dir: Path, force: bool = False) -> None:
         ch_style,
         skipped,
     )
-    with concurrent.futures.ProcessPoolExecutor(max_workers=MAX_WORKERS) as executor:
+    workers = min(_resolve_max_workers(), len(tasks_to_run))
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as executor:
         futures = {executor.submit(_render_worker, t): t for t in tasks_to_run}
         for fut in concurrent.futures.as_completed(futures):
             b_idx, fname = fut.result()

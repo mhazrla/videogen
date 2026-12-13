@@ -104,7 +104,7 @@ def generate_outline(llm: LLMClient, brief: BriefConfig, fact_block: str = "") -
     """Step 1: Generate structured outline.json from brief.json."""
     is_shorts = brief.upload_target == "youtube_shorts"
     if is_shorts:
-        total_words = max(110, min(145, round(brief.target_duration_minutes * WORDS_PER_MINUTE)))
+        total_words = max(95, min(125, round(brief.target_duration_minutes * WORDS_PER_MINUTE)))
         num_chapters = 1
     else:
         total_words = max(140, round(brief.target_duration_minutes * WORDS_PER_MINUTE))
@@ -114,7 +114,7 @@ def generate_outline(llm: LLMClient, brief: BriefConfig, fact_block: str = "") -
 
     hook_line = f"- hook_angle: {brief.hook_angle}\n" if brief.hook_angle else ""
     shorts_rule = (
-        "- YOUTUBE SHORTS MODE: Use exactly 1 tight chapter (~110-140 words, <= 55 seconds). "
+        "- YOUTUBE SHORTS MODE: Use exactly 1 tight chapter (~95-125 words, <= 50 seconds). "
         "Start immediately with a sharp 3-second hook—NO slow introduction."
         if is_shorts
         else f"- Ensure chronological progression from chapter 1 to chapter {num_chapters}."
@@ -221,6 +221,11 @@ def generate_chapters_narration(
         )
         shorts_directive = (
             "- SHORTS PACING: Open immediately with an arresting fact or question in the first 3 seconds. Keep every sentence punchy and concise.\n"
+            + (
+                "- RELATED VIDEO CTA: End the final sentence with a natural 1-sentence bridge to the full documentary via YouTube's Related Video button (e.g., 'Full breakdown is linked right below.'). NEVER say 'link in description' or 'link in comments'.\n"
+                if brief.companion_of
+                else ""
+            )
             if is_shorts
             else ""
         )

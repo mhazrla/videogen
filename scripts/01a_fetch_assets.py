@@ -6,6 +6,7 @@ import argparse
 import json
 import logging
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -97,6 +98,68 @@ def tag_asset_source_episode(media_path: Path, episode_id: str) -> None:
         pass
 
 
+def reuse_companion_assets(
+    companion_id: str,
+    episode_id: str,
+    vault_dir: Path,
+    episodes_root: Path | None = None,
+) -> list[str]:
+    """Reuse valid assets from a parent episode (assets/, fetch_manifest.json, visual_plan.json)."""
+    ep_root = episodes_root or (PROJECT_ROOT / "episodes")
+    parent_dir = ep_root / Path(companion_id).name
+    if not parent_dir.exists():
+        return []
+
+    reused: list[str] = []
+    seen: set[str] = set()
+
+    parent_assets_dir = parent_dir / "assets"
+    if parent_assets_dir.exists():
+        for p in sorted(parent_assets_dir.iterdir()):
+            if not p.is_file() or p.suffix.lower() == ".json":
+                continue
+            mp = meta_path_for(p)
+            if not mp.exists():
+                continue
+            dst = vault_dir / p.name
+            dst_mp = meta_path_for(dst)
+            if not dst.exists():
+                shutil.copy2(p, dst)
+            if not dst_mp.exists():
+                shutil.copy2(mp, dst_mp)
+            tag_asset_source_episode(dst, episode_id)
+            if p.name not in seen:
+                seen.add(p.name)
+                reused.append(p.name)
+
+    candidate_names: list[str] = []
+    vp_path = parent_dir / "visual_plan.json"
+    if vp_path.exists():
+        try:
+            vp = json.loads(vp_path.read_text(encoding="utf-8"))
+            candidate_names.extend(b.get("asset_filename", "") for b in vp.get("beats", []))
+        except Exception:
+            pass
+    fm_path = parent_dir / "work" / "fetch_manifest.json"
+    if fm_path.exists():
+        try:
+            fm = json.loads(fm_path.read_text(encoding="utf-8"))
+            candidate_names.extend(fm.get("assets", []))
+        except Exception:
+            pass
+
+    for fn in candidate_names:
+        if not fn or fn in seen:
+            continue
+        media_p = vault_dir / fn
+        if media_p.exists() and meta_path_for(media_p).exists():
+            tag_asset_source_episode(media_p, episode_id)
+            seen.add(fn)
+            reused.append(fn)
+
+    return reused
+
+
 def run(episode_dir: Path, force: bool = False) -> None:
     load_dotenv()
     brief_path = episode_dir / "brief.json"
@@ -138,8 +201,31 @@ def run(episode_dir: Path, force: bool = False) -> None:
     all_queries = list(dict.fromkeys([*brief.search_era_keywords, *chapter_queries]))
     era_queries = list(dict.fromkeys(brief.search_era_keywords))
 
-    stats = {"wikimedia": 0, "archive": 0, "pexels": 0, "pixabay": 0, "nasa": 0, "wikimedia_video": 0, "dvids": 0}
+    stats = {"wikimedia": 0, "archive": 0, "pexels": 0, "pixabay": 0, "nasa": 0, "wikimedia_video": 0, "dvids": 0, "companion_reused": 0}
     collected_names: list[str] = []
+
+    if brief.companion_of:
+        reused = reuse_companion_assets(brief.companion_of, brief.episode_id, VAULT_MEDIA_DIR)
+        for fn in reused:
+            if fn not in collected_names:
+                collected_names.append(fn)
+                stats["companion_reused"] += 1
+        logger.info(
+            "Companion reuse from %s: %d valid assets ready.",
+            brief.companion_of,
+            len(reused),
+        )
+        if len(collected_names) >= 15:
+            manifest_data = {
+                "episode_id": brief.episode_id,
+                "companion_of": brief.companion_of,
+                "stats": stats,
+                "total": len(collected_names),
+                "assets": collected_names,
+            }
+            manifest_path.write_text(json.dumps(manifest_data, indent=2), encoding="utf-8")
+            logger.info("Skipping external fetch; companion episode already provides %d assets.", len(collected_names))
+            return
 
     limits = compute_fetch_limits(brief.target_duration_minutes)
     enabled_sources = {s.lower() for s in brief.sources_enabled}

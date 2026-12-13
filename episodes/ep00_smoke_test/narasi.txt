@@ -1,8 +1,0 @@
-Before the humming mainframes of the Apollo program ever lit up a console, the arithmetic of the cosmos was solved by hand. In the drafty rooms of Langley and the annexes of Cape Kennedy, rows of mathematicians worked through differential equations with sharpened pencils and desktop mechanical calculators. These human computers were predominantly women, recruited from university mathematics departments during the Second World War and retained as NASA raced to catch the Soviet Union in orbit.
-
-They tracked the complex physics of orbital mechanics long before electronic memory cores existed. Using logarithmic tables and manual interpolation, they mapped out atmospheric re-entry corridors and lunar intercept trajectories. Every critical calculation that later defined the Apollo path was first verified on paper by these analysts, translating raw physical forces into the precise numbers that put humans on the moon.
-
-
-By July 1969, slide rules and chalkboards could no longer keep pace with the velocity of the Saturn V rocket. NASA entrusted trajectory calculations to a forty-pound aluminum box known as the Apollo Guidance Computer. Designed at the Massachusetts Institute of Technology, this machine used revolutionary integrated circuits to process thousands of calculations per second in real time.
-
-When Apollo 11 neared the lunar surface, overloaded radar data threatened to crash the system with 1202 and 1205 program alarms. But the computer was engineered to prioritize critical descent functions over peripheral tasks. By automatically shedding non-essential loads, the onboard hardware maintained thruster control, allowing Neil Armstrong to manually land the Eagle safely in the Sea of Tranquility.

@@ -63,7 +63,7 @@ def trim_scan_border(
     return bgr
 
 _STAT_UNIT_RE = re.compile(
-    r"(?<![A-Za-z0-9\-/])(\d[\d,\.]*\s*(?:million|billion|thousand)?\s*"
+    r"(?<![A-Za-z0-9\-/.,])((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?[\s\-]*(?:million|billion|thousand)?[\s\-]*"
     r"(?:tons?|feet|foot|miles?|meters?|kilometers?|km|gallons?|liters?|percent|%|years?|"
     r"pumps?|engines?|locks?|gates?|pounds?|lbs|psi|mph|degrees?|stories|floors|seconds?|minutes?|hours?|"
     r"megawatts?|kilowatts?))\b",
@@ -121,12 +121,14 @@ def extract_stat_callouts(
 
         m = _STAT_UNIT_RE.search(text)
         if m:
-            val = re.sub(r"\s+", " ", m.group(1)).strip().upper()
+            val = re.sub(r"[\s\-]+", " ", m.group(1)).strip().upper()
             # Reject singular "1" followed by plural unit (e.g. "1 ENGINES")
             num_part = val.split()[0]
             if num_part == "1" and len(val.split()) > 1 and val.split()[1].endswith("S"):
                 m = None
             if m:
+                if val.endswith(" TON") and num_part != "1":
+                    val += "S"
                 lbl = _idiomatic_label_for_unit(val.lower())
                 candidates.append((b_idx, start_s, dur_s, is_ch_start, val, lbl))
                 continue
@@ -210,7 +212,7 @@ def render_stat_callout_png(
 
     if is_portrait:
         x1 = (width - box_w) // 2
-        y1 = 150
+        y1 = 210
     else:
         x1 = 64
         y1 = 68

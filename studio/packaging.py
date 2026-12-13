@@ -632,8 +632,12 @@ Return ONLY valid JSON:
     attr_block = build_archival_credits_block(attributions)
 
     if is_shorts:
-        full_description = f"{seo_intro}\n\n{' '.join(hashtags)}"
-        pinned_with_credits = f"{pinned_comment}\n\nArchival Sources:\n{attr_block}"
+        full_description = (
+            f"{seo_intro}\n\n"
+            f"ARCHIVAL SOURCES & CREDITS:\n{attr_block}\n\n"
+            f"{' '.join(hashtags)}"
+        )
+        pinned_with_credits = pinned_comment
     else:
         ts_block = "\n".join(f"{c['time']} {c['title']}" for c in timestamps)
         full_description = (
