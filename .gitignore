@@ -36,3 +36,24 @@ Thumbs.db
 remotion/node_modules/
 remotion/out/
 work/
+
+
+# Local ML Models & Weights
+assets/models/
+*.onnx
+*.pt
+
+# Episode Heavy Media & CapCut Draft Exports
+episodes/*/capcut_draft/
+episodes/*/assets/
+
+# HyperFrames Lab Renders, Media & Cache
+hyperframes_lab/**/.hyperframes/
+hyperframes_lab/**/work/
+hyperframes_lab/**/*.mp4
+hyperframes_lab/**/*.wav
+hyperframes_lab/**/*.jpg
+hyperframes_lab/**/*.png
+
+# Remotion Temp Public Copies
+remotion/public/

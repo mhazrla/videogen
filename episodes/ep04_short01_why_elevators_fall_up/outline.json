@@ -1,0 +1,90 @@
+{
+  "episode_id": "ep04_short01_why_elevators_fall_up",
+  "title": "Why Elevators Fall UP (Not Down)",
+  "total_target_words": 62,
+  "chapters": [
+    {
+      "chapter_number": 1,
+      "title": "Why Elevators Fall UP (Not Down)",
+      "summary": "Even if every single steel cable holding a skyscraper elevator snaps at once on the 80th floor, four separate mechanical traps requiring zero electricity stop the cabin from crashing—and if the roof brake fails on an empty car, it actually falls upward.",
+      "target_words": 62,
+      "visual_keywords": [
+        "Fast cinematic shot inside a skyscraper elevator shaft",
+        "Mid-shaft cutaway zoom revealing the heavy stacked cast-iron",
+        "Cutaway framing comparing the empty cabin on the",
+        "Quiet modern high-rise elevator cabin interior with glass",
+        "Rapid upward cutaway pan tracking the cabin shooting"
+      ]
+    }
+  ],
+  "editorial_mode": true,
+  "disable_remotion_diagrams": true,
+  "editorial_segments": [
+    {
+      "segment_id": "B1",
+      "chapter": 1,
+      "beat_role": "short_beat",
+      "visual_type": "hero_clip",
+      "visual_direction": "Fast cinematic shot inside a skyscraper elevator shaft as the heavy iron stack plunges down and the cabin rockets upward.",
+      "hud_text": "FALL UP",
+      "sfx_cue": null,
+      "facts_used": [],
+      "narration": "If an elevator's brakes fail, you won't fall down—you'll fall UP."
+    },
+    {
+      "segment_id": "B2",
+      "chapter": 1,
+      "beat_role": "short_beat",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Mid-shaft cutaway zoom revealing the heavy stacked cast-iron slabs hanging beside the cabin.",
+      "hud_text": "IRON TWIN",
+      "sfx_cue": null,
+      "facts_used": [],
+      "narration": "Behind the shaft wall hangs a hidden iron twin."
+    },
+    {
+      "segment_id": "B3",
+      "chapter": 1,
+      "beat_role": "short_beat",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Cutaway framing comparing the empty cabin on the left against the heavier iron stack on the right.",
+      "hud_text": "HEAVIER TWIN",
+      "sfx_cue": null,
+      "facts_used": [],
+      "narration": "It matches the empty cabin plus half a full crowd."
+    },
+    {
+      "segment_id": "B4",
+      "chapter": 1,
+      "beat_role": "short_beat",
+      "visual_type": "stock_broll",
+      "visual_direction": "Quiet modern high-rise elevator cabin interior with glass walls and city view.",
+      "hud_text": "RIDING ALONE",
+      "sfx_cue": null,
+      "facts_used": [],
+      "narration": "So riding alone means that iron stack outweighs you."
+    },
+    {
+      "segment_id": "B5",
+      "chapter": 1,
+      "beat_role": "short_beat",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Rapid upward cutaway pan tracking the cabin shooting up toward the top machine room.",
+      "hud_text": "CATAPULT UP",
+      "sfx_cue": null,
+      "facts_used": [],
+      "narration": "Lose the roof brake, and that iron plunges—catapulting you upward."
+    },
+    {
+      "segment_id": "B6",
+      "chapter": 1,
+      "beat_role": "short_beat",
+      "visual_type": "minimal_hud_stat",
+      "visual_direction": "Clean matte dark stat card showing spring lock engaging when power cuts.",
+      "hud_text": "SPRING LOCKED",
+      "sfx_cue": null,
+      "facts_used": [],
+      "narration": "That's why electricity holds elevator brakes open. Cut power, and springs clamp shut."
+    }
+  ]
+}

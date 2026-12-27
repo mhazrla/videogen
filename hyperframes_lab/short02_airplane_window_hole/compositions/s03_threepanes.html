@@ -1,0 +1,237 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0C0E13;
+    }
+    #s03-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+    }
+    .safe-overlay {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      width: 768px;
+      height: 780px;
+      pointer-events: none;
+    }
+    .title-top {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 58px;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+    }
+    .title-sub {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 42px;
+      line-height: 1.1;
+      color: #CBD5E1;
+    }
+    .load-note {
+      position: absolute;
+      left: 0;
+      top: 725px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      color: #EDEAE4;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.92);
+    }
+    .load-accent {
+      color: #F4A261;
+    }
+  </style>
+  <div id="root" data-composition-id="s03_threepanes" data-width="1080" data-height="1920">
+    <canvas id="s03-canvas" width="1080" height="1920" data-layout-ignore></canvas>
+    <div class="safe-overlay">
+      <div id="s03-t1" class="title-top">THREE LAYERS OF</div>
+      <div id="s03-t2" class="title-sub">acrylic glass</div>
+      <div id="s03-note" class="load-note"><span class="load-accent">OUTER PANE</span> TAKES FULL PRESSURE</div>
+    </div>
+  </div>
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js";
+
+    const canvas = document.getElementById("s03-canvas");
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      preserveDrawingBuffer: true,
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(1080, 1920, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c0e13);
+
+    const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.1, 50);
+    camera.position.set(1.8, 0.4, 5.8);
+    camera.lookAt(0, -0.05, 0);
+
+    // Studio lighting: warm key + cool rim + soft fill
+    const ambient = new THREE.AmbientLight(0xdbeafe, 0.55);
+    scene.add(ambient);
+
+    const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.6);
+    keyLight.position.set(3.5, 5.0, 4.5);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.8);
+    rimLight.position.set(-4.0, 2.5, -3.5);
+    scene.add(rimLight);
+
+    // Helper: rounded-rectangle airplane window shape
+    function makeWindowShape(w, h, r, withBleedHole = false) {
+      const s = new THREE.Shape();
+      const hw = w / 2;
+      const hh = h / 2;
+      s.moveTo(-hw + r, -hh);
+      s.lineTo(hw - r, -hh);
+      s.quadraticCurveTo(hw, -hh, hw, -hh + r);
+      s.lineTo(hw, hh - r);
+      s.quadraticCurveTo(hw, hh, hw - r, hh);
+      s.lineTo(-hw + r, hh);
+      s.quadraticCurveTo(-hw, hh, -hw, hh - r);
+      s.lineTo(-hw, -hh + r);
+      s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+
+      if (withBleedHole) {
+        const hole = new THREE.Path();
+        hole.absarc(0, -hh * 0.56, 0.11, 0, Math.PI * 2, true);
+        s.holes.push(hole);
+      }
+      return s;
+    }
+
+    function makePaneMesh(depth, material, withHole = false) {
+      const shape = makeWindowShape(1.55, 2.15, 0.42, withHole);
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: 0.025,
+        bevelSize: 0.025,
+        bevelSegments: 3,
+        curveSegments: 24,
+      });
+      geo.center();
+      return new THREE.Mesh(geo, material);
+    }
+
+    const outerMat = new THREE.MeshPhysicalMaterial({
+      color: 0x1e3a5f,
+      roughness: 0.22,
+      metalness: 0.12,
+      transparent: true,
+      opacity: 0.90,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.15,
+    });
+    const middleMat = new THREE.MeshPhysicalMaterial({
+      color: 0x94a3b8,
+      roughness: 0.28,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 0.62,
+      clearcoat: 0.7,
+    });
+    const innerMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe2e8f0,
+      roughness: 0.2,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.44,
+      clearcoat: 0.9,
+    });
+
+    const outerPane = makePaneMesh(0.22, outerMat, false);
+    const middlePane = makePaneMesh(0.11, middleMat, true);
+    const innerPane = makePaneMesh(0.06, innerMat, false);
+
+    // Vermilion reticle torus around the real 3D bleed hole in middle pane
+    const holeRingGeo = new THREE.TorusGeometry(0.125, 0.022, 16, 48);
+    const holeRingMat = new THREE.MeshStandardMaterial({
+      color: 0xe63946,
+      emissive: 0x5c1118,
+      roughness: 0.35,
+    });
+    const holeRing = new THREE.Mesh(holeRingGeo, holeRingMat);
+    holeRing.position.set(0, -1.075 * 0.56, 0.07);
+    middlePane.add(holeRing);
+
+    const assembly = new THREE.Group();
+    assembly.position.set(0.08, 0.08, 0);
+    assembly.add(outerPane, middlePane, innerPane);
+    scene.add(assembly);
+
+    // 3D Airflow curve threading from inner cabin -> through 3D hole -> onto outer pane
+    const flowCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, -0.60, 1.55),
+      new THREE.Vector3(0, -0.60, 0.75),
+      new THREE.Vector3(0, -0.60, 0.0),
+      new THREE.Vector3(0, -0.60, -0.82),
+      new THREE.Vector3(0, 0.28, -0.96),
+    ]);
+    const tubeGeo = new THREE.TubeGeometry(flowCurve, 72, 0.036, 12, false);
+    const totalIndices = tubeGeo.index ? tubeGeo.index.count : tubeGeo.attributes.position.count;
+    tubeGeo.setDrawRange(0, 0);
+    const tubeMat = new THREE.MeshStandardMaterial({
+      color: 0xe63946,
+      emissive: 0x6b141c,
+      roughness: 0.3,
+    });
+    const flowTube = new THREE.Mesh(tubeGeo, tubeMat);
+    assembly.add(flowTube);
+
+    function expoOut(u) {
+      const c = Math.max(0, Math.min(1, u));
+      return c === 1 ? 1 : 1 - Math.pow(2, -10 * c);
+    }
+
+    function render3D(t) {
+      // 0.0 -> 1.6s: explode panes smoothly along Z
+      const exp = expoOut(t / 1.6);
+      outerPane.position.z = -1.35 * exp;
+      middlePane.position.z = 0;
+      innerPane.position.z = 1.25 * exp;
+
+      // Camera arcs smoothly into cutaway angle, then gently dives closer (6.2s -> 13.1s)
+      const camArc = expoOut(Math.min(1, t / 2.0));
+      const dive = Math.max(0, Math.min(1, (t - 6.2) / 6.9));
+      const diveEase = dive * dive * (3 - 2 * dive);
+
+      camera.position.x = 1.8 + 2.0 * camArc - 0.55 * diveEase;
+      camera.position.y = 0.55 - 0.25 * camArc - 0.25 * diveEase;
+      camera.position.z = 6.8 - 1.15 * camArc - 0.85 * diveEase;
+      camera.lookAt(0.08, -0.08 - 0.15 * diveEase, -0.20 * camArc);
+
+      // 3.6s -> 6.2s: 3D airflow threads through the hole onto outer pane
+      const flowP = expoOut((t - 3.6) / 2.5);
+      tubeGeo.setDrawRange(0, Math.floor(totalIndices * flowP));
+
+      renderer.render(scene, camera);
+    }
+
+    render3D(0);
+
+    const tl = gsap.timeline({ paused: true });
+    const state = { t: 0 };
+    tl.to(state, { t: 13.1, duration: 13.1, ease: "none", onUpdate: () => render3D(state.t) }, 0);
+    tl.fromTo("#s03-t1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.08);
+    tl.fromTo("#s03-t2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.14);
+    tl.fromTo("#s03-note", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 5.4);
+    window.__timelines["s03_threepanes"] = tl;
+  </script>
+</template>

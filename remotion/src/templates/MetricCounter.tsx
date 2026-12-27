@@ -8,6 +8,13 @@ interface Props {
   canvasFormat: CanvasFormat;
 }
 
+function inferDecimals(val: number): number {
+  if (!Number.isFinite(val) || Math.floor(val) === val) return 0;
+  const s = String(val);
+  const dot = s.indexOf(".");
+  return dot >= 0 ? Math.min(3, s.length - dot - 1) : 0;
+}
+
 export const MetricCounter: React.FC<Props> = ({ data, canvasFormat }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -15,7 +22,8 @@ export const MetricCounter: React.FC<Props> = ({ data, canvasFormat }) => {
 
   const fromVal = typeof data?.from === "number" ? data.from : 0;
   const toVal = typeof data?.to === "number" ? data.to : 0;
-  const decimals = typeof data?.decimals === "number" ? data.decimals : 0;
+  const inferred = Math.max(inferDecimals(fromVal), inferDecimals(toVal));
+  const decimals = typeof data?.decimals === "number" ? data.decimals : inferred;
 
   const startFrame = Math.round(durationInFrames * 0.08);
   const endFrame = Math.max(startFrame + 15, Math.round(durationInFrames * 0.65));
@@ -45,7 +53,11 @@ export const MetricCounter: React.FC<Props> = ({ data, canvasFormat }) => {
   );
 
   const bars = Array.isArray(data?.bars) ? data.bars.slice(0, 3) : [];
-  const hasDelta = Boolean(data?.deltaText && String(data.deltaText).trim());
+  const hasDelta = Boolean(
+    data?.deltaText &&
+      String(data.deltaText).trim() &&
+      (data?.showDelta === true || Boolean(data?.deltaLabel && String(data.deltaLabel).trim()))
+  );
   const hasExtra = hasDelta || bars.length > 0;
   const showLandscapeSplit = !isPortrait && hasExtra;
   const maxBar = Math.max(
@@ -59,11 +71,11 @@ export const MetricCounter: React.FC<Props> = ({ data, canvasFormat }) => {
         backgroundColor: THEME.bg,
         border: `1px solid ${THEME.grid}`,
         borderRadius: 8,
-        padding: compact ? "20px 22px" : "32px 36px",
+        padding: compact ? "14px 18px" : "32px 36px",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        gap: compact ? 18 : 26,
+        gap: compact ? 10 : 26,
       }}
     >
       {hasDelta ? (
@@ -77,21 +89,23 @@ export const MetricCounter: React.FC<Props> = ({ data, canvasFormat }) => {
             opacity: secondaryOpacity,
           }}
         >
+          {data?.deltaLabel ? (
+            <span
+              style={{
+                fontFamily: THEME.fontMono,
+                fontSize: compact ? 15 : 17,
+                color: THEME.muted,
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+              }}
+            >
+              {data.deltaLabel}
+            </span>
+          ) : null}
           <span
             style={{
               fontFamily: THEME.fontMono,
-              fontSize: compact ? 15 : 17,
-              color: THEME.muted,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-            }}
-          >
-            NET CHANGE
-          </span>
-          <span
-            style={{
-              fontFamily: THEME.fontMono,
-              fontSize: compact ? 42 : 58,
+              fontSize: compact ? 36 : 58,
               fontWeight: 800,
               fontVariantNumeric: "tabular-nums",
               color: String(data?.deltaText || "").trim().startsWith("-")
@@ -145,7 +159,10 @@ export const MetricCounter: React.FC<Props> = ({ data, canvasFormat }) => {
                       color,
                     }}
                   >
-                    {Math.round((bar.value || 0) * bProg).toLocaleString("en-US")}
+                    {((bar.value || 0) * bProg).toLocaleString("en-US", {
+                      minimumFractionDigits: inferDecimals(bar.value || 0),
+                      maximumFractionDigits: inferDecimals(bar.value || 0),
+                    })}
                   </span>
                 </div>
                 <div
@@ -215,7 +232,7 @@ export const MetricCounter: React.FC<Props> = ({ data, canvasFormat }) => {
         <div
           style={{
             fontFamily: THEME.fontMono,
-            fontSize: isPortrait ? 82 : showLandscapeSplit ? 104 : 124,
+            fontSize: isPortrait ? 68 : showLandscapeSplit ? 104 : 124,
             fontWeight: 800,
             lineHeight: 1.02,
             letterSpacing: "-0.02em",

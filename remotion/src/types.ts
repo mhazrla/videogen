@@ -5,7 +5,10 @@ export type TemplateName =
   | "metric_counter"
   | "timeline_step"
   | "process_flow"
-  | "layered_svg";
+  | "layered_svg"
+  | "annotated_media"
+  | "split_compare"
+  | "physics_curve";
 
 export interface ScaleComparisonItem {
   label: string;
@@ -37,6 +40,8 @@ export interface MetricCounterData {
   secondaryLabel?: string;
   secondaryValue?: string;
   deltaText?: string;
+  deltaLabel?: string;
+  showDelta?: boolean;
   bars?: MetricCounterBar[];
 }
 
@@ -84,6 +89,8 @@ export interface SvgAnimationTrack {
   startPct: number;
   endPct: number;
   easing?: SvgEasingKind;
+  originX?: number;
+  originY?: number;
 }
 
 export interface LayeredSvgData {
@@ -91,6 +98,87 @@ export interface LayeredSvgData {
   caption?: string;
   svgMarkup: string;
   tracks: SvgAnimationTrack[];
+}
+
+export interface AnnotatedCallout {
+  x: number;
+  y: number;
+  label: string;
+  dx?: number;
+  dy?: number;
+}
+
+export interface AnnotatedDimensionLine {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  label: string;
+}
+
+export interface AnnotatedLoupe {
+  x: number;
+  y: number;
+  targetX?: number;
+  targetY?: number;
+  radius?: number;
+  zoom?: number;
+  label?: string;
+}
+
+export interface AnnotatedMediaData {
+  title?: string;
+  mediaSrc: string;
+  callouts?: AnnotatedCallout[];
+  dimensionLines?: AnnotatedDimensionLine[];
+  loupe?: AnnotatedLoupe;
+}
+
+export interface SplitCompareSide {
+  title: string;
+  badge: string;
+  keyMetric: string;
+  bulletPoints: string[];
+  barPct?: number;
+  accent?: "cyan" | "amber";
+}
+
+export interface SplitCompareData {
+  title?: string;
+  subtitle?: string;
+  left: SplitCompareSide;
+  right: SplitCompareSide;
+}
+
+export interface PhysicsCurvePoint {
+  x: number;
+  y: number;
+}
+
+export interface PhysicsCurveSeries {
+  label: string;
+  color?: "cyan" | "amber";
+  points: PhysicsCurvePoint[];
+  calloutValue?: string;
+}
+
+export interface PhysicsCurveSafeBand {
+  yMin: number;
+  yMax: number;
+  label?: string;
+}
+
+export interface PhysicsCurveData {
+  title?: string;
+  subtitle?: string;
+  xLabel: string;
+  yLabel: string;
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  safeBand?: PhysicsCurveSafeBand;
+  series: PhysicsCurveSeries[];
 }
 
 export interface MotionDiagramProps {
@@ -105,5 +193,8 @@ export interface MotionDiagramProps {
     | TimelineStepData
     | ProcessFlowData
     | LayeredSvgData
+    | AnnotatedMediaData
+    | SplitCompareData
+    | PhysicsCurveData
     | Record<string, unknown>;
 }

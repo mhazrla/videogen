@@ -1,0 +1,72 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0C0D10;
+    }
+    .pool {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 46% 42%, rgba(27, 42, 59, 0.72) 0%, rgba(12, 13, 16, 1) 75%);
+    }
+    .safe-stage {
+      position: absolute;
+      left: 120px;
+      top: 340px;
+      width: 768px;
+      height: 700px;
+    }
+    .lead-italic {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 42px;
+      color: #EDEAE4;
+    }
+    .hero {
+      margin-top: 6px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 116px;
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+    }
+    .rule {
+      margin-top: 26px;
+      width: 220px;
+      height: 3px;
+      background: #E63946;
+    }
+    .jobs {
+      margin-top: 34px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 34px;
+      line-height: 1.5;
+      letter-spacing: 0.04em;
+      color: #EDEAE4;
+    }
+  </style>
+  <div id="root" data-composition-id="s06_payoff" data-width="1080" data-height="1920">
+    <div class="pool" data-layout-ignore></div>
+    <div class="safe-stage">
+      <div id="s06-lead" class="lead-italic">One</div>
+      <div id="s06-hero" class="hero">1 MM HOLE</div>
+      <div id="s06-rule" class="rule"></div>
+      <div id="s06-jobs" class="jobs">
+        PRESSURE EQUALIZED<br />
+        FROST ELIMINATED
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s06-lead", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, 0);
+    tl.fromTo("#s06-hero", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 0.08);
+    tl.fromTo("#s06-rule", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, 0.25);
+    tl.fromTo("#s06-jobs", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 0.45);
+    window.__timelines["s06_payoff"] = tl;
+  </script>
+</template>

@@ -1,12 +1,15 @@
 import React from "react";
-import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { BlueprintCanvas, THEME } from "./theme";
 import {
+  AnnotatedMediaData,
   LayeredSvgData,
   MetricCounterData,
   MotionDiagramProps,
+  PhysicsCurveData,
   ProcessFlowData,
   ScaleComparisonData,
+  SplitCompareData,
   TimelineStepData,
 } from "./types";
 import { ScaleComparison } from "./templates/ScaleComparison";
@@ -14,6 +17,9 @@ import { MetricCounter } from "./templates/MetricCounter";
 import { TimelineStep } from "./templates/TimelineStep";
 import { ProcessFlow } from "./templates/ProcessFlow";
 import { LayeredSvgAnimator } from "./templates/LayeredSvgAnimator";
+import { AnnotatedMedia } from "./templates/AnnotatedMedia";
+import { SplitCompare } from "./templates/SplitCompare";
+import { PhysicsCurve } from "./templates/PhysicsCurve";
 
 export const SceneRouter: React.FC<MotionDiagramProps> = (props) => {
   const frame = useCurrentFrame();
@@ -64,6 +70,27 @@ export const SceneRouter: React.FC<MotionDiagramProps> = (props) => {
             canvasFormat={canvasFormat}
           />
         );
+      case "annotated_media":
+        return (
+          <AnnotatedMedia
+            data={props.data as AnnotatedMediaData}
+            canvasFormat={canvasFormat}
+          />
+        );
+      case "split_compare":
+        return (
+          <SplitCompare
+            data={props.data as SplitCompareData}
+            canvasFormat={canvasFormat}
+          />
+        );
+      case "physics_curve":
+        return (
+          <PhysicsCurve
+            data={props.data as PhysicsCurveData}
+            canvasFormat={canvasFormat}
+          />
+        );
       default:
         return (
           <div
@@ -82,6 +109,14 @@ export const SceneRouter: React.FC<MotionDiagramProps> = (props) => {
         );
     }
   };
+
+  if (props.template === "annotated_media") {
+    return (
+      <AbsoluteFill style={{ opacity }}>
+        {renderTemplate()}
+      </AbsoluteFill>
+    );
+  }
 
   return (
     <BlueprintCanvas canvasFormat={canvasFormat}>

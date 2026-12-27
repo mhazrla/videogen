@@ -1,0 +1,84 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0B0C0F;
+    }
+    .bg-video {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+    }
+    .pool {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 46% 42%, rgba(11, 12, 15, 0.48) 12%, rgba(11, 12, 15, 0.92) 100%);
+    }
+    .safe-stage {
+      position: absolute;
+      left: 120px;
+      top: 340px;
+      width: 768px;
+      height: 700px;
+    }
+    .lead {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 38px;
+      color: #D4A359;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.9);
+    }
+    .hero {
+      margin-top: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 102px;
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.9);
+    }
+    .rule {
+      margin-top: 26px;
+      width: 220px;
+      height: 4px;
+      background: #E05A47;
+    }
+    .items {
+      margin-top: 30px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 32px;
+      line-height: 1.55;
+      color: #F2EFE9;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.9);
+    }
+  </style>
+  <div id="root" data-composition-id="s05_payoff" data-width="1080" data-height="1920">
+    <video id="s05-vid-a" class="clip bg-video" src="assets/video/watch_s5_a.mp4" data-start="0" data-duration="3.91" muted playsinline data-layout-ignore></video>
+    <video id="s05-vid-b" class="clip bg-video" src="assets/video/watch_s5_b.mp4" data-start="3.91" data-duration="3.90" muted playsinline data-layout-ignore></video>
+    <div class="pool" data-layout-ignore></div>
+    <div class="safe-stage">
+      <div id="s05-lead" class="lead">Zero microchips.</div>
+      <div id="s05-hero" class="hero">PURE STEEL<br />&amp; GRAVITY</div>
+      <div id="s05-rule" class="rule"></div>
+      <div id="s05-items" class="items">
+        GRAVITY WINDS THE SPRING<br />
+        THE BOUNCER METERS TIME
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s05-lead", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 0);
+    tl.fromTo("#s05-hero", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 0.08);
+    tl.fromTo("#s05-rule", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, 0.25);
+    tl.fromTo("#s05-items", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.45);
+    window.__timelines["s05_payoff"] = tl;
+  </script>
+</template>

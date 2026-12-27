@@ -1,0 +1,212 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0B0C0F;
+    }
+    #s04-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+    }
+    .safe-overlay {
+      position: absolute;
+      left: 120px;
+      top: 310px;
+      width: 768px;
+      height: 760px;
+      pointer-events: none;
+    }
+    .title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 62px;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+    }
+    .sub {
+      margin-top: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      color: #D4A359;
+    }
+    .bottom-note {
+      position: absolute;
+      left: 0;
+      top: 720px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      color: #F2EFE9;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.95);
+    }
+    .accent {
+      color: #F4A261;
+    }
+  </style>
+  <div id="root" data-composition-id="s04_bouncer_3d" data-width="1080" data-height="1920">
+    <canvas id="s04-canvas" width="1080" height="1920" data-layout-ignore></canvas>
+    <div class="safe-overlay">
+      <div id="s04-t1" class="title">THE TINY GEAR<br />BOUNCER</div>
+      <div id="s04-t2" class="sub">locks &amp; releases 8 times every second</div>
+      <div id="s04-note" class="bottom-note"><span class="accent">ONE TOOTH</span> AT A TIME</div>
+    </div>
+  </div>
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js";
+
+    const canvas = document.getElementById("s04-canvas");
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      preserveDrawingBuffer: true,
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(1080, 1920, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0c0f);
+
+    const camera = new THREE.PerspectiveCamera(40, 1080 / 1920, 0.1, 50);
+    camera.position.set(0.4, -0.6, 5.4);
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.55));
+    const key = new THREE.DirectionalLight(0xfff1d6, 2.8);
+    key.position.set(3.5, 4.5, 5.0);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x93c5fd, 1.6);
+    rim.position.set(-4.0, 2.0, -3.5);
+    scene.add(rim);
+
+    // 15-tooth brass escape wheel (ExtrudeGeometry)
+    function makeEscapeWheel(teeth = 15, outerR = 1.35, innerR = 1.02) {
+      const s = new THREE.Shape();
+      const step = (Math.PI * 2) / teeth;
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.48;
+        const a2 = a0 + step * 0.62;
+        const p0x = Math.cos(a0) * innerR;
+        const p0y = Math.sin(a0) * innerR;
+        if (i === 0) s.moveTo(p0x, p0y);
+        else s.lineTo(p0x, p0y);
+        s.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+        s.lineTo(Math.cos(a2) * innerR, Math.sin(a2) * innerR);
+      }
+      s.closePath();
+      const hubHole = new THREE.Path();
+      hubHole.absarc(0, 0, 0.28, 0, Math.PI * 2, true);
+      s.holes.push(hubHole);
+
+      const geo = new THREE.ExtrudeGeometry(s, {
+        depth: 0.18,
+        bevelEnabled: true,
+        bevelThickness: 0.025,
+        bevelSize: 0.02,
+        bevelSegments: 2,
+      });
+      geo.center();
+      return geo;
+    }
+
+    const brassMat = new THREE.MeshStandardMaterial({
+      color: 0xd4a359,
+      metalness: 0.85,
+      roughness: 0.28,
+    });
+    const steelMat = new THREE.MeshStandardMaterial({
+      color: 0xcbd5e1,
+      metalness: 0.9,
+      roughness: 0.22,
+    });
+    const copperAccentMat = new THREE.MeshStandardMaterial({
+      color: 0xe05a47,
+      metalness: 0.45,
+      roughness: 0.3,
+    });
+
+    const wheelGroup = new THREE.Group();
+    const wheelMesh = new THREE.Mesh(makeEscapeWheel(15, 1.38, 1.04), brassMat);
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.52, 24), steelMat);
+    axle.rotation.x = Math.PI / 2;
+    wheelGroup.add(wheelMesh, axle);
+    wheelGroup.position.set(0, -0.58, 0);
+    scene.add(wheelGroup);
+
+    // Rocking copper-red bouncer pallet fork above the wheel
+    const forkGroup = new THREE.Group();
+    forkGroup.position.set(0, 0.98, 0);
+    const armShape = new THREE.Shape();
+    armShape.moveTo(-0.92, -0.45);
+    armShape.lineTo(-0.68, -0.45);
+    armShape.lineTo(-0.55, 0.06);
+    armShape.lineTo(0.55, 0.06);
+    armShape.lineTo(0.68, -0.45);
+    armShape.lineTo(0.92, -0.45);
+    armShape.lineTo(0.75, 0.25);
+    armShape.lineTo(-0.75, 0.25);
+    armShape.closePath();
+    const forkGeo = new THREE.ExtrudeGeometry(armShape, {
+      depth: 0.18,
+      bevelEnabled: true,
+      bevelThickness: 0.02,
+      bevelSize: 0.02,
+      bevelSegments: 2,
+    });
+    forkGeo.translate(0, 0, -0.09);
+    const forkMesh = new THREE.Mesh(forkGeo, copperAccentMat);
+    const forkPivot = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.42, 20), steelMat);
+    forkPivot.rotation.x = Math.PI / 2;
+    forkGroup.add(forkMesh, forkPivot);
+    scene.add(forkGroup);
+
+    function expoOut(u) {
+      const c = Math.max(0, Math.min(1, u));
+      return c === 1 ? 1 : 1 - Math.pow(2, -10 * c);
+    }
+
+    function render3D(t) {
+      // Discrete escapement stepping: 4 beats/sec visible so each tooth lock is readable
+      const freq = 4.0;
+      const phase = t * freq;
+      const stepIdx = Math.floor(phase);
+      const frac = phase - stepIdx;
+      const stepEase = expoOut(Math.min(1, frac / 0.45));
+      const toothAngle = (Math.PI * 2) / 15;
+
+      wheelGroup.rotation.z = -(stepIdx + stepEase) * toothAngle;
+      // Pallet fork rocks back and forth in sync with each tooth release
+      forkGroup.rotation.z = Math.sin(phase * Math.PI) * 0.20;
+
+      // Subtle camera arc & dive toward the locking tooth
+      const arc = expoOut(Math.min(1, t / 1.8));
+      const dive = Math.max(0, Math.min(1, (t - 4.0) / 9.0));
+      camera.position.x = 0.2 + 1.45 * arc - 0.35 * dive;
+      camera.position.y = -0.2 + 0.55 * arc - 0.15 * dive;
+      camera.position.z = 7.6 - 0.95 * arc - 0.70 * dive;
+      camera.lookAt(0, 0.22, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    render3D(0);
+
+    const tl = gsap.timeline({ paused: true });
+    const state = { t: 0 };
+    tl.to(state, { t: 13.26, duration: 13.26, ease: "none", onUpdate: () => render3D(state.t) }, 0);
+    tl.fromTo("#s04-t1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.06);
+    tl.fromTo("#s04-t2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.12);
+    tl.fromTo("#s04-note", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 5.0);
+    window.__timelines["s04_bouncer_3d"] = tl;
+  </script>
+</template>

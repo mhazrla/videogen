@@ -124,6 +124,8 @@ For daily batch production without opening the Web UI:
 
 ## 7. Running Tests
 
+> **Test Isolation Rule:** All unit tests in `tests/` MUST read sample data from `tests/fixtures/` or create isolated `tempfile.TemporaryDirectory()` workspaces — NEVER read directly from `episodes/<ep_id>/`, so old production episode folders can be archived or deleted freely.
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```

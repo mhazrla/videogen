@@ -26,7 +26,15 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.cinematic_polish import asset_thumb_filename, extract_stat_callouts
-from src.diagram_planner import generate_diagram_spec, select_diagram_beats
+from src.diagram_planner import generate_diagram_spec, ground_annotated_media_with_vision, select_diagram_beats
+from src.editorial_router import (
+    align_beats_to_editorial_segments_monotonic,
+    choose_cutaway_motion,
+    clamp_hud_text,
+    is_editorial_mode,
+    resolve_editorial_slot_asset,
+    write_manual_assets_manifest,
+)
 from src.fetchers.base import meta_path_for
 from src.overlay_builder import resolve_canvas_size
 from src.schemas import (
@@ -81,6 +89,105 @@ _STOPWORDS = {
     "system", "work", "works", "time", "year", "years", "1900s", "century", "video",
     "footage", "archive", "film", "movie",
 }
+
+
+_WRONG_LANDMARK_TERMS = (
+    "brooklyn bridge",
+    "tower bridge",
+    "golden gate",
+    "venice",
+    "amsterdam",
+    "neon",
+    "toll bridge",
+    "night highway",
+    "shopping mall",
+    "supermarket",
+    "modern store",
+    "apartment",
+    "kitchen",
+    "bedroom",
+    "living room",
+    "furniture",
+    "smartphone",
+    "laptop",
+)
+
+
+def compute_wrong_landmark_penalty(
+    meta: AssetMetadata, filename: str, brief_context_text: str
+) -> float:
+    """Return a strong negative penalty when an asset depicts wrong iconic landmarks or modern clutter."""
+    ctx_lower = (brief_context_text or "").lower()
+    hay = f"{meta.title} {' '.join(meta.keywords)} {filename}".replace("_", " ").lower()
+    for term in _WRONG_LANDMARK_TERMS:
+        if term in hay and term not in ctx_lower:
+            return -0.25
+    return 0.0
+
+
+def load_episode_manifest_assets(episode_dir: Path, brief: BriefConfig) -> set[str] | None:
+    """Load allowed asset filenames from episode's fetch_manifest.json (plus companion_of parent)."""
+    ep_dir = Path(episode_dir).resolve()
+    manifests: list[Path] = []
+    own_manifest = ep_dir / "work" / "fetch_manifest.json"
+    if own_manifest.exists():
+        manifests.append(own_manifest)
+    if brief.companion_of:
+        parent_manifest = ep_dir.parent / brief.companion_of / "work" / "fetch_manifest.json"
+        if parent_manifest.exists():
+            manifests.append(parent_manifest)
+    if not manifests:
+        return None
+    own_media = ep_dir / "work" / "media"
+    if own_media.exists():
+        ep_q = ep_dir / "work" / "quarantine"
+        quarantined_names = {p.name for p in ep_q.glob("*")} if ep_q.exists() else set()
+    else:
+        quarantine_dir = VAULT_MEDIA_DIR.parent / "quarantine"
+        quarantined_names = {p.name for p in quarantine_dir.glob("*")} if quarantine_dir.exists() else set()
+    allowed: set[str] = set()
+    for mp in manifests:
+        try:
+            data = json.loads(mp.read_text(encoding="utf-8"))
+            for x in data.get("assets", []):
+                name = str(x).strip()
+                if name and name not in quarantined_names:
+                    allowed.add(name)
+        except Exception:
+            continue
+    return allowed
+
+
+def find_non_overlapping_video_start(
+    vid_dur: float,
+    beat_dur: float,
+    preferred_start: float,
+    existing_segments: list[tuple[float, float]],
+    min_gap: float = 15.0,
+) -> float | None:
+    """Return a trim_start >= 0 where [start, start + beat_dur] is >= min_gap away from all existing segments."""
+    max_start = max(0.0, vid_dur - beat_dur - 0.2)
+    if vid_dur < beat_dur + 0.2:
+        return None
+
+    def _is_valid(s: float) -> bool:
+        e = s + beat_dur
+        for prev_s, prev_e in existing_segments:
+            if not (e + min_gap <= prev_s or s >= prev_e + min_gap):
+                return False
+        return True
+
+    clamped_pref = round(max(0.0, min(preferred_start, max_start)), 2)
+    if _is_valid(clamped_pref):
+        return clamped_pref
+
+    t = 0.0
+    while t <= max_start:
+        cand_s = round(t, 2)
+        if _is_valid(cand_s):
+            return cand_s
+        t += 2.0
+    return None
 
 
 def infer_asset_source(meta: AssetMetadata, filename: str) -> str:
@@ -484,11 +591,12 @@ def segment_srt_into_beats_with_chapters(
     srt_path: Path,
     total_duration: float,
     min_dur: float = 4.0,
-    clause_dur: float = 6.0,
-    max_dur: float = 8.0,
+    clause_dur: float = 5.2,
+    max_dur: float = 6.5,
     hook_pacing: bool = False,
     chapter_texts: list[str] | None = None,
     chapter_speech_starts: list[float] | None = None,
+    is_portrait: bool = False,
 ) -> tuple[list[tuple[float, float, str]], dict[int, float]]:
     """Like segment_srt_into_beats, but never lets a beat straddle a chapter boundary.
 
@@ -542,11 +650,13 @@ def segment_srt_into_beats_with_chapters(
         cur_end = buf_items[-1].end
         cur_dur = cur_end - cur_start
 
-        if hook_pacing:
-            if cur_start < 45.0:
-                eff_min, eff_clause, eff_max = 2.5, 3.2, 3.8
+        if is_portrait:
+            eff_min, eff_clause, eff_max = 2.0, 2.6, 3.2
+        elif hook_pacing:
+            if cur_start < 30.0:
+                eff_min, eff_clause, eff_max = 3.0, 3.8, 4.5
             else:
-                eff_min, eff_clause, eff_max = 5.0, 6.5, 8.5
+                eff_min, eff_clause, eff_max = 4.0, 5.2, 6.5
         else:
             eff_min, eff_clause, eff_max = min_dur, clause_dur, max_dur
 
@@ -623,6 +733,134 @@ def _bounds_from_starts(
         en = total_duration if idx == len(outline.chapters) - 1 else max(st + 0.1, starts[idx + 1] - 0.001)
         boundaries.append((ch.chapter_number, ch.title, st, en))
     return boundaries
+
+
+_ANCHOR_NUM_RE = re.compile(
+    r"\b(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(?:tons?|tonnes?|feet|foot|meters?|miles?|kilometers?|km|years?|percent|%|million|billion)\b",
+    re.IGNORECASE,
+)
+_ANCHOR_ENTITY_RE = re.compile(r"\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3})\b")
+_ANCHOR_MECH_RE = re.compile(
+    r"\b(swing|pivot|hydraulic|aqueduct|trough|watertight|seal|lock\s+gate|turbine|paradox|cantilever|truss|steel\s+arch)\b",
+    re.IGNORECASE,
+)
+
+
+def extract_anchor_moments(
+    srt_path: Path,
+    topic_context: str = "",
+    min_spacing_sec: float = 6.0,
+    max_anchors: int = 10,
+) -> list[dict[str, Any]]:
+    """Extract phrase-anchored hero moments with exact SRT start/end timestamps."""
+    if not srt_path.exists():
+        return []
+    subs = pysrt.open(str(srt_path), encoding="utf-8")
+    scored: list[tuple[float, float, float, str]] = []
+    for sub in subs:
+        txt = (sub.text or "").replace("\r", " ").replace("\n", " ").strip()
+        if not txt:
+            continue
+        st = sub.start.ordinal / 1000.0
+        en = sub.end.ordinal / 1000.0
+        score = 0.0
+        phrase = ""
+        m_num = _ANCHOR_NUM_RE.search(txt)
+        if m_num:
+            score += 3.0
+            phrase = m_num.group(0)
+        m_ent = _ANCHOR_ENTITY_RE.search(txt)
+        if m_ent:
+            score += 2.2
+            if not phrase:
+                phrase = m_ent.group(1)
+        m_mech = _ANCHOR_MECH_RE.search(txt)
+        if m_mech:
+            score += 1.6
+            if not phrase:
+                phrase = m_mech.group(0)
+        if topic_context and any(w in txt.lower() for w in topic_context.lower().split() if len(w) > 4):
+            score += 0.5
+        if score >= 2.0 and phrase:
+            scored.append((score, st, en, phrase))
+
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    chosen: list[dict[str, Any]] = []
+    for sc, st, en, phrase in scored:
+        if len(chosen) >= max_anchors:
+            break
+        if any(abs(st - c["anchor_start_sec"]) < min_spacing_sec for c in chosen):
+            continue
+        chosen.append(
+            {
+                "anchor_start_sec": round(st, 3),
+                "anchor_end_sec": round(en, 3),
+                "anchor_phrase": phrase,
+                "score": round(sc, 2),
+            }
+        )
+    chosen.sort(key=lambda c: c["anchor_start_sec"])
+    return chosen
+
+
+def apply_moment_locking(
+    beats_raw: list[tuple[float, float, str]],
+    anchors: list[dict[str, Any]],
+    tolerance_sec: float = 0.15,
+) -> tuple[list[tuple[float, float, str]], dict[int, dict[str, Any]]]:
+    """Snap/split beat boundaries to anchor_start_sec within tolerance and mark hero beats."""
+    if not beats_raw or not anchors:
+        return beats_raw, {}
+
+    beats = [list(b) for b in beats_raw]
+    hero_meta: dict[int, dict[str, Any]] = {}
+
+    for anc in anchors:
+        target_t = float(anc["anchor_start_sec"])
+        phrase = str(anc.get("anchor_phrase", ""))
+        # 1) Check if an existing beat boundary is already close (<= 0.55s) and snap it
+        best_idx = None
+        best_diff = 999.0
+        for idx, (st, en, _) in enumerate(beats):
+            diff = abs(st - target_t)
+            if diff < best_diff:
+                best_diff = diff
+                best_idx = idx
+        if best_idx is not None and best_diff <= 0.55 and best_idx > 0:
+            prev_st = beats[best_idx - 1][0]
+            cur_en = beats[best_idx][1]
+            if (target_t - prev_st) >= 1.2 and (cur_en - target_t) >= 1.2:
+                beats[best_idx - 1][1] = round(target_t, 3)
+                beats[best_idx][0] = round(target_t, 3)
+            hero_meta[best_idx + 1] = {"is_hero_moment": True, "anchor_phrase": phrase}
+            continue
+
+        # 2) Otherwise split the containing beat if both halves >= 1.4s
+        for idx, (st, en, txt) in enumerate(beats):
+            if (st + 1.4) <= target_t <= (en - 1.4):
+                words = txt.split()
+                split_pos = max(1, min(len(words) - 1, int(round(len(words) * ((target_t - st) / max(0.1, en - st))))))
+                txt_a = " ".join(words[:split_pos]) or txt
+                txt_b = " ".join(words[split_pos:]) or txt
+                beats[idx : idx + 1] = [
+                    [st, round(target_t, 3), txt_a],
+                    [round(target_t, 3), en, txt_b],
+                ]
+                # Shift any existing hero_meta indices after idx
+                shifted: dict[int, dict[str, Any]] = {}
+                for k, v in hero_meta.items():
+                    shifted[k + 1 if k > idx + 1 else k] = v
+                hero_meta = shifted
+                hero_meta[idx + 2] = {"is_hero_moment": True, "anchor_phrase": phrase}
+                break
+        else:
+            if best_idx is not None and best_diff <= max(tolerance_sec, 1.2):
+                hero_meta[best_idx + 1] = {"is_hero_moment": True, "anchor_phrase": phrase}
+
+    # Ensure strict contiguity
+    for i in range(len(beats) - 1):
+        beats[i][1] = beats[i + 1][0]
+    return [(float(a), float(b), str(c)) for a, b, c in beats], hero_meta
 
 
 def assign_beat_chapters(
@@ -732,9 +970,25 @@ def compute_chapter_boundaries(
 def load_clip_model() -> tuple[torch.nn.Module, object, object, str]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     logger.info("Loading OpenCLIP ViT-B-32 (laion2b_s34b_b79k) on %s...", device)
-    model, _, preprocess = open_clip.create_model_and_transforms(
-        "ViT-B-32", pretrained="laion2b_s34b_b79k", device=device
-    )
+    import safetensors.torch as _st
+
+    _orig_load_file = _st.load_file
+
+    def _safe_load_file(filename, device="cpu", **kwargs):
+        if sys.platform == "win32":
+            return _st.load(Path(filename).read_bytes())
+        try:
+            return _orig_load_file(filename, device=device, **kwargs)
+        except OSError:
+            return _st.load(Path(filename).read_bytes())
+
+    _st.load_file = _safe_load_file
+    try:
+        model, _, preprocess = open_clip.create_model_and_transforms(
+            "ViT-B-32", pretrained="laion2b_s34b_b79k", device=device
+        )
+    finally:
+        _st.load_file = _orig_load_file
     model.eval()
     tokenizer = open_clip.get_tokenizer("ViT-B-32")
     return model, preprocess, tokenizer, device
@@ -793,16 +1047,24 @@ def _extract_video_keyframes(
 
 
 def build_or_load_index(
-    model: torch.nn.Module, preprocess, device: str, force_reindex: bool = False
+    model: torch.nn.Module,
+    preprocess,
+    device: str,
+    force_reindex: bool = False,
+    media_dirs: list[Path] | None = None,
 ) -> tuple[list[CandidateItem], dict[str, int]]:
     """Load vault/clip_cache.npz and embed only new/updated media files."""
+    scan_dirs = [d for d in (media_dirs or [VAULT_MEDIA_DIR]) if d.exists()]
+    if not scan_dirs:
+        scan_dirs = [VAULT_MEDIA_DIR]
     media_files = sorted(
         p
-        for p in VAULT_MEDIA_DIR.iterdir()
+        for d in scan_dirs
+        for p in d.iterdir()
         if p.is_file() and p.suffix.lower() in (IMAGE_EXTS | VIDEO_EXTS)
     )
     if not media_files:
-        raise RuntimeError(f"No media assets found in {VAULT_MEDIA_DIR}")
+        raise RuntimeError(f"No media assets found in {[str(d) for d in scan_dirs]}")
 
     cached_by_asset: dict[str, list[tuple[float, float, np.ndarray]]] = {}
     if CLIP_CACHE_PATH.exists() and not force_reindex:
@@ -849,6 +1111,12 @@ def build_or_load_index(
                 all_kftimes.append(kf_t)
                 all_embs.append(emb)
                 candidates.append(CandidateItem(mpath.name, mtype, kf_t, emb, meta))
+            continue
+
+        if model is None:
+            # Memory-constrained fallback: use zero vector if uncached so cached assets still match
+            zero_emb = np.zeros((512,), dtype=np.float32)
+            candidates.append(CandidateItem(mpath.name, mtype, 0.0, zero_emb, meta))
             continue
 
         cache_dirty = True
@@ -907,19 +1175,28 @@ def _generate_thumbnail(media_path: Path, media_type: str, keyframe_sec: float, 
 
 
 def write_storyboard_html(
-    episode_dir: Path, plan: VisualPlan, guardrail_summary: str = "off"
+    episode_dir: Path, plan: VisualPlan, guardrail_summary: str = "off", media_dir: Path | None = None
 ) -> Path:
     html_path = episode_dir / "work" / "storyboard_preview.html"
     thumbs_dir = episode_dir / "work" / "thumbs"
     rows_html: list[str] = []
+    own_media = episode_dir / "work" / "media"
 
     for beat in plan.beats:
         thumb_src_name = beat.fallback_asset if (beat.media_type == "motion_diagram" and beat.fallback_asset) else beat.asset_filename
         thumb_media_type = "video" if Path(thumb_src_name).suffix.lower() in {".mp4", ".mov", ".mkv", ".webm"} else "image"
         thumb_name = asset_thumb_filename(thumb_src_name, beat.clip_start_sec)
         thumb_path = thumbs_dir / thumb_name
+        src_path = VAULT_MEDIA_DIR / thumb_src_name
+        if getattr(beat, "editorial_asset_path", None) and Path(str(beat.editorial_asset_path)).exists():
+            src_path = Path(str(beat.editorial_asset_path))
+        else:
+            for candidate_dir in (media_dir, own_media, VAULT_MEDIA_DIR):
+                if candidate_dir is not None and (candidate_dir / thumb_src_name).exists():
+                    src_path = candidate_dir / thumb_src_name
+                    break
         _generate_thumbnail(
-            VAULT_MEDIA_DIR / thumb_src_name,
+            src_path,
             thumb_media_type if beat.media_type == "motion_diagram" else beat.media_type,
             beat.clip_start_sec or 0.0,
             thumb_path,
@@ -990,6 +1267,189 @@ def write_storyboard_html(
     return html_path
 
 
+def _compute_beat_dhash(
+    media_path: Path,
+    media_type: str,
+    clip_start_sec: float = 0.0,
+) -> Optional[np.ndarray]:
+    """Compute a 64-bit 9x8 grayscale difference hash for an image or video middle frame."""
+    if not media_path.exists():
+        return None
+    try:
+        if media_type == "video" or media_path.suffix.lower() in {".mp4", ".mov", ".mkv", ".webm"}:
+            cap = cv2.VideoCapture(str(media_path))
+            if not cap.isOpened():
+                return None
+            try:
+                fps_val = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
+                total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+                target_f = int(round(max(0.0, float(clip_start_sec)) * fps_val)) + 15
+                if total_frames > 0:
+                    target_f = min(max(0, target_f), max(0, total_frames - 1))
+                cap.set(cv2.CAP_PROP_POS_FRAMES, target_f)
+                ok, frame_bgr = cap.read()
+                if not ok or frame_bgr is None:
+                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    ok, frame_bgr = cap.read()
+                if not ok or frame_bgr is None:
+                    return None
+                gray = cv2.cvtColor(cv2.resize(frame_bgr, (9, 8)), cv2.COLOR_BGR2GRAY).astype(np.int16)
+                if float(np.std(gray)) < 1.0:
+                    return None
+                return (gray[:, 1:] > gray[:, :-1]).flatten()
+            finally:
+                cap.release()
+        with Image.open(media_path) as im:
+            gray = np.asarray(im.convert("L").resize((9, 8)), dtype=np.int16)
+            if float(np.std(gray)) < 1.0:
+                return None
+            return (gray[:, 1:] > gray[:, :-1]).flatten()
+    except Exception:
+        return None
+
+
+def apply_perceptual_dedup_sweep(
+    plan: VisualPlan,
+    media_dir: Path,
+    candidates: list[CandidateItem],
+    hamming_threshold: int = 6,
+) -> int:
+    """Swap visually near-identical beats (different filenames, dHash <= threshold) to distinct candidates."""
+    used_files = {
+        b.asset_filename
+        for b in plan.beats
+        if b.asset_filename and b.asset_type != "motion_diagram"
+    }
+    used_hashes: list[np.ndarray] = []
+    cand_hash_cache: dict[str, Optional[np.ndarray]] = {}
+    swapped = 0
+    prev_hero_seg = ""
+
+    def _cand_hash(c: CandidateItem) -> Optional[np.ndarray]:
+        if c.filename not in cand_hash_cache:
+            cand_hash_cache[c.filename] = _compute_beat_dhash(
+                media_dir / c.filename, c.media_type, c.keyframe_sec
+            )
+        return cand_hash_cache[c.filename]
+
+    for b in plan.beats:
+        if b.asset_type == "motion_diagram" or not b.asset_filename or b.asset_filename.startswith("EDITORIAL_PLACEHOLDER:"):
+            continue
+        if b.visual_type == "hero_clip" and b.segment_id and b.segment_id == prev_hero_seg:
+            continue
+        if b.visual_type == "hero_clip":
+            prev_hero_seg = b.segment_id or ""
+        else:
+            prev_hero_seg = ""
+
+        src_path = Path(b.editorial_asset_path) if b.editorial_asset_path else (media_dir / b.asset_filename)
+        h = _compute_beat_dhash(src_path, b.media_type, float(b.clip_start_sec or 0.0))
+        if h is None:
+            continue
+        is_dup = any(int(np.sum(h != uh)) <= hamming_threshold for uh in used_hashes)
+        if not is_dup or b.visual_type in ("hero_clip", "cutaway_pan"):
+            used_hashes.append(h)
+            continue
+
+        # Find a visually distinct unused candidate
+        replacement: Optional[CandidateItem] = None
+        rep_hash: Optional[np.ndarray] = None
+        for c in candidates:
+            if c.filename in used_files:
+                continue
+            ch = _cand_hash(c)
+            if ch is not None and any(int(np.sum(ch != uh)) <= hamming_threshold for uh in used_hashes):
+                continue
+            replacement = c
+            rep_hash = ch
+            break
+
+        if replacement is not None:
+            b.asset_filename = replacement.filename
+            b.editorial_asset_path = None
+            b.media_type = replacement.media_type  # type: ignore[arg-type]
+            b.asset_type = replacement.media_type  # type: ignore[arg-type]
+            b.source_badge_text = f"{replacement.meta.source_name} · {replacement.meta.license}"
+            b.archive_label = b.source_badge_text
+            if replacement.media_type == "video":
+                vid_dur = replacement.meta.duration_sec or 35.0
+                cs = round(max(0.0, min(replacement.keyframe_sec, max(0.0, vid_dur - b.duration_sec - 0.5))), 2)
+                b.clip_start_sec = cs
+                b.video_start_sec = cs
+                b.trim_start = cs
+                b.trim_end = round(cs + b.duration_sec, 3)
+                b.motion_effect = "static_clip"
+                b.camera_motion = "static_clip"
+            else:
+                b.clip_start_sec = None
+                b.video_start_sec = None
+                b.trim_start = None
+                b.trim_end = None
+                b.motion_effect = "ken_burns_in"
+                b.camera_motion = "zoom_in"
+            used_files.add(replacement.filename)
+            if rep_hash is not None:
+                used_hashes.append(rep_hash)
+            swapped += 1
+        else:
+            used_hashes.append(h)
+    return swapped
+
+
+def apply_rejected_assets_sweep(
+    plan: VisualPlan,
+    rejected_assets: set[str],
+    candidates: list[CandidateItem],
+    strict_unique: bool = True,
+) -> int:
+    """Ensure no beat or candidate_backups retains an asset in episode-wide rejected_assets."""
+    if not rejected_assets:
+        return 0
+    used_files = {
+        b.asset_filename
+        for b in plan.beats
+        if b.asset_filename and b.asset_filename not in rejected_assets and b.asset_type != "motion_diagram"
+    }
+    swapped = 0
+    for b in plan.beats:
+        if b.candidate_backups:
+            b.candidate_backups = [fn for fn in b.candidate_backups if fn not in rejected_assets]
+        if b.asset_type == "motion_diagram" or not b.asset_filename:
+            continue
+        if b.asset_filename not in rejected_assets:
+            continue
+        pool = [c for c in candidates if c.filename not in rejected_assets]
+        replacement = next((c for c in pool if (not strict_unique or c.filename not in used_files)), None)
+        if replacement is None and not strict_unique and pool:
+            replacement = pool[0]
+        if replacement is not None:
+            b.asset_filename = replacement.filename
+            b.media_type = replacement.media_type  # type: ignore[assignment]
+            b.asset_type = replacement.media_type  # type: ignore[assignment]
+            b.source_badge_text = f"{replacement.meta.source_name} · {replacement.meta.license}"
+            b.archive_label = b.source_badge_text
+            if replacement.media_type == "video":
+                vid_dur = replacement.meta.duration_sec or 35.0
+                cs = round(max(0.0, min(replacement.keyframe_sec, max(0.0, vid_dur - b.duration_sec - 0.5))), 2)
+                b.clip_start_sec = cs
+                b.video_start_sec = cs
+                b.trim_start = cs
+                b.trim_end = round(cs + b.duration_sec, 3)
+            else:
+                b.clip_start_sec = None
+                b.video_start_sec = None
+                b.trim_start = None
+                b.trim_end = None
+            b.vision_qc_status = "auto_swapped"
+            b.vision_qc_note = "Swapped from global rejected_assets blacklist"
+            used_files.add(replacement.filename)
+            swapped += 1
+        else:
+            b.vision_qc_status = "flagged"
+            b.vision_qc_note = "No clean replacement outside rejected_assets"
+    return swapped
+
+
 def run(episode_dir: Path, force: bool = False) -> None:
     t0 = time.perf_counter()
     brief_path = episode_dir / "brief.json"
@@ -1038,14 +1498,20 @@ def run(episode_dir: Path, force: bool = False) -> None:
         if ts:
             chapter_speech_starts = [float(c["speech_start_sec"]) for c in ts]
 
+    is_portrait_mode = brief.canvas_format == "portrait" or brief.upload_target == "youtube_shorts"
     seg_kwargs = dict(
         hook_pacing=brief.enable_hook_pacing,
         chapter_texts=chapter_texts,
         chapter_speech_starts=chapter_speech_starts,
+        is_portrait=is_portrait_mode,
     )
-    if brief.upload_target == "youtube_shorts":
-        seg_kwargs.update(min_dur=2.5, clause_dur=3.5, max_dur=4.5)
+    if is_portrait_mode:
+        seg_kwargs.update(min_dur=2.0, clause_dur=2.6, max_dur=3.2)
     beats_raw, ch_start_map = segment_srt_into_beats_with_chapters(srt_path, total_duration, **seg_kwargs)
+    anchors = extract_anchor_moments(srt_path, topic_context=f"{brief.title} {brief.topic}")
+    beats_raw, hero_meta_by_beat = apply_moment_locking(beats_raw, anchors)
+    if hero_meta_by_beat:
+        logger.info("Moment-Locking: locked %d hero moments to SRT anchor phrases.", len(hero_meta_by_beat))
     chapter_start_times = (
         [ch_start_map[i] for i in range(n_chapters)]
         if n_chapters > 1 and all(i in ch_start_map for i in range(n_chapters))
@@ -1072,8 +1538,43 @@ def run(episode_dir: Path, force: bool = False) -> None:
         else UsageHistory()
     )
 
-    model, preprocess, tokenizer, device = load_clip_model()
-    candidates, cache_stats = build_or_load_index(model, preprocess, device, force_reindex=False)
+    ep_media_dirs: list[Path] = []
+    own_media = episode_dir / "work" / "media"
+    if own_media.exists() and any(p.is_file() and p.suffix.lower() in (IMAGE_EXTS | VIDEO_EXTS) for p in own_media.iterdir()):
+        ep_media_dirs.append(own_media)
+    if brief.companion_of:
+        parent_media = episode_dir.parent / brief.companion_of / "work" / "media"
+        if parent_media.exists() and any(p.is_file() and p.suffix.lower() in (IMAGE_EXTS | VIDEO_EXTS) for p in parent_media.iterdir()):
+            ep_media_dirs.append(parent_media)
+    active_media_dir = ep_media_dirs[0] if ep_media_dirs else VAULT_MEDIA_DIR
+
+    if os.getenv("VIDEOGEN_SKIP_CLIP", "").strip() == "1":
+        logger.info("VIDEOGEN_SKIP_CLIP=1 set; using lexical relevance fallback with cached vectors.")
+        model, preprocess, tokenizer, device = None, None, None, "cpu"
+    else:
+        try:
+            model, preprocess, tokenizer, device = load_clip_model()
+        except (OSError, MemoryError, RuntimeError) as exc:
+            logger.warning(
+                "OpenCLIP unavailable due to system memory/pagefile limit (%s); using lexical relevance fallback.",
+                exc,
+            )
+            model, preprocess, tokenizer, device = None, None, None, "cpu"
+    if ep_media_dirs:
+        candidates, cache_stats = build_or_load_index(
+            model,
+            preprocess,
+            device,
+            force_reindex=False,
+            media_dirs=ep_media_dirs,
+        )
+    else:
+        candidates, cache_stats = build_or_load_index(
+            model,
+            preprocess,
+            device,
+            force_reindex=False,
+        )
     logger.info(
         "Media index ready: %d cache hits, %d newly indexed (%d vectors).",
         cache_stats["cache_hits"],
@@ -1081,12 +1582,48 @@ def run(episode_dir: Path, force: bool = False) -> None:
         cache_stats["total_vectors"],
     )
 
+    quarantine_dir = PROJECT_ROOT / "vault" / "quarantine"
+    if quarantine_dir.exists():
+        before_q = len(candidates)
+        candidates = [c for c in candidates if not (quarantine_dir / c.filename).exists()]
+        if len(candidates) < before_q:
+            logger.info("Quarantine exclusion: skipped %d quarantined candidate(s).", before_q - len(candidates))
+
+    # Strict episode asset isolation via approved_assets.json + fetch_manifest.json (Patch S10.5 / S12.2)
+    approved_path = episode_dir / "work" / "approved_assets.json"
+    if approved_path.exists():
+        try:
+            approved_set = set(json.loads(approved_path.read_text(encoding="utf-8")).get("assets", []))
+            if approved_set:
+                candidates = [c for c in candidates if c.filename in approved_set]
+                logger.info("Approved-assets gate (%s): %d candidates retained.", brief.episode_id, len(candidates))
+        except Exception:
+            pass
+    manifest_assets = load_episode_manifest_assets(episode_dir, brief)
+    if manifest_assets is not None:
+        before_files = {c.filename for c in candidates}
+        candidates = [c for c in candidates if c.filename in manifest_assets]
+        after_files = {c.filename for c in candidates}
+        cross_ep_skips = len(before_files - after_files)
+        if cross_ep_skips:
+            logger.info(
+                "Episode isolation (%s): excluded %d cross-episode assets not in fetch_manifest.json.",
+                brief.episode_id,
+                cross_ep_skips,
+            )
+        if not candidates:
+            raise RuntimeError(
+                f"No media assets from fetch_manifest.json found in {VAULT_MEDIA_DIR} for {brief.episode_id}."
+            )
+
     # Filter candidates strictly by brief.sources_enabled (if non-empty)
     enabled_sources = {
         ("prelinger" if s.strip().lower() == "archive" else s.strip().lower())
         for s in (brief.sources_enabled or [])
         if s.strip()
     }
+    if "pexels" in enabled_sources and not os.getenv("PEXELS_API_KEY", "").strip() and os.getenv("PIXABAY_API_KEY", "").strip():
+        enabled_sources.add("pixabay")
     source_filter_skips = 0
     if enabled_sources:
         kept_candidates: list[CandidateItem] = []
@@ -1137,7 +1674,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
             raise RuntimeError("Persistent Vision Blacklist blocked all available media assets.")
         candidates = vision_kept
 
-    if guardrail_mode != "off":
+    if guardrail_mode != "off" and model is not None and tokenizer is not None:
         neg_prompts = get_negative_prompts_for_mode(guardrail_mode, brief.negative_visual_prompts)
         if neg_prompts:
             neg_tokens = tokenizer(neg_prompts).to(device)
@@ -1207,11 +1744,36 @@ def run(episode_dir: Path, force: bool = False) -> None:
 
     emb_matrix = np.vstack([c.embedding for c in candidates])  # (M, 512)
     text_queries = [f"{text} ({brief.era_context})" for _, _, text in beats_raw]
-    tokens = tokenizer(text_queries).to(device)
-    with torch.no_grad():
-        text_feats = model.encode_text(tokens)
-        text_feats = text_feats / text_feats.norm(dim=-1, keepdim=True)
-    sim_matrix = text_feats.cpu().numpy() @ emb_matrix.T  # (B, M)
+    if is_editorial_mode(brief, outline) and getattr(outline, "editorial_segments", None):
+        from types import SimpleNamespace
+
+        beat_stubs = [
+            SimpleNamespace(narration_text=txt, start_sec=st, end_sec=en)
+            for st, en, txt in beats_raw
+        ]
+        aligned_q_segs = align_beats_to_editorial_segments_monotonic(beat_stubs, outline.editorial_segments)
+        text_queries = [
+            f"{seg.visual_direction}. {txt}" if getattr(seg, "visual_direction", "") else f"{txt} ({brief.era_context})"
+            for (_, _, txt), seg in zip(beats_raw, aligned_q_segs)
+        ]
+    if model is not None and tokenizer is not None:
+        tokens = tokenizer(text_queries).to(device)
+        with torch.no_grad():
+            text_feats = model.encode_text(tokens)
+            text_feats = text_feats / text_feats.norm(dim=-1, keepdim=True)
+        sim_matrix = text_feats.cpu().numpy() @ emb_matrix.T  # (B, M)
+    else:
+        # Lexical token-overlap similarity fallback in [0.18, 0.34] when OpenCLIP cannot load
+        sim_matrix = np.zeros((len(text_queries), len(candidates)), dtype=np.float32)
+        cand_tokens = [
+            set(re.findall(r"[a-z0-9]{3,}", f"{c.filename} {c.meta.title} {' '.join(c.meta.keywords or [])}".lower()))
+            for c in candidates
+        ]
+        for qi, qtxt in enumerate(text_queries):
+            q_toks = set(re.findall(r"[a-z0-9]{3,}", qtxt.lower()))
+            for ci, c_toks in enumerate(cand_tokens):
+                overlap = len(q_toks & c_toks)
+                sim_matrix[qi, ci] = min(0.34, 0.19 + 0.025 * overlap)
 
     # Topic affinity bonus so episode-matched assets beat off-topic clips
     manifest_path = episode_dir / "work" / "fetch_manifest.json"
@@ -1236,7 +1798,9 @@ def run(episode_dir: Path, force: bool = False) -> None:
 
     affinity_bonus = np.zeros(len(candidates), dtype=np.float32)
     aspect_penalty = np.zeros(len(candidates), dtype=np.float32)
+    landmark_penalty = np.zeros(len(candidates), dtype=np.float32)
     aspect_penalized_assets: set[str] = set()
+    brief_ctx_str = f"{brief.title} {brief.topic} {brief.era_context} {' '.join(brief.search_era_keywords)}"
     for idx, c in enumerate(candidates):
         overlap_base = compute_topic_overlap_score(c.meta, c.filename, base_topic_terms)
         noisy = is_noisy_archive_asset(c.meta, c.filename)
@@ -1246,9 +1810,10 @@ def run(episode_dir: Path, force: bool = False) -> None:
             affinity_bonus[idx] += 0.025
         if overlap_base > 0:
             affinity_bonus[idx] += 0.015
+        landmark_penalty[idx] = compute_wrong_landmark_penalty(c.meta, c.filename, brief_ctx_str)
         ap = compute_aspect_penalty(
             c.meta,
-            VAULT_MEDIA_DIR / c.filename,
+            active_media_dir / c.filename,
             brief.canvas_format,
             brief.prevent_pillarbox,
             brief.max_aspect_distortion,
@@ -1263,6 +1828,11 @@ def run(episode_dir: Path, force: bool = False) -> None:
     used_videos: set[str] = set()
     video_last_used: dict[str, int] = {}
     used_videos_count: dict[str, int] = {}
+    used_image_assets: set[str] = set()
+    used_video_segments: dict[str, list[tuple[float, float]]] = {}
+    unfilled_non_diagram_beats: list[int] = []
+    asset_use_count: dict[str, int] = {}
+    distinct_pool_size = len({c.filename for c in candidates})
     anti_repeat_skipped = 0
     low_sim_video_skips = 0
     topic_mismatch_video_skips = 0
@@ -1275,10 +1845,60 @@ def run(episode_dir: Path, force: bool = False) -> None:
     photo_motion_idx = 0
     prev_cam_motion = ""
 
+    editorial_active = is_editorial_mode(brief, outline)
+    effective_motion_diagrams = bool(brief.enable_motion_diagrams and not editorial_active)
+    if editorial_active:
+        logger.info("Editorial mode active (%s): Remotion generative diagrams hard-disabled.", brief.narrative_style)
+
+    preselected_diag_map: dict[int, dict[str, Any]] = {}
+    if effective_motion_diagrams:
+        raw_beat_dicts = [
+            {
+                "beat_index": idx,
+                "start_sec": st,
+                "end_sec": en,
+                "duration_sec": round(en - st, 3),
+                "narration_text": txt,
+            }
+            for idx, (st, en, txt) in enumerate(beats_raw, start=1)
+        ]
+        for sel in select_diagram_beats(
+            raw_beat_dicts,
+            target_ratio=brief.motion_diagram_ratio,
+            upload_target=brief.upload_target,
+        ):
+            preselected_diag_map[int(sel["beat_index"])] = sel
+
     for b_idx, (start_sec, end_sec, text) in enumerate(beats_raw, start=1):
         dur = round(end_sec - start_sec, 3)
         ch_num, ch_title, is_ch_start = beat_chapters[b_idx - 1]
         seen_chapters.add(ch_num)
+
+        # Plain motion diagrams (non-annotated_media) don't need to consume unique photo/video stock
+        pre_sel = preselected_diag_map.get(b_idx)
+        if pre_sel is not None and pre_sel.get("template") != "annotated_media":
+            placeholder = candidates[0]
+            visual_beats.append(
+                VisualBeat(
+                    beat_index=b_idx,
+                    start_sec=round(start_sec, 3),
+                    end_sec=round(end_sec, 3),
+                    duration_sec=dur,
+                    narration_text=text,
+                    chapter_number=ch_num,
+                    chapter_title=ch_title,
+                    is_chapter_start=is_ch_start,
+                    asset_filename=placeholder.filename,
+                    media_type="image",
+                    asset_type="image",
+                    similarity_score=0.0,
+                    motion_effect="ken_burns_in",
+                    camera_motion="ken_burns_in",
+                    source_badge_text="",
+                    archive_label="",
+                )
+            )
+            continue
 
         beat_topic_terms = base_topic_terms | chapter_keywords_map.get(ch_num, set())
         raw_scores = sim_matrix[b_idx - 1]
@@ -1293,7 +1913,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
             if not in_topic:
                 topic_mismatch_penalty[idx] = -0.12
 
-        adj_scores = raw_scores + affinity_bonus + aspect_penalty + topic_mismatch_penalty
+        adj_scores = raw_scores + affinity_bonus + aspect_penalty + landmark_penalty + topic_mismatch_penalty
         ranked_indices = np.argsort(-adj_scores)
 
         def _pick_candidate(
@@ -1305,11 +1925,19 @@ def run(episode_dir: Path, force: bool = False) -> None:
             in_topic_repeat_cooldown: int | None = None,
             allow_video_reuse: bool = False,
             video_repeat_cooldown: int | None = None,
-        ) -> tuple[int, CandidateItem, bool] | None:
+            forbid_consecutive: bool = True,
+            max_reuse: int | None = 3,
+            allow_distinct_segments: bool = False,
+        ) -> tuple[int, CandidateItem, bool, float | None] | None:
             nonlocal anti_repeat_skipped, low_sim_video_skips, topic_mismatch_video_skips, photo_topic_mismatch_skips
             for idx in ranked_indices:
                 i_idx = int(idx)
                 cand = candidates[i_idx]
+                chosen_trim_start: float | None = None
+                if forbid_consecutive and distinct_pool_size > 1 and visual_beats and visual_beats[-1].asset_filename == cand.filename:
+                    continue
+                if not brief.strict_unique_scenes and max_reuse is not None and asset_use_count.get(cand.filename, 0) >= max_reuse:
+                    continue
                 r_sim = float(raw_scores[i_idx])
                 in_topic = bool(in_topic_flags[i_idx])
                 is_controlled_repeat = False
@@ -1323,7 +1951,23 @@ def run(episode_dir: Path, force: bool = False) -> None:
                     if not in_topic and (prefer_video or not allow_off_topic):
                         topic_mismatch_video_skips += 1
                         continue
-                    if cand.filename in used_videos:
+                    vid_dur = float(cand.meta.duration_sec or 35.0)
+                    if brief.strict_unique_scenes:
+                        existing_segs = used_video_segments.get(cand.filename, [])
+                        if existing_segs:
+                            if not (allow_distinct_segments and brief.allow_distinct_video_segments and vid_dur >= 25.0):
+                                anti_repeat_skipped += 1
+                                continue
+                            non_ov = find_non_overlapping_video_start(
+                                vid_dur, dur, cand.keyframe_sec, existing_segs, min_gap=15.0
+                            )
+                            if non_ov is None:
+                                anti_repeat_skipped += 1
+                                continue
+                            chosen_trim_start = non_ov
+                        else:
+                            chosen_trim_start = round(max(0.0, min(cand.keyframe_sec, max(0.0, vid_dur - dur - 0.5))), 2)
+                    elif cand.filename in used_videos:
                         if video_repeat_cooldown is not None:
                             last_vb = video_last_used.get(cand.filename, -999)
                             if (b_idx - last_vb) < video_repeat_cooldown:
@@ -1340,7 +1984,10 @@ def run(episode_dir: Path, force: bool = False) -> None:
                     if not in_topic and not allow_off_topic and enforce_thresholds:
                         photo_topic_mismatch_skips += 1
                         continue
-                    if cand.filename in used_photos:
+                    if brief.strict_unique_scenes:
+                        if cand.filename in used_image_assets:
+                            continue
+                    elif cand.filename in used_photos:
                         if in_topic_repeat_cooldown is not None and in_topic:
                             last_b, _ = photo_last_used.get(cand.filename, (-999, ""))
                             if (b_idx - last_b) < in_topic_repeat_cooldown:
@@ -1357,11 +2004,14 @@ def run(episode_dir: Path, force: bool = False) -> None:
                     continue
                 if cand.media_type == "video" and visual_beats and visual_beats[-1].asset_filename == cand.filename:
                     continue
-                return i_idx, cand, is_controlled_repeat
+                return i_idx, cand, is_controlled_repeat, chosen_trim_start
             return None
 
+        is_hero_beat = bool(hero_meta_by_beat.get(b_idx, {}).get("is_hero_moment"))
+        hero_phrase = str(hero_meta_by_beat.get(b_idx, {}).get("anchor_phrase", ""))
         picked = None
-        if consecutive_photos >= 3:
+        if b_idx == 1:
+            # Hook Lock: Beat #1 (00:00) prefers moving video clip when available
             picked = _pick_candidate(
                 prefer_video=True,
                 allow_recent=False,
@@ -1370,6 +2020,63 @@ def run(episode_dir: Path, force: bool = False) -> None:
                 allow_off_topic=False,
                 allow_video_reuse=False,
                 video_repeat_cooldown=None,
+                allow_distinct_segments=False,
+            )
+            if picked is not None and picked[1].media_type != "video":
+                picked = None
+        if picked is None and brief.canvas_format == "portrait" and b_idx > 1:
+            current_vid_ratio = sum(used_videos_count.values()) / max(1, b_idx - 1)
+            if current_vid_ratio < 0.30 or consecutive_photos >= 2:
+                picked = _pick_candidate(
+                    prefer_video=True,
+                    allow_recent=False,
+                    allow_photo_reuse=False,
+                    enforce_thresholds=True,
+                    allow_off_topic=False,
+                    allow_video_reuse=False,
+                    video_repeat_cooldown=None,
+                    allow_distinct_segments=False,
+                )
+                if picked is None and current_vid_ratio < 0.30:
+                    picked = _pick_candidate(
+                        prefer_video=True,
+                        allow_recent=True,
+                        allow_photo_reuse=False,
+                        enforce_thresholds=True,
+                        allow_off_topic=False,
+                        allow_video_reuse=False,
+                        video_repeat_cooldown=None,
+                        allow_distinct_segments=True,
+                    )
+                if picked is not None and picked[1].media_type == "video":
+                    rhythm_video_switches += 1
+        elif not is_hero_beat and b_idx > 1:
+            # Dynamic Video-First Balance (55% moving visual target when pool has unused videos)
+            current_vid_ratio = sum(used_videos_count.values()) / max(1, b_idx - 1)
+            if current_vid_ratio < 0.55:
+                picked = _pick_candidate(
+                    prefer_video=True,
+                    allow_recent=False,
+                    allow_photo_reuse=False,
+                    enforce_thresholds=True,
+                    allow_off_topic=False,
+                    allow_video_reuse=False,
+                    video_repeat_cooldown=None,
+                    allow_distinct_segments=False,
+                )
+                if picked is not None and picked[1].media_type != "video":
+                    picked = None
+
+        if picked is None and consecutive_photos >= 3:
+            picked = _pick_candidate(
+                prefer_video=True,
+                allow_recent=False,
+                allow_photo_reuse=False,
+                enforce_thresholds=True,
+                allow_off_topic=False,
+                allow_video_reuse=False,
+                video_repeat_cooldown=None,
+                allow_distinct_segments=False,
             )
             if picked is not None:
                 rhythm_video_switches += 1
@@ -1383,6 +2090,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
                 allow_off_topic=False,
                 allow_video_reuse=False,
                 video_repeat_cooldown=None,
+                allow_distinct_segments=False,
             )
         if picked is None:
             picked = _pick_candidate(
@@ -1393,8 +2101,9 @@ def run(episode_dir: Path, force: bool = False) -> None:
                 allow_off_topic=False,
                 allow_video_reuse=False,
                 video_repeat_cooldown=None,
+                allow_distinct_segments=False,
             )
-        if picked is None:
+        if picked is None and not brief.strict_unique_scenes:
             picked = _pick_candidate(
                 prefer_video=False,
                 allow_recent=True,
@@ -1412,11 +2121,18 @@ def run(episode_dir: Path, force: bool = False) -> None:
                 allow_photo_reuse=False,
                 enforce_thresholds=True,
                 allow_off_topic=True,
-                in_topic_repeat_cooldown=IN_TOPIC_REPEAT_COOLDOWN_BEATS,
-                allow_video_reuse=False,
-                video_repeat_cooldown=IN_TOPIC_REPEAT_COOLDOWN_BEATS,
+                allow_distinct_segments=True,
             )
         if picked is None:
+            picked = _pick_candidate(
+                prefer_video=False,
+                allow_recent=True,
+                allow_photo_reuse=False,
+                enforce_thresholds=False,
+                allow_off_topic=True,
+                allow_distinct_segments=True,
+            )
+        if picked is None and not brief.strict_unique_scenes:
             picked = _pick_candidate(
                 prefer_video=False,
                 allow_recent=True,
@@ -1426,10 +2142,29 @@ def run(episode_dir: Path, force: bool = False) -> None:
                 in_topic_repeat_cooldown=1,
                 allow_video_reuse=True,
                 video_repeat_cooldown=1,
+                forbid_consecutive=True,
+                max_reuse=None,
             )
+        if picked is None:
+            unfilled_non_diagram_beats.append(b_idx)
+            logger.warning(
+                "Beat %03d exhausted all unique scene candidates (strict_unique_scenes=%s).",
+                b_idx,
+                brief.strict_unique_scenes,
+            )
+            # Last-resort non-consecutive placeholder (will be promoted to motion_diagram if enabled)
+            for idx in ranked_indices:
+                c_fb = candidates[int(idx)]
+                if distinct_pool_size > 1 and visual_beats and visual_beats[-1].asset_filename == c_fb.filename:
+                    continue
+                picked = (int(idx), c_fb, True, 0.0 if c_fb.media_type == "video" else None)
+                break
+            if picked is None:
+                picked = (int(ranked_indices[0]), candidates[int(ranked_indices[0])], True, 0.0 if candidates[int(ranked_indices[0])].media_type == "video" else None)
 
         assert picked is not None, "No candidate media available."
-        cand_idx, cand, is_controlled_repeat = picked
+        cand_idx, cand, is_controlled_repeat, chosen_trim_start = picked
+        asset_use_count[cand.filename] = asset_use_count.get(cand.filename, 0) + 1
         if is_controlled_repeat:
             controlled_in_topic_repeats += 1
         sim_score = float(raw_scores[cand_idx])
@@ -1437,6 +2172,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
         if cand.media_type == "image":
             prev_asset_motion = photo_last_used.get(cand.filename, (0, ""))[1]
             used_photos.add(cand.filename)
+            used_image_assets.add(cand.filename)
             consecutive_photos += 1
             meta_hay = f"{cand.meta.title} {' '.join(cand.meta.keywords)}".lower()
             if any(sk in meta_hay for sk in STATIC_KEYWORDS):
@@ -1454,6 +2190,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
             photo_last_used[cand.filename] = (b_idx, cam_motion)
             prev_cam_motion = cam_motion
             clip_start = None
+            trim_end_val = None
         else:
             used_videos.add(cand.filename)
             video_last_used[cand.filename] = b_idx
@@ -1463,7 +2200,13 @@ def run(episode_dir: Path, force: bool = False) -> None:
             cam_motion = "static_clip"
             prev_cam_motion = cam_motion
             vid_dur = cand.meta.duration_sec or 35.0
-            clip_start = round(max(0.0, min(cand.keyframe_sec, max(0.0, vid_dur - dur - 0.5))), 2)
+            clip_start = (
+                chosen_trim_start
+                if chosen_trim_start is not None
+                else round(max(0.0, min(cand.keyframe_sec, max(0.0, vid_dur - dur - 0.5))), 2)
+            )
+            trim_end_val = round(clip_start + dur, 3)
+            used_video_segments.setdefault(cand.filename, []).append((clip_start, trim_end_val))
 
         badge_text = f"{cand.meta.source_name} · {cand.meta.license}"
         backups: list[str] = []
@@ -1497,11 +2240,15 @@ def run(episode_dir: Path, force: bool = False) -> None:
                 similarity_score=round(sim_score, 4),
                 clip_start_sec=clip_start,
                 video_start_sec=clip_start,
+                trim_start=clip_start,
+                trim_end=trim_end_val,
                 motion_effect=motion,
                 camera_motion=cam_motion,
                 source_badge_text=badge_text,
                 archive_label=badge_text,
                 candidate_backups=backups,
+                is_hero_moment=is_hero_beat,
+                anchor_phrase=hero_phrase,
             )
         )
 
@@ -1522,33 +2269,133 @@ def run(episode_dir: Path, force: bool = False) -> None:
     vqc_checked = 0
     vqc_flagged = 0
     vqc_swapped = 0
+    rejected_assets: set[str] = set()
     if brief.enable_vision_qc:
-        vqc_res = run_vision_qc_and_autoswap(plan, brief, VAULT_MEDIA_DIR, episode_dir)
+        vqc_res = run_vision_qc_and_autoswap(plan, brief, active_media_dir, episode_dir)
         vqc_checked = int(vqc_res.get("checked", 0))
         vqc_flagged = int(vqc_res.get("flagged", 0))
         vqc_swapped = int(vqc_res.get("auto_swapped", 0))
+        rejected_assets.update(vqc_res.get("rejected_assets") or vqc_res.get("session_blacklisted") or [])
+        if rejected_assets:
+            candidates = [c for c in candidates if c.filename not in rejected_assets]
+            extra_swapped = apply_rejected_assets_sweep(
+                plan,
+                rejected_assets,
+                candidates,
+                strict_unique=bool(getattr(brief, "strict_unique_scenes", True)),
+            )
+            if extra_swapped:
+                logger.info("Global rejected_assets sweep swapped %d beat(s).", extra_swapped)
 
     diagram_count = 0
-    if brief.enable_motion_diagrams:
+    if effective_motion_diagrams:
         topic_ctx = f"{brief.title} — {brief.topic} ({brief.era_context})"
-        beat_dicts = [b.model_dump() for b in plan.beats]
-        selected_diags = select_diagram_beats(
-            beat_dicts,
-            target_ratio=brief.motion_diagram_ratio,
-            upload_target=brief.upload_target,
-        )
+        selected_diags = list(preselected_diag_map.values())
+        if not selected_diags:
+            beat_dicts = [b.model_dump() for b in plan.beats]
+            selected_diags = select_diagram_beats(
+                beat_dicts,
+                target_ratio=brief.motion_diagram_ratio,
+                upload_target=brief.upload_target,
+            )
         beat_by_idx = {b.beat_index: b for b in plan.beats}
+        used_annotated_media: set[str] = {
+            b.asset_filename
+            for b in plan.beats
+            if b.beat_index not in preselected_diag_map and b.media_type != "motion_diagram"
+        }
+        used_curve_titles: set[str] = set()
         for sel in selected_diags:
             b = beat_by_idx.get(sel["beat_index"])
             if b is None:
                 continue
+            beat_payload = b.model_dump()
+            if sel["template"] == "annotated_media":
+                media_candidate = active_media_dir / b.asset_filename
+                if not media_candidate.exists():
+                    media_candidate = VAULT_MEDIA_DIR / b.asset_filename
+                needs_swap = (
+                    b.media_type != "image"
+                    or not media_candidate.exists()
+                    or media_candidate.name in used_annotated_media
+                )
+                if needs_swap:
+                    found_unused = False
+                    backup_pool = list(b.candidate_backups or []) + [
+                        c.filename for c in candidates if c.media_type == "image"
+                    ]
+                    for backup_name in backup_pool:
+                        cand_p = active_media_dir / backup_name
+                        if not cand_p.exists():
+                            cand_p = VAULT_MEDIA_DIR / backup_name
+                        if (
+                            backup_name not in used_annotated_media
+                            and cand_p.exists()
+                            and cand_p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")
+                        ):
+                            media_candidate = cand_p
+                            b.asset_filename = backup_name
+                            meta_p = cand_p.with_suffix(".meta.json")
+                            if meta_p.exists():
+                                try:
+                                    m_raw = json.loads(meta_p.read_text(encoding="utf-8"))
+                                    lbl = f"{m_raw.get('source_name', 'Archive')} · {m_raw.get('license', 'Public Domain')}"
+                                    b.source_badge_text = lbl
+                                    b.archive_label = lbl
+                                except Exception:
+                                    pass
+                            found_unused = True
+                            break
+                    if not found_unused:
+                        logger.info(
+                            "Beat %03d: no unused image left for annotated_media; switching to layered_svg.",
+                            b.beat_index,
+                        )
+                        sel["template"] = "layered_svg"
+                if sel["template"] == "annotated_media" and media_candidate.exists():
+                    used_annotated_media.add(media_candidate.name)
+                    beat_payload["media_src"] = str(media_candidate.resolve())
             spec = generate_diagram_spec(
-                beat=b.model_dump(),
+                beat=beat_payload,
                 template=sel["template"],
                 topic_context=topic_ctx,
                 canvas_format=brief.canvas_format,
+                qc_feedback=(
+                    f"Must NOT duplicate these already-used curve titles: {sorted(used_curve_titles)}"
+                    if sel["template"] == "physics_curve" and used_curve_titles
+                    else ""
+                ),
             )
+            if spec is None:
+                logger.info("Diagram spec %s for Beat %03d hit transient limit; waiting 12s and retrying...", sel["template"], sel["beat_index"])
+                time.sleep(12.0)
+                spec = generate_diagram_spec(
+                    beat=beat_payload,
+                    template=sel["template"],
+                    topic_context=topic_ctx,
+                    canvas_format=brief.canvas_format,
+                    qc_feedback=(
+                        f"Must NOT duplicate these already-used curve titles: {sorted(used_curve_titles)}"
+                        if sel["template"] == "physics_curve" and used_curve_titles
+                        else ""
+                    ),
+                )
             if spec is not None:
+                if sel["template"] == "annotated_media" and media_candidate.exists():
+                    spec = ground_annotated_media_with_vision(
+                        spec=spec,
+                        media_path=media_candidate,
+                        beat_text=b.narration_text,
+                        topic_context=topic_ctx,
+                        canvas_format=brief.canvas_format,
+                    )
+                if sel["template"] == "physics_curve":
+                    c_title = str((spec.get("data") or {}).get("title", "")).strip().upper()
+                    if c_title:
+                        used_curve_titles.add(c_title)
+                if sel.get("sequence_group_id"):
+                    spec["sequence_group_id"] = sel["sequence_group_id"]
+                    spec["highlight_step"] = sel.get("highlight_step", 1)
                 orig_asset = b.asset_filename
                 b.fallback_asset = orig_asset
                 if orig_asset and orig_asset not in b.candidate_backups:
@@ -1558,6 +2405,509 @@ def run(episode_dir: Path, force: bool = False) -> None:
                 b.diagram_spec = spec
                 diagram_count += 1
         logger.info("Motion Diagram Planner: generated %d/%d diagram beats.", diagram_count, len(selected_diags))
+
+    # Portrait Video-First Mix Guarantee (Patch S10.8): ensure >= 25-30% of non-diagram beats use video if available
+    if brief.canvas_format == "portrait":
+        non_diag_beats = [
+            b for b in plan.beats
+            if b.asset_type != "motion_diagram" and b.media_type != "motion_diagram"
+        ]
+        if non_diag_beats:
+            cur_vids = sum(1 for b in non_diag_beats if b.media_type == "video")
+            target_vids = max(1, round(len(non_diag_beats) * 0.28))
+            if cur_vids < target_vids:
+                used_non_diag_files = {b.asset_filename for b in non_diag_beats}
+                unused_videos: list[CandidateItem] = []
+                seen_vid_fn: set[str] = set()
+                for c in candidates:
+                    if c.media_type == "video" and c.filename not in used_non_diag_files and c.filename not in seen_vid_fn:
+                        if c.meta.source_name in {"wikimedia_video", "pexels", "pixabay"} or c.filename.startswith(("wikivid_", "pexels_", "pixabay_")):
+                            unused_videos.append(c)
+                            seen_vid_fn.add(c.filename)
+                # Prefer middle image beats (not beat #1) to convert to video
+                img_candidates_beats = [b for b in non_diag_beats if b.beat_index > 1 and b.media_type == "image"]
+                img_candidates_beats.sort(key=lambda b: b.beat_index)
+                for b_target, v_cand in zip(img_candidates_beats, unused_videos):
+                    if cur_vids >= target_vids:
+                        break
+                    b_target.asset_filename = v_cand.filename
+                    b_target.media_type = "video"
+                    b_target.asset_type = "video"
+                    b_target.clip_start_sec = v_cand.keyframe_sec
+                    b_target.source_badge_text = f"{v_cand.meta.source_name} · {v_cand.meta.license}"
+                    b_target.archive_label = b_target.source_badge_text
+                    cur_vids += 1
+                    logger.info(
+                        "Portrait Video-First Mix: assigned video %s to Beat %03d (%d/%d non-diagram videos).",
+                        v_cand.filename,
+                        b_target.beat_index,
+                        cur_vids,
+                        len(non_diag_beats),
+                    )
+
+    # Final Strict Zero-Repeat Enforcement Pass (Patch S10.6b)
+    if brief.strict_unique_scenes:
+        seen_non_diag: set[str] = set()
+        # Build deduplicated candidate lookup ordered by clean unique availability
+        cand_by_fn: dict[str, CandidateItem] = {}
+        for c in candidates:
+            if c.filename not in cand_by_fn:
+                cand_by_fn[c.filename] = c
+        topic_ctx_fb = f"{brief.title} — {brief.topic} ({brief.era_context})"
+        # First pass: ensure annotated_media beats hold unique mediaSrc assets
+        for b in plan.beats:
+            if b.asset_type == "motion_diagram" and isinstance(b.diagram_spec, dict) and b.diagram_spec.get("template") == "annotated_media":
+                msrc = Path(str((b.diagram_spec.get("data") or {}).get("mediaSrc", ""))).name
+                if msrc and msrc not in seen_non_diag:
+                    seen_non_diag.add(msrc)
+                elif msrc:
+                    # Try unused clean image for annotated_media, else convert to layered_svg
+                    alt_fn = next(
+                        (
+                            fn for fn, c_obj in cand_by_fn.items()
+                            if fn not in seen_non_diag and c_obj.media_type == "image"
+                        ),
+                        None,
+                    )
+                    if alt_fn is not None:
+                        seen_non_diag.add(alt_fn)
+                        b.asset_filename = alt_fn
+                        b.fallback_asset = alt_fn
+                        b.diagram_spec["data"]["mediaSrc"] = alt_fn
+                    else:
+                        new_spec = generate_diagram_spec(
+                            beat=b.model_dump(),
+                            template="layered_svg",
+                            topic_context=topic_ctx_fb,
+                            canvas_format=brief.canvas_format,
+                        )
+                        if new_spec is not None:
+                            b.diagram_spec = new_spec
+        promote_pool = ["metric_counter", "layered_svg", "split_compare", "timeline_step", "process_flow"]
+        promote_idx = 0
+        for b_pos, b in enumerate(plan.beats):
+            if b.asset_type == "motion_diagram":
+                continue
+            fn = b.asset_filename
+            if fn and fn not in seen_non_diag:
+                seen_non_diag.add(fn)
+                continue
+            # Duplicate or empty non-diagram asset detected: try unused clean candidate first
+            swapped_fn = None
+            for bfn in list(b.candidate_backups or []) + list(cand_by_fn.keys()):
+                if bfn in seen_non_diag or bfn not in cand_by_fn:
+                    continue
+                c_obj = cand_by_fn[bfn]
+                flags = set(c_obj.meta.vision_flags or [])
+                if flags & {"watermark_or_text", "poor_quality"}:
+                    continue
+                if guardrail_mode == "objects_only" and (c_obj.meta.vision_has_human or "human_detected" in flags):
+                    continue
+                swapped_fn = bfn
+                break
+            if swapped_fn is not None:
+                c_obj = cand_by_fn[swapped_fn]
+                b.asset_filename = swapped_fn
+                b.media_type = c_obj.media_type  # type: ignore[arg-type]
+                b.source_badge_text = f"{c_obj.meta.source_name} · {c_obj.meta.license}"
+                b.archive_label = b.source_badge_text
+                if c_obj.media_type == "video":
+                    vid_dur = c_obj.meta.duration_sec or 35.0
+                    cs = round(max(0.0, min(c_obj.keyframe_sec, max(0.0, vid_dur - b.duration_sec - 0.5))), 2)
+                    b.clip_start_sec = cs
+                    b.video_start_sec = cs
+                    b.trim_start = cs
+                    b.trim_end = round(cs + b.duration_sec, 3)
+                    b.motion_effect = "static_clip"
+                    b.camera_motion = "static_clip"
+                else:
+                    b.clip_start_sec = None
+                    b.video_start_sec = None
+                    b.trim_start = None
+                    b.trim_end = None
+                    b.motion_effect = "ken_burns_in"
+                    b.camera_motion = "zoom_in"
+                seen_non_diag.add(swapped_fn)
+                logger.info("Zero-Repeat Swap: Beat #%03d -> %s", b.beat_index, swapped_fn)
+            elif effective_motion_diagrams:
+                prev_tpl = (
+                    (plan.beats[b_pos - 1].diagram_spec or {}).get("template", "")
+                    if b_pos > 0 and plan.beats[b_pos - 1].asset_type == "motion_diagram"
+                    else ""
+                )
+                next_tpl = (
+                    (plan.beats[b_pos + 1].diagram_spec or {}).get("template", "")
+                    if b_pos + 1 < len(plan.beats) and plan.beats[b_pos + 1].asset_type == "motion_diagram"
+                    else ""
+                )
+                chosen_tpl = promote_pool[promote_idx % len(promote_pool)]
+                while chosen_tpl in (prev_tpl, next_tpl):
+                    promote_idx += 1
+                    chosen_tpl = promote_pool[promote_idx % len(promote_pool)]
+                promote_idx += 1
+                spec = generate_diagram_spec(
+                    beat=b.model_dump(),
+                    template=chosen_tpl,
+                    topic_context=topic_ctx_fb,
+                    canvas_format=brief.canvas_format,
+                )
+                if spec is not None:
+                    b.fallback_asset = b.asset_filename
+                    b.asset_type = "motion_diagram"
+                    b.media_type = "motion_diagram"
+                    b.diagram_spec = spec
+                    diagram_count += 1
+                    logger.info("Zero-Repeat Promote: Beat #%03d -> motion_diagram (%s)", b.beat_index, chosen_tpl)
+
+    # If Zero-Repeat Promote pushed total diagram ratio above target + 0.08,
+    # convert excess annotated_media beats back to plain image beats (same unique asset, -1 diagram count).
+    if effective_motion_diagrams and plan.beats:
+        max_allowed_diag = int((brief.motion_diagram_ratio + 0.075) * len(plan.beats))
+        if diagram_count > max_allowed_diag:
+            for b in reversed(plan.beats):
+                if diagram_count <= max_allowed_diag:
+                    break
+                if (
+                    b.asset_type == "motion_diagram"
+                    and isinstance(b.diagram_spec, dict)
+                    and b.diagram_spec.get("template") == "annotated_media"
+                ):
+                    msrc = Path(str((b.diagram_spec.get("data") or {}).get("mediaSrc", ""))).name or b.asset_filename
+                    if msrc and msrc != "motion_diagram":
+                        b.asset_filename = msrc
+                        b.asset_type = "image"
+                        b.media_type = "image"
+                        b.diagram_spec = None
+                        b.motion_effect = "ken_burns_in"
+                        b.camera_motion = "zoom_in"
+                        diagram_count -= 1
+                        logger.info("Ratio Rebalance: Beat #%03d annotated_media -> image (%s)", b.beat_index, msrc)
+
+    # Anti-Static Guardrail: no plain image beat > 6.5s (landscape) or > 4.0s (portrait)
+    max_img_dur = 4.0 if is_portrait_mode else 6.5
+    used_all_media = {b.asset_filename for b in plan.beats if b.asset_filename and b.asset_type != "motion_diagram"}
+    used_all_media.update(
+        Path(str((b.diagram_spec or {}).get("data", {}).get("mediaSrc", ""))).name
+        for b in plan.beats
+        if isinstance(b.diagram_spec, dict) and b.diagram_spec.get("template") == "annotated_media"
+    )
+    split_beats: list[VisualBeat] = []
+    for b in plan.beats:
+        if b.media_type == "image" and b.duration_sec > max_img_dur:
+            unused_img = next(
+                (
+                    c
+                    for c in candidates
+                    if c.media_type == "image"
+                    and c.filename not in used_all_media
+                ),
+                None,
+            )
+            if unused_img is not None:
+                mid_sec = round(b.start_sec + b.duration_sec / 2.0, 3)
+                words = b.narration_text.split()
+                half_w = max(1, len(words) // 2)
+                t1 = " ".join(words[:half_w]).strip() or b.narration_text
+                t2 = " ".join(words[half_w:]).strip() or b.narration_text
+                b1 = b.model_copy(
+                    update={
+                        "end_sec": mid_sec,
+                        "duration_sec": round(mid_sec - b.start_sec, 3),
+                        "narration_text": t1,
+                    }
+                )
+                lbl2 = f"{unused_img.meta.source_name} · {unused_img.meta.license}"
+                b2 = b.model_copy(
+                    update={
+                        "start_sec": mid_sec,
+                        "duration_sec": round(b.end_sec - mid_sec, 3),
+                        "narration_text": t2,
+                        "is_chapter_start": False,
+                        "asset_filename": unused_img.filename,
+                        "source_badge_text": lbl2,
+                        "archive_label": lbl2,
+                        "motion_effect": "ken_burns_out" if b.motion_effect == "ken_burns_in" else "ken_burns_in",
+                        "stat_callout": None,
+                    }
+                )
+                used_all_media.add(unused_img.filename)
+                split_beats.extend([b1, b2])
+                logger.info(
+                    "Anti-Static Split: Beat %03d (%.2fs > %.1fs) split with %s",
+                    b.beat_index,
+                    b.duration_sec,
+                    max_img_dur,
+                    unused_img.filename,
+                )
+                continue
+        split_beats.append(b)
+    if len(split_beats) != len(plan.beats):
+        for idx_re, sb in enumerate(split_beats, start=1):
+            sb.beat_index = idx_re
+        plan.beats = split_beats
+
+    from collections import Counter
+
+    if editorial_active and outline.editorial_segments:
+        segs = outline.editorial_segments
+        aligned_segs = align_beats_to_editorial_segments_monotonic(plan.beats, segs)
+        missing_visuals: list[dict[str, Any]] = []
+        prev_cutaway_motion: Optional[str] = None
+        used_cutaway_files: set[str] = set()
+        seen_hud_card_segments: set[str] = set()
+        seen_hud_card_texts: set[str] = set()
+        prev_ed_vtype = ""
+        for b_pos, b in enumerate(plan.beats):
+            best_seg = aligned_segs[b_pos]
+
+            b.segment_id = best_seg.segment_id
+            b.beat_role = best_seg.beat_role
+            b.visual_type = best_seg.visual_type
+            b.visual_direction = best_seg.visual_direction
+            b.hud_text = clamp_hud_text(best_seg.hud_text, 4) if best_seg.hud_text else None
+            b.sfx_cue = best_seg.sfx_cue
+            if b.hud_text:
+                b.stat_callout = None
+
+            if best_seg.visual_type == "hero_clip":
+                found, expected = resolve_editorial_slot_asset(episode_dir, best_seg.segment_id, "hero_clip")
+                if found is not None:
+                    b.editorial_asset_path = str(found.resolve())
+                    b.asset_filename = found.name
+                    b.media_type = "video"
+                    b.asset_type = "video"
+                else:
+                    missing_visuals.append(
+                        {
+                            "segment_id": best_seg.segment_id,
+                            "visual_type": "hero_clip",
+                            "narration": b.narration_text,
+                            "visual_direction": best_seg.visual_direction,
+                            "target_duration_sec": b.duration_sec,
+                            "expected_path": expected,
+                        }
+                    )
+                    if not b.asset_filename:
+                        b.asset_filename = f"EDITORIAL_PLACEHOLDER:{best_seg.segment_id}"
+            elif best_seg.visual_type == "cutaway_pan":
+                found, expected = resolve_editorial_slot_asset(episode_dir, best_seg.segment_id, "cutaway_pan")
+                b.camera_motion = choose_cutaway_motion(best_seg.visual_direction, prev_motion=prev_cutaway_motion)
+                prev_cutaway_motion = b.camera_motion
+                if found is not None:
+                    resolved_cut = str(found.resolve())
+                    if brief.strict_unique_scenes and resolved_cut in used_cutaway_files:
+                        # Enforce 1-asset = 1-place: convert duplicate cutaway_pan to stock_broll for unique swap
+                        b.visual_type = "stock_broll"
+                        b.editorial_asset_path = None
+                    else:
+                        used_cutaway_files.add(resolved_cut)
+                        b.editorial_asset_path = resolved_cut
+                        b.asset_filename = found.name
+                        b.media_type = "image"
+                        b.asset_type = "image"
+                else:
+                    missing_visuals.append(
+                        {
+                            "segment_id": best_seg.segment_id,
+                            "visual_type": "cutaway_pan",
+                            "narration": b.narration_text,
+                            "visual_direction": best_seg.visual_direction,
+                            "target_duration_sec": b.duration_sec,
+                            "expected_path": expected,
+                        }
+                    )
+            elif best_seg.visual_type == "archival_footage":
+                b.camera_motion = "zoom_in"
+                b.motion_effect = "ken_burns_in"
+            elif best_seg.visual_type == "minimal_hud_stat":
+                valid_hud = clamp_hud_text(best_seg.hud_text, 4) if best_seg.hud_text else ""
+                if not valid_hud:
+                    ch_obj = next((c for c in outline.chapters if c.chapter_number == b.chapter_number), None)
+                    if ch_obj and getattr(ch_obj, "title", None):
+                        valid_hud = clamp_hud_text(ch_obj.title, 4)
+                is_dup_hud = bool(
+                    brief.strict_unique_scenes
+                    and (
+                        prev_ed_vtype == "minimal_hud_stat"
+                        or best_seg.segment_id in seen_hud_card_segments
+                        or (valid_hud and valid_hud in seen_hud_card_texts)
+                    )
+                )
+                if is_dup_hud or not valid_hud:
+                    b.visual_type = "stock_broll"
+                    b.hud_text = None
+                else:
+                    seen_hud_card_segments.add(best_seg.segment_id)
+                    seen_hud_card_texts.add(valid_hud)
+                    b.hud_text = valid_hud
+                    b.stat_callout = None
+            prev_ed_vtype = b.visual_type or ""
+
+        write_manual_assets_manifest(episode_dir, missing_visuals=missing_visuals)
+        logger.info(
+            "Editorial Visual Router applied to %d beats (%d missing manual slots logged).",
+            len(plan.beats),
+            len(missing_visuals),
+        )
+
+        if brief.strict_unique_scenes:
+            used_ed_counts: Counter[str] = Counter()
+            unique_cands: list[CandidateItem] = []
+            seen_cand_fn: set[str] = set()
+            for c in candidates:
+                if c.filename not in seen_cand_fn:
+                    seen_cand_fn.add(c.filename)
+                    unique_cands.append(c)
+            for b in plan.beats:
+                if (
+                    b.asset_type == "motion_diagram"
+                    or not b.asset_filename
+                    or b.asset_filename.startswith("EDITORIAL_PLACEHOLDER:")
+                    or b.visual_type in ("cutaway_pan", "minimal_hud_stat")
+                ):
+                    continue
+                if used_ed_counts[b.asset_filename] == 0:
+                    used_ed_counts[b.asset_filename] += 1
+                    continue
+                alt = next((c for c in unique_cands if used_ed_counts[c.filename] == 0), None)
+                if alt is None:
+                    alt = next((c for c in unique_cands if used_ed_counts[c.filename] < 2), None)
+                if alt is not None:
+                    b.asset_filename = alt.filename
+                    b.media_type = alt.media_type  # type: ignore[arg-type]
+                    b.asset_type = alt.media_type  # type: ignore[arg-type]
+                    b.source_badge_text = f"{alt.meta.source_name} · {alt.meta.license}"
+                    b.archive_label = b.source_badge_text
+                    if alt.media_type == "video":
+                        vid_dur = alt.meta.duration_sec or 35.0
+                        cs = round(max(0.0, min(alt.keyframe_sec, max(0.0, vid_dur - b.duration_sec - 0.5))), 2)
+                        b.clip_start_sec = cs
+                        b.video_start_sec = cs
+                        b.trim_start = cs
+                        b.trim_end = round(cs + b.duration_sec, 3)
+                        b.motion_effect = "static_clip"
+                        b.camera_motion = "static_clip"
+                    else:
+                        b.clip_start_sec = None
+                        b.video_start_sec = None
+                        b.trim_start = None
+                        b.trim_end = None
+                        b.motion_effect = "ken_burns_in"
+                        b.camera_motion = "zoom_in"
+                    used_ed_counts[alt.filename] += 1
+                    logger.info("Editorial Zero-Repeat Swap: Beat #%03d -> %s", b.beat_index, alt.filename)
+
+        # Post-editorial Anti-Static Split on plain stock_broll / archival_footage images > max_img_dur
+        used_ed_all = {
+            b.asset_filename
+            for b in plan.beats
+            if b.asset_filename
+            and not b.asset_filename.startswith("EDITORIAL_PLACEHOLDER:")
+            and b.visual_type not in ("cutaway_pan", "minimal_hud_stat")
+        }
+        ed_split_beats: list[VisualBeat] = []
+        for b in plan.beats:
+            if (
+                b.media_type == "image"
+                and b.duration_sec > max_img_dur
+                and b.visual_type not in ("cutaway_pan", "minimal_hud_stat", "hero_clip")
+            ):
+                unused_img = next(
+                    (c for c in candidates if c.media_type == "image" and c.filename not in used_ed_all),
+                    None,
+                )
+                if unused_img is not None:
+                    mid_sec = round(b.start_sec + b.duration_sec / 2.0, 3)
+                    words = b.narration_text.split()
+                    half_w = max(1, len(words) // 2)
+                    t1 = " ".join(words[:half_w]).strip() or b.narration_text
+                    t2 = " ".join(words[half_w:]).strip() or b.narration_text
+                    b1 = b.model_copy(
+                        update={
+                            "end_sec": mid_sec,
+                            "duration_sec": round(mid_sec - b.start_sec, 3),
+                            "narration_text": t1,
+                        }
+                    )
+                    lbl2 = f"{unused_img.meta.source_name} · {unused_img.meta.license}"
+                    b2 = b.model_copy(
+                        update={
+                            "start_sec": mid_sec,
+                            "duration_sec": round(b.end_sec - mid_sec, 3),
+                            "narration_text": t2,
+                            "is_chapter_start": False,
+                            "asset_filename": unused_img.filename,
+                            "source_badge_text": lbl2,
+                            "archive_label": lbl2,
+                            "motion_effect": "ken_burns_out" if b.motion_effect == "ken_burns_in" else "ken_burns_in",
+                            "stat_callout": None,
+                        }
+                    )
+                    used_ed_all.add(unused_img.filename)
+                    ed_split_beats.extend([b1, b2])
+                    logger.info(
+                        "Editorial Anti-Static Split: Beat %03d (%.2fs > %.1fs) split with %s",
+                        b.beat_index,
+                        b.duration_sec,
+                        max_img_dur,
+                        unused_img.filename,
+                    )
+                    continue
+            ed_split_beats.append(b)
+        if len(ed_split_beats) != len(plan.beats):
+            for idx_re, sb in enumerate(ed_split_beats, start=1):
+                sb.beat_index = idx_re
+            plan.beats = ed_split_beats
+
+    if brief.strict_unique_scenes:
+        p_swapped = apply_perceptual_dedup_sweep(plan, active_media_dir, candidates)
+        if p_swapped:
+            logger.info("Perceptual dedup sweep swapped %d visually duplicate beat(s).", p_swapped)
+
+    non_diag_counts = Counter(
+        b.asset_filename
+        for b in plan.beats
+        if b.asset_type != "motion_diagram"
+        and b.asset_filename
+        and not b.asset_filename.startswith("EDITORIAL_PLACEHOLDER:")
+        and b.visual_type not in ("cutaway_pan", "minimal_hud_stat")
+    )
+    duplicate_count = sum(cnt - 1 for cnt in non_diag_counts.values() if cnt > 1)
+    logger.info("Duplicate Non-Diagram Assets: %d", duplicate_count)
+    if brief.strict_unique_scenes and duplicate_count > 0:
+        non_diag_total = sum(
+            1
+            for b in plan.beats
+            if b.asset_type != "motion_diagram"
+            and b.visual_type not in ("cutaway_pan", "minimal_hud_stat")
+        )
+        unique_avail = len({c.filename for c in candidates})
+        if unique_avail >= non_diag_total:
+            raise RuntimeError(
+                f"strict_unique_scenes violated: duplicate_count={duplicate_count} despite {unique_avail} >= {non_diag_total} candidates"
+            )
+
+    # Post-Plan Topic Hygiene Verification (Patch S12.2)
+    from src.visual_guardrail import check_topic_relevance
+
+    hygiene_ctx = f"{brief.title} {brief.topic} {brief.era_context}"
+    cand_meta_map = {c.filename: c.meta for c in candidates}
+    for b in plan.beats:
+        if (
+            not b.asset_filename
+            or b.asset_type == "motion_diagram"
+            or b.editorial_asset_path
+            or b.asset_filename.startswith("EDITORIAL_PLACEHOLDER:")
+            or b.visual_type in ("cutaway_pan", "minimal_hud_stat")
+        ):
+            continue
+        m_obj = cand_meta_map.get(b.asset_filename)
+        hay = f"{b.asset_filename} {m_obj.title if m_obj else ''} {' '.join(m_obj.keywords or []) if m_obj else ''}"
+        bad_rel = check_topic_relevance(hay, hygiene_ctx)
+        if bad_rel:
+            raise RuntimeError(
+                f"Post-plan hygiene violation on Beat {b.beat_index} ({b.asset_filename}): {bad_rel}"
+            )
 
     plan_path.write_text(plan.model_dump_json(indent=2), encoding="utf-8")
 
@@ -1579,6 +2929,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
         f"Avg Cosine Similarity: {avg_sim:.4f}",
         f"Unique Photos Used   : {len(final_unique_photos)} ({controlled_in_topic_repeats} controlled in-topic repeats)",
         f"Unique Videos Used   : {len(final_unique_videos)}",
+        f"Duplicate Non-Diagram Assets: {duplicate_count}",
         f"Anti-Repeat Skips    : {anti_repeat_skipped}",
         f"Source-Filter Skips  : {source_filter_skips}",
         f"Low-Sim Video Skips  : {low_sim_video_skips}",
@@ -1603,6 +2954,7 @@ def run(episode_dir: Path, force: bool = False) -> None:
         episode_dir,
         plan,
         guardrail_summary=f"{guardrail_mode} ({guardrail_skips} blocked)",
+        media_dir=active_media_dir,
     )
     logger.info("Saved visual_plan.json (%d beats), pacing_report.txt, and storyboard_preview.html in %.2fs.", len(visual_beats), elapsed)
 

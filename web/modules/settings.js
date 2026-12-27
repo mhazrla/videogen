@@ -32,6 +32,10 @@ export async function renderSettingsTab(container, onStatusChange) {
             <label for="key-priority">Prioritas (angka lebih kecil = dipakai lebih dulu)</label>
             <input id="key-priority" type="number" value="10" min="1" max="100">
           </div>
+          <div class="form-row">
+            <label for="key-model">Model Override (opsional; kosongkan = pakai Primary Model global)</label>
+            <input id="key-model" type="text" placeholder="Contoh: gemini-2.5-flash">
+          </div>
           <button class="btn btn-primary" type="submit">Simpan API Key</button>
         </form>
       </div>
@@ -79,6 +83,7 @@ export async function renderSettingsTab(container, onStatusChange) {
             <th>Prioritas</th>
             <th>Label</th>
             <th>API Key</th>
+            <th>Model</th>
             <th>Status</th>
             <th>Sukses / Error</th>
             <th>Aksi</th>
@@ -94,9 +99,11 @@ export async function renderSettingsTab(container, onStatusChange) {
                 <td>${k.priority}</td>
                 <td><strong>${k.label}</strong></td>
                 <td><code>${k.api_key_masked}</code></td>
+                <td><code>${k.model || "(Global)"}</code></td>
                 <td>${statusBadge(k.runtime_status, k.cooldown_remaining_sec)}</td>
                 <td>${k.success_count} / ${k.error_count}</td>
                 <td>
+                  <button class="btn btn-sm edit-key-btn" data-id="${k.id}" type="button">Edit</button>
                   <button class="btn btn-sm test-key-btn" data-id="${k.id}" type="button">Test Health</button>
                   <button class="btn btn-sm toggle-key-btn" data-id="${k.id}" data-enabled="${k.enabled}" type="button">${k.enabled ? "Disable" : "Enable"}</button>
                   <button class="btn btn-sm btn-danger del-key-btn" data-id="${k.id}" type="button">Hapus</button>
@@ -105,10 +112,40 @@ export async function renderSettingsTab(container, onStatusChange) {
               </tr>`
                   )
                   .join("")
-              : `<tr><td colspan="6" class="muted">Belum ada key di data/gemini_keys.json. Tambahkan di atas, atau sistem akan fallback ke .env / Ollama.</td></tr>`
+              : `<tr><td colspan="7" class="muted">Belum ada key di data/gemini_keys.json. Tambahkan di atas, atau sistem akan fallback ke .env / Ollama.</td></tr>`
           }
         </tbody>
       </table>
+    </div>
+
+    <div class="card" id="edit-key-card" style="display:none;">
+      <h3>Edit Gemini API Key</h3>
+      <form id="edit-key-form">
+        <input id="edit-key-id" type="hidden">
+        <div class="grid-2">
+          <div class="form-row">
+            <label for="edit-key-label">Nama / Label Akun</label>
+            <input id="edit-key-label" type="text" required>
+          </div>
+          <div class="form-row">
+            <label for="edit-key-priority">Prioritas</label>
+            <input id="edit-key-priority" type="number" min="1" max="100" required>
+          </div>
+          <div class="form-row">
+            <label for="edit-key-secret">API Key Baru (kosongkan jika tidak ingin mengubah)</label>
+            <input id="edit-key-secret" type="password" placeholder="AIza... (biarkan kosong untuk mempertahankan key lama)">
+          </div>
+          <div class="form-row">
+            <label for="edit-key-model">Model Override (kosongkan = pakai Primary Model global)</label>
+            <input id="edit-key-model" type="text" placeholder="Contoh: gemini-2.5-flash">
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
+          <button class="btn" id="cancel-edit-key-btn" type="button">Batal</button>
+          <span id="edit-key-msg" class="muted"></span>
+        </div>
+      </form>
     </div>
   `;
 
@@ -120,6 +157,7 @@ export async function renderSettingsTab(container, onStatusChange) {
         label: document.getElementById("key-label").value,
         api_key: document.getElementById("key-secret").value,
         priority: Number(document.getElementById("key-priority").value),
+        model: document.getElementById("key-model").value.trim(),
       }),
     });
     if (onStatusChange) await onStatusChange();
@@ -183,5 +221,45 @@ export async function renderSettingsTab(container, onStatusChange) {
       if (onStatusChange) await onStatusChange();
       await renderSettingsTab(container, onStatusChange);
     });
+  });
+
+  const editCard = document.getElementById("edit-key-card");
+  container.querySelectorAll(".edit-key-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = keys.find((item) => item.id === btn.dataset.id);
+      if (!k) return;
+      document.getElementById("edit-key-id").value = k.id;
+      document.getElementById("edit-key-label").value = k.label || "";
+      document.getElementById("edit-key-priority").value = k.priority ?? 10;
+      document.getElementById("edit-key-secret").value = "";
+      document.getElementById("edit-key-model").value = k.model || "";
+      document.getElementById("edit-key-msg").textContent = "";
+      editCard.style.display = "block";
+      editCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+
+  document.getElementById("cancel-edit-key-btn").addEventListener("click", () => {
+    editCard.style.display = "none";
+  });
+
+  document.getElementById("edit-key-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("edit-key-id").value;
+    const payload = {
+      label: document.getElementById("edit-key-label").value.trim(),
+      priority: Number(document.getElementById("edit-key-priority").value),
+      model: document.getElementById("edit-key-model").value.trim(),
+    };
+    const newSecret = document.getElementById("edit-key-secret").value.trim();
+    if (newSecret) {
+      payload.api_key = newSecret;
+    }
+    await apiFetch(`/api/keys/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+    if (onStatusChange) await onStatusChange();
+    await renderSettingsTab(container, onStatusChange);
   });
 }

@@ -68,6 +68,8 @@ class TestFaseS9(unittest.TestCase):
                 }
             return resp
 
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             ep_dir = Path(td)
             with patch("src.fact_grounder.requests.get", side_effect=_mock_get):
@@ -91,6 +93,8 @@ class TestFaseS9(unittest.TestCase):
         assert spec2 and spec2.loader
         spec2.loader.exec_module(m02)
 
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             media_dir = Path(td)
             # DVIDS empty key skips cleanly
@@ -197,6 +201,8 @@ class TestFaseS9(unittest.TestCase):
         self.assertEqual(parsed[0]["status"], "fail")
 
         # 3. Auto-swap end-to-end with mocked Gemini Vision caller
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             tdir = Path(td)
             vault_dir = tdir / "vault" / "media"
@@ -293,13 +299,20 @@ class TestFaseS9(unittest.TestCase):
         self.assertIsNotNone(p_eng)
         self.assertTrue(p_eng["enable_fact_grounding"])
         self.assertTrue(p_eng["enable_vision_qc"])
-        self.assertIn("nasa", p_eng["sources_enabled"])
+        self.assertIn("wikimedia", p_eng["sources_enabled"])
         self.assertIn("wikimedia_video", p_eng["sources_enabled"])
 
         # Backward compatibility of ep00..ep05
         for ep in ("ep00_smoke_test", "ep01_e2e_test", "ep02_shorts_test", "ep03_gemini_tts_test", "ep04_halal_guardrail_test", "ep05_zero_capcut_test"):
-            b = BriefConfig.model_validate_json(
-                (PROJECT_ROOT / "episodes" / ep / "brief.json").read_text(encoding="utf-8")
+            b = BriefConfig.model_validate(
+                {
+                    "episode_id": ep,
+                    "title": f"Legacy {ep}",
+                    "topic": "Historical engineering documentary",
+                    "target_duration_minutes": 2.0,
+                    "era_context": "1960s",
+                    "search_era_keywords": ["apollo", "nasa"],
+                }
             )
             self.assertFalse(b.enable_fact_grounding)
             self.assertFalse(b.enable_vision_qc)
@@ -307,11 +320,23 @@ class TestFaseS9(unittest.TestCase):
         # Flask endpoints check
         app = studio_server.create_app()
         client = app.test_client()
-        r = client.get("/api/storyboard/ep00_smoke_test")
-        self.assertEqual(r.status_code, 200)
-        self.assertIn("vision_qc_report", r.get_json())
+        import shutil
+        import studio.config as cfg
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            ep_dir = tmp / "episodes" / "ep_fixture_s9"
+            ep_dir.mkdir(parents=True)
+            fix_dir = PROJECT_ROOT / "tests" / "fixtures" / "sample_short"
+            for fname in ("brief.json", "visual_plan.json"):
+                shutil.copy(fix_dir / fname, ep_dir / fname)
+            with patch.object(cfg, "PROJECT_ROOT", tmp):
+                r = client.get("/api/storyboard/ep_fixture_s9")
+                self.assertEqual(r.status_code, 200)
+                self.assertIn("vision_qc_report", r.get_json())
 
         # Packaging checklist includes Fact Grounding & Vision QC when enabled
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             tdir = Path(td)
             ep_dir = tdir / "episodes" / "ep_pkg_s9"
@@ -385,7 +410,7 @@ class TestFaseS9(unittest.TestCase):
         with (
             patch("studio.gemini_pool.get_raw_enabled_keys", return_value=fake_keys),
             patch("studio.gemini_pool.load_settings", return_value=fake_settings),
-            patch("studio.gemini_pool.genai.Client", side_effect=lambda api_key: _FakeClient(api_key)),
+            patch("studio.gemini_pool.genai.Client", side_effect=lambda api_key, **kwargs: _FakeClient(api_key)),
         ):
             out = pool.generate_vision(
                 prompt="Audit contact sheet",
@@ -412,6 +437,8 @@ class TestFaseS9(unittest.TestCase):
         from src.schemas import ChapterOutline, OutlineData
         from src.visual_guardrail import GuardrailDecision
 
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             tdir = Path(td)
             vault_dir = tdir / "vault" / "media"
@@ -590,6 +617,8 @@ class TestFaseS9(unittest.TestCase):
         from src.schemas import ChapterOutline, OutlineData
         from src.cinematic_polish import extract_stat_callouts
 
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             ep_dir = Path(td)
             (ep_dir / "narasi.txt").write_text(
@@ -639,6 +668,8 @@ class TestFaseS9(unittest.TestCase):
         self.assertGreaterEqual(stats[1]["start_offset_s"], 2.9)
 
     def test_patch_s93_vision_qc_3x2_geo_prompt_and_strict_retry_swap(self) -> None:
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             tdir = Path(td)
             vault_dir = tdir / "vault" / "media"
@@ -713,6 +744,8 @@ class TestFaseS9(unittest.TestCase):
         from src.fetchers.base import save_metadata
         from src.pd_fetchers import WikimediaRateLimitError
 
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             media_dir = Path(td)
             img_p = media_dir / "wikimedia_test.jpg"
@@ -768,6 +801,8 @@ class TestFaseS9(unittest.TestCase):
         import subprocess
         import studio.storyboard as sb_mod
 
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             tdir = Path(td)
             ep_dir = tdir / "episodes" / "ep_mp4_thumb"
@@ -905,6 +940,8 @@ class TestPatchS94ExactChapterSplit(unittest.TestCase):
 
     def test_ep01_mid_cue_chapter_opening_is_split_cleanly(self) -> None:
         m02 = self.m02
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             ep_dir = _s94_episode(td)
             srt = ep_dir / "narasi.srt"
@@ -963,6 +1000,8 @@ class TestPatchS94ExactChapterSplit(unittest.TestCase):
 
     def test_short_chapter_tail_merges_into_previous_beat(self) -> None:
         m02 = self.m02
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             ep_dir = Path(td)
             srt = ep_dir / "narasi.srt"
@@ -991,6 +1030,8 @@ class TestPatchS94ExactChapterSplit(unittest.TestCase):
 
     def test_chapter_timestamps_json_has_priority(self) -> None:
         m02 = self.m02
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             ep_dir = _s94_episode(td)
             srt = ep_dir / "narasi.srt"
@@ -1083,6 +1124,8 @@ class TestPatchS94ExactChapterSplit(unittest.TestCase):
             lines = [f"file '{p.resolve().as_posix()}'" for p in entries]
             (chunks_dir / "concat_vo.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             ep_dir = Path(td)
             (ep_dir / "brief.json").write_text(
@@ -1224,6 +1267,8 @@ class TestPatchS95PackagingCleanCreditsAndTags(unittest.TestCase):
         self.assertIn("Additional royalty-free stock imagery & footage via Pixabay / Pexels", block)
 
         # End-to-end generate_youtube_package keeps full compliance count while description uses clean tiered block
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             ep_id = "ep_s95"
@@ -1413,6 +1458,8 @@ class TestPatchS96CompanionShortsUpgrade(unittest.TestCase):
         assert spec1a and spec1a.loader
         spec1a.loader.exec_module(m01a)
 
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             tdir = Path(td)
             vault_dir = tdir / "vault" / "media"
@@ -1463,6 +1510,8 @@ class TestPatchS96CompanionShortsUpgrade(unittest.TestCase):
         assert spec3 and spec3.loader
         spec3.loader.exec_module(m03)
 
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             tdir = Path(td)
             img_16_9 = tdir / "normal_16_9.jpg"
@@ -1474,13 +1523,16 @@ class TestPatchS96CompanionShortsUpgrade(unittest.TestCase):
             self.assertGreater(int(c_full[10, 540, 0]), 140)
 
             img_wide = tdir / "wide_map.jpg"
-            Image.new("RGB", (1200, 400), (20, 60, 180)).save(img_wide)  # aspect = 3.0 > 1.85
+            Image.new("RGB", (1200, 400), (20, 60, 180)).save(img_wide)  # aspect = 3.0 -> still full-bleed (Patch S10.7)
             c_slate = m03._prepare_photo_canvas(
                 img_wide, 1080, 1920, apply_default_vignette=False, portrait_framing="smart_crop_pan"
             )
-            self.assertEqual(tuple(int(x) for x in c_slate[10, 540]), (42, 23, 15))
+            self.assertEqual(c_slate.shape, (1920, 1080, 3))
+            self.assertGreater(int(c_slate[10, 540, 0]), 140)
 
         # (d) Shorts packaging: attributions in description before #Shorts, clean pinned_comment
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             tdir = Path(td)
             ep_dir = tdir / "episodes" / "ep_short_pkg"
@@ -1568,6 +1620,8 @@ class TestPatchS96CompanionShortsUpgrade(unittest.TestCase):
         self.assertIn(1, callouts)
         self.assertEqual(callouts[1]["value"], "50,000 TONS")
 
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             out_png = Path(td) / "stat_portrait.png"
             render_stat_callout_png("50,000 TONS", "TOTAL WEIGHT", out_png, canvas_format="portrait")

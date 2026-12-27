@@ -1,0 +1,93 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0B0C0F;
+    }
+    #s02-stage {
+      position: absolute;
+      inset: 0;
+    }
+    .bg-video {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+    }
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 52%, rgba(11, 12, 15, 0.45) 12%, rgba(11, 12, 15, 0.90) 100%);
+    }
+    .safe-stage {
+      position: absolute;
+      left: 120px;
+      top: 315px;
+      width: 768px;
+      height: 760px;
+    }
+    .title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 74px;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.90);
+    }
+    .title-brass {
+      color: #D4A359;
+    }
+    .sub {
+      margin-top: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 32px;
+      color: #F2EFE9;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.90);
+    }
+    .rotor-svg {
+      margin-top: 24px;
+      width: 768px;
+      height: 460px;
+      overflow: visible;
+    }
+  </style>
+  <div id="root" data-composition-id="s02_rotor" data-width="1080" data-height="1920">
+    <div id="s02-stage">
+      <video id="s02-vid-a" class="clip bg-video" src="assets/video/watch_s1_b.mp4" data-start="0" data-duration="5.22" muted playsinline data-layout-ignore></video>
+      <video id="s02-vid-b" class="clip bg-video" src="assets/video/watch_s2_b.mp4" data-start="5.22" data-duration="5.22" muted playsinline data-layout-ignore></video>
+      <div class="scrim" data-layout-ignore></div>
+      <div class="safe-stage">
+        <div id="s02-title" class="title">POWERED BY<br /><span class="title-brass">GRAVITY</span></div>
+        <div id="s02-sub" class="sub">a heavy half-moon weight swings as you move</div>
+        <svg class="rotor-svg" viewBox="0 0 768 460" width="768" height="460" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="384" cy="230" r="175" fill="rgba(11,12,15,0.35)" stroke="rgba(242,239,233,0.35)" stroke-width="2" />
+          <g id="s02-rotor">
+            <path d="M 218 230 A 166 166 0 0 0 550 230 L 444 230 A 60 60 0 0 1 324 230 Z" fill="rgba(212,163,89,0.78)" stroke="#F2EFE9" stroke-width="2.5" />
+            <circle cx="384" cy="230" r="24" fill="#0B0C0F" stroke="#D4A359" stroke-width="5" />
+          </g>
+          <line id="s02-grav" x1="384" y1="305" x2="384" y2="410" stroke="#E05A47" stroke-width="4" stroke-linecap="round" />
+          <polygon id="s02-grav-head" points="373,398 384,422 395,398" fill="#E05A47" />
+          <text id="s02-grav-lbl" x="418" y="408" fill="#F2EFE9" font-family="Montserrat, sans-serif" font-weight="700" font-size="28">GRAVITY PULLS</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s02-stage", { scale: 1.25, filter: "blur(12px)", opacity: 0 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.55, ease: "expo.out" }, 0);
+    tl.fromTo("#s02-rotor", { rotation: -45, svgOrigin: "384 230" }, { rotation: 65, duration: 2.8, ease: "power2.inOut" }, 0.3);
+    tl.to("#s02-rotor", { rotation: -30, duration: 2.6, ease: "power2.inOut" }, 3.1);
+    tl.to("#s02-rotor", { rotation: 360, duration: 4.0, ease: "expo.out" }, 5.7);
+    tl.fromTo("#s02-grav", { scaleY: 0, transformOrigin: "top center", opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.5, ease: "expo.out" }, 2.2);
+    tl.fromTo("#s02-grav-head", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "expo.out" }, 2.5);
+    tl.fromTo("#s02-grav-lbl", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, 2.55);
+    tl.fromTo("#s02-stage", { x: 0 }, { x: -1080, duration: 0.32, ease: "power3.in" }, 10.12);
+    window.__timelines["s02_rotor"] = tl;
+  </script>
+</template>

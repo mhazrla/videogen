@@ -117,11 +117,11 @@ BUILTIN_PRESETS: list[dict[str, Any]] = [
         "enable_hook_pacing": True,
         "enable_stat_callouts": True,
         "enable_auto_sfx": True,
-        "sources_enabled": ["wikimedia", "wikimedia_video", "nasa", "pixabay", "pexels"],
+        "sources_enabled": ["wikimedia", "wikimedia_video", "pexels"],
         "enable_fact_grounding": True,
         "enable_vision_qc": True,
-        "enable_motion_diagrams": False,
-        "motion_diagram_ratio": 0.25,
+        "enable_motion_diagrams": True,
+        "motion_diagram_ratio": 0.45,
     },
     {
         "id": "halal_mega_engineering",
@@ -148,11 +148,11 @@ BUILTIN_PRESETS: list[dict[str, Any]] = [
         "enable_hook_pacing": True,
         "enable_stat_callouts": True,
         "enable_auto_sfx": True,
-        "sources_enabled": ["wikimedia", "wikimedia_video", "nasa", "pixabay", "pexels"],
+        "sources_enabled": ["wikimedia", "wikimedia_video", "pexels"],
         "enable_fact_grounding": True,
         "enable_vision_qc": True,
-        "enable_motion_diagrams": False,
-        "motion_diagram_ratio": 0.25,
+        "enable_motion_diagrams": True,
+        "motion_diagram_ratio": 0.55,
     },
     {
         "id": "halal_islamic_science",
@@ -179,9 +179,39 @@ BUILTIN_PRESETS: list[dict[str, Any]] = [
         "enable_hook_pacing": True,
         "enable_stat_callouts": True,
         "enable_auto_sfx": True,
-        "sources_enabled": ["wikimedia", "wikimedia_video", "nasa", "pixabay", "pexels"],
+        "sources_enabled": ["wikimedia", "wikimedia_video", "pexels"],
         "enable_fact_grounding": True,
         "enable_vision_qc": True,
+    },
+    {
+        "id": "scale_mechanics_editorial",
+        "name": "Scale & Mechanics Editorial (6–7m + Short Package)",
+        "builtin": True,
+        "language": "en",
+        "voice": "en-US-AndrewNeural",
+        "upload_target": "youtube_main",
+        "canvas_format": "landscape",
+        "target_duration_minutes": 6.5,
+        "narrative_style": "scale_mechanics_editorial",
+        "target_audience": "US",
+        "unit_system": "imperial_first",
+        "tone": "sharp, curious friend explaining unbelievable engineering over coffee",
+        "burn_subtitles": False,
+        "include_end_credits": False,
+        "visual_guardrail_mode": "objects_only",
+        "guardrail_sensitivity": "strict",
+        "audio_mode": "ambient_sfx",
+        "show_archive_badge": False,
+        "show_chapter_lower_third": False,
+        "chapter_transition_style": "clean_title_card",
+        "color_grade_preset": "engineering_slate",
+        "enable_hook_pacing": True,
+        "enable_stat_callouts": True,
+        "enable_auto_sfx": True,
+        "enable_fact_grounding": True,
+        "enable_vision_qc": True,
+        "enable_motion_diagrams": False,
+        "sources_enabled": ["wikimedia", "wikimedia_video", "openverse", "pixabay"],
     },
 ]
 
@@ -211,23 +241,62 @@ def slugify_episode_id(text: str) -> str:
     return slug[:40] or f"ep_{uuid.uuid4().hex[:6]}"
 
 
+def resolve_sources_for_topic(title: str, topic: str, era_context: str) -> list[str]:
+    """Select clean archival/stock sources automatically based on topic domain & era."""
+    hay = f"{title or ''} {topic or ''} {era_context or ''}".lower()
+    sources = ["wikimedia", "wikimedia_video", "openverse", "loc", "pexels"]
+
+    if re.search(
+        r"\b(nasa|apollo|saturn\s*v|rocket|spacecraft|space\s+race|aerospace|lunar|shuttle|orbit|astronaut|gemini\s+program|mercury\s+program|esa|hubble|webb|astronomy|cosmos|planet)\b",
+        hay,
+    ):
+        sources.extend(["nasa", "esa"])
+
+    if re.search(
+        r"\b(military|naval|navy|aircraft\s+carrier|battleship|submarine|us\s+army\s+corps|army\s+corps\s+of\s+engineers|pentagon|air\s+force|warship|destroyer)\b",
+        hay,
+    ):
+        sources.append("dvids")
+
+    has_us_domain = bool(
+        re.search(
+            r"\b(usa|u\.s\.|u\.s\.a\.|united\s+states|american|hoover\s+dam|golden\s+gate|tennessee\s+valley|tva|interstate|grand\s+coulee|manhattan|new\s+york|california|detroit|chicago|panama\s+canal)\b",
+            hay,
+        )
+    )
+    has_midcentury_era = bool(
+        re.search(r"\b(19[2-6]\d|197[0-5]|19[2-7]0s|hoover\s+dam|golden\s+gate|tennessee\s+valley|interstate)\b", hay)
+    )
+    if has_us_domain and has_midcentury_era:
+        sources.append("prelinger")
+
+    return sources
+
+
 def resolve_target_defaults(
     upload_target: str,
     canvas_format: Optional[str] = None,
     target_duration_minutes: Optional[float] = None,
+    target_duration_sec: Optional[int] = None,
     burn_subtitles: Optional[bool] = None,
     include_end_credits: Optional[bool] = None,
 ) -> dict[str, Any]:
     """Resolve smart defaults for YouTube Main vs YouTube Shorts while allowing manual overrides."""
     is_shorts = upload_target == "youtube_shorts"
+    if target_duration_minutes is not None:
+        eff_min = float(target_duration_minutes)
+        eff_sec = int(round(eff_min * 60.0))
+    elif target_duration_sec is not None:
+        eff_sec = int(target_duration_sec)
+        eff_min = round(eff_sec / 60.0, 4)
+    else:
+        eff_min = 0.85 if is_shorts else 14.0
+        eff_sec = 50 if is_shorts else 840
     return {
         "upload_target": "youtube_shorts" if is_shorts else "youtube_main",
         "canvas_format": canvas_format or ("portrait" if is_shorts else "landscape"),
-        "target_duration_minutes": float(
-            target_duration_minutes
-            if target_duration_minutes is not None
-            else (0.85 if is_shorts else 15.0)
-        ),
+        "target_duration_minutes": eff_min,
+        "target_duration_sec": eff_sec,
         "burn_subtitles": bool(burn_subtitles if burn_subtitles is not None else is_shorts),
         "include_end_credits": bool(
             include_end_credits if include_end_credits is not None else (not is_shorts)
@@ -380,6 +449,10 @@ def generate_brief(
     upload_target: str = "youtube_main",
     canvas_format: Optional[str] = None,
     target_duration_minutes: Optional[float] = None,
+    target_duration_sec: Optional[int] = None,
+    narrative_style: Optional[str] = None,
+    target_audience: Optional[str] = None,
+    unit_system: Optional[str] = None,
     voice: Optional[str] = None,
     style_preset_id: Optional[str] = None,
     hook_angle: Optional[str] = None,
@@ -405,6 +478,7 @@ def generate_brief(
     show_chapter_lower_third: Optional[bool] = None,
     chapter_transition_style: Optional[str] = None,
     color_grade_preset: Optional[str] = None,
+    color_grade: Optional[str] = None,
     enable_hook_pacing: Optional[bool] = None,
     enable_stat_callouts: Optional[bool] = None,
     enable_auto_sfx: Optional[bool] = None,
@@ -416,6 +490,8 @@ def generate_brief(
     portrait_framing: Optional[str] = None,
     enable_motion_diagrams: Optional[bool] = None,
     motion_diagram_ratio: Optional[float] = None,
+    auto_companion_shorts: int = 0,
+    auto_select_sources: Optional[bool] = None,
     create_episode: bool = True,
     llm_client: Optional[LLMClient] = None,
 ) -> dict[str, Any]:
@@ -433,6 +509,11 @@ def generate_brief(
             target_duration_minutes
             if target_duration_minutes is not None
             else (preset.get("target_duration_minutes") if preset else None)
+        ),
+        target_duration_sec=(
+            target_duration_sec
+            if target_duration_sec is not None
+            else (preset.get("target_duration_sec") if preset else None)
         ),
         burn_subtitles=burn_subtitles if burn_subtitles is not None else (preset.get("burn_subtitles") if preset else None),
         include_end_credits=(
@@ -454,7 +535,7 @@ def generate_brief(
     eff_show_badge = show_archive_badge if show_archive_badge is not None else (preset.get("show_archive_badge", True) if preset else True)
     eff_show_lower = show_chapter_lower_third if show_chapter_lower_third is not None else (preset.get("show_chapter_lower_third", True) if preset else True)
     eff_ch_style = chapter_transition_style or (preset.get("chapter_transition_style") if preset else None) or "lower_third"
-    eff_grade = color_grade_preset or (preset.get("color_grade_preset") if preset else None) or "none"
+    eff_grade = color_grade_preset or color_grade or (preset.get("color_grade_preset") if preset else None) or "none"
     eff_hook_pacing = enable_hook_pacing if enable_hook_pacing is not None else bool(preset.get("enable_hook_pacing", False) if preset else False)
     eff_stat_callouts = enable_stat_callouts if enable_stat_callouts is not None else bool(preset.get("enable_stat_callouts", False) if preset else False)
     eff_auto_sfx = enable_auto_sfx if enable_auto_sfx is not None else bool(preset.get("enable_auto_sfx", False) if preset else False)
@@ -488,12 +569,42 @@ Return ONLY valid JSON:
         search_era_keywords = search_era_keywords or enriched.get("search_era_keywords") or [clean_topic]
         hook_angle = hook_angle or enriched.get("hook_angle")
 
+    eff_auto_shorts = (
+        max(0, min(2, int(auto_companion_shorts or 0)))
+        if resolved["upload_target"] == "youtube_main"
+        else 0
+    )
+
+    eff_auto_sources = (
+        bool(auto_select_sources)
+        if auto_select_sources is not None
+        else bool((preset or {}).get("auto_select_sources", True))
+    )
+    if sources_enabled is not None and auto_select_sources is None:
+        eff_sources = list(sources_enabled)
+    elif eff_auto_sources:
+        eff_sources = resolve_sources_for_topic(title or "", clean_topic, era_context or "")
+    elif sources_enabled is not None:
+        eff_sources = list(sources_enabled)
+    else:
+        eff_sources = list((preset or {}).get("sources_enabled") or ["wikimedia", "wikimedia_video", "pexels"])
+
+    eff_narrative_style = narrative_style or (preset.get("narrative_style") if preset else None) or (
+        "explainer" if resolved["upload_target"] == "youtube_shorts" else "storytelling_4act"
+    )
+    eff_target_audience = target_audience or (preset.get("target_audience") if preset else None) or "US"
+    eff_unit_system = unit_system or (preset.get("unit_system") if preset else None) or "imperial_first"
+
     ep_id = slugify_episode_id(episode_id or title or clean_topic)
     brief = BriefConfig(
         episode_id=ep_id,
         title=title,
         topic=clean_topic,
         target_duration_minutes=resolved["target_duration_minutes"],
+        target_duration_sec=resolved["target_duration_sec"],
+        narrative_style=eff_narrative_style,
+        target_audience=eff_target_audience,
+        unit_system=eff_unit_system,
         language=eff_lang,
         voice=eff_voice,
         tone=eff_tone,
@@ -505,7 +616,8 @@ Return ONLY valid JSON:
         custom_system_prompt=eff_sys_prompt,
         hook_angle=hook_angle,
         forbidden_cliches=eff_cliches,
-        sources_enabled=sources_enabled or preset.get("sources_enabled") or ["wikimedia", "prelinger", "pixabay", "pexels"],
+        sources_enabled=eff_sources,
+        auto_select_sources=eff_auto_sources,
         burn_subtitles=resolved["burn_subtitles"],
         include_end_credits=resolved["include_end_credits"],
         tts_provider=tts_provider,
@@ -549,24 +661,39 @@ Return ONLY valid JSON:
             if enable_motion_diagrams is not None
             else bool((preset or {}).get("enable_motion_diagrams", False))
         ),
-        motion_diagram_ratio=(
-            float(motion_diagram_ratio)
-            if motion_diagram_ratio is not None
-            else float((preset or {}).get("motion_diagram_ratio", 0.25))
+        motion_diagram_ratio=max(
+            0.10,
+            min(
+                0.45,
+                float(motion_diagram_ratio)
+                if motion_diagram_ratio is not None
+                else float((preset or {}).get("motion_diagram_ratio", 0.25)),
+            ),
         ),
+        auto_companion_shorts=eff_auto_shorts,
     )
 
     brief_path: Optional[Path] = None
+    companion_dirs: list[Path] = []
     if create_episode:
         ep_dir = _episodes_dir() / brief.episode_id
         ep_dir.mkdir(parents=True, exist_ok=True)
         brief_path = ep_dir / "brief.json"
         brief_path.write_text(brief.model_dump_json(indent=2), encoding="utf-8")
+        if eff_auto_shorts > 0:
+            from src.companion_planner import create_companion_short_folders
+
+            companion_dirs = create_companion_short_folders(
+                main_episode_dir=ep_dir,
+                count=eff_auto_shorts,
+                llm_client=llm_client,
+            )
 
     result = {
         "brief": brief.model_dump(),
         "episode_dir": str(brief_path.parent) if brief_path else None,
         "brief_path": str(brief_path) if brief_path else None,
+        "companion_episode_dirs": [str(p) for p in companion_dirs],
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     _append_brief_history(result)
@@ -685,6 +812,7 @@ def list_episodes() -> list[dict[str, Any]]:
                     "title": brief.title,
                     "upload_target": brief.upload_target,
                     "canvas_format": brief.canvas_format,
+                    "companion_of": brief.companion_of,
                     "target_duration_minutes": brief.target_duration_minutes,
                     "has_narasi": (d / "narasi.txt").exists(),
                     "has_vo": (d / "vo.wav").exists(),

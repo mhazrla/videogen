@@ -142,11 +142,18 @@ def get_raw_key_by_id(key_id: str) -> dict[str, Any] | None:
         return None
 
 
-def add_key(label: str, api_key: str, priority: int = 10, enabled: bool = True) -> dict[str, Any]:
+def add_key(
+    label: str,
+    api_key: str,
+    priority: int = 10,
+    enabled: bool = True,
+    model: str = "",
+) -> dict[str, Any]:
     clean_key = (api_key or "").strip()
     if not clean_key:
         raise ValueError("API key cannot be empty.")
     clean_label = (label or "").strip() or "Gemini Key"
+    clean_model = (model or "").strip()
 
     with _LOCK:
         keys = _load_keys_raw()
@@ -156,6 +163,7 @@ def add_key(label: str, api_key: str, priority: int = 10, enabled: bool = True) 
             "api_key": clean_key,
             "priority": int(priority),
             "enabled": bool(enabled),
+            "model": clean_model,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         keys.append(new_entry)
@@ -178,6 +186,8 @@ def update_key(key_id: str, updates: dict[str, Any]) -> dict[str, Any] | None:
                     item["enabled"] = bool(updates["enabled"])
                 if "api_key" in updates and str(updates["api_key"]).strip():
                     item["api_key"] = str(updates["api_key"]).strip()
+                if "model" in updates:
+                    item["model"] = str(updates["model"] or "").strip()
                 keys[idx] = item
                 _save_keys_raw(keys)
                 out = dict(item)

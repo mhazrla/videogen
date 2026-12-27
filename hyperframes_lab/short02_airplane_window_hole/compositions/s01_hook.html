@@ -1,0 +1,113 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0C0D10;
+    }
+    #s01-cam {
+      position: absolute;
+      inset: 0;
+      transform-origin: 31% 57%;
+    }
+    #s01-bg-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    #s01-bg-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 42% 48%, rgba(12, 13, 16, 0.18) 18%, rgba(12, 13, 16, 0.86) 100%);
+    }
+    .safe-stage {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      width: 768px;
+      height: 780px;
+    }
+    .mask-line {
+      overflow: hidden;
+      padding: 4px 14px 6px 2px;
+    }
+    .serif-lead {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: #EDEAE4;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+    }
+    .hero-word {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 138px;
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.72);
+    }
+    .sub-line {
+      margin-top: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 36px;
+      line-height: 1.15;
+      color: #EDEAE4;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+    }
+    .reticle-svg {
+      position: absolute;
+      left: 168px;
+      top: 530px;
+      width: 440px;
+      height: 160px;
+      overflow: visible;
+    }
+  </style>
+  <div id="root" data-composition-id="s01_hook" data-width="1080" data-height="1920">
+    <div id="s01-cam">
+      <div id="s01-bg-wrap" data-layout-ignore>
+        <img src="assets/img/window_view.jpg" alt="Airplane window view" />
+      </div>
+      <div class="vignette" data-layout-ignore></div>
+      <div class="safe-stage">
+        <div class="mask-line">
+          <div id="s01-lead" class="serif-lead">Why a 1mm</div>
+        </div>
+        <div class="mask-line">
+          <div id="s01-hole" class="hero-word">HOLE</div>
+        </div>
+        <div class="mask-line">
+          <div id="s01-sub" class="sub-line">keeps the cabin intact</div>
+        </div>
+        <svg class="reticle-svg" viewBox="0 0 440 160" width="440" height="160" xmlns="http://www.w3.org/2000/svg">
+          <circle id="s01-ring" cx="44" cy="84" r="30" fill="none" stroke="#E63946" stroke-width="3" stroke-dasharray="190" stroke-dashoffset="190" />
+          <line id="s01-leader" x1="74" y1="84" x2="188" y2="84" stroke="#E63946" stroke-width="2.5" stroke-dasharray="120" stroke-dashoffset="120" />
+          <text id="s01-tag" x="204" y="94" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="700" font-size="30" letter-spacing="0.08em">1 MM BLEED</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s01-bg-wrap", { scale: 1.04 }, { scale: 1.15, duration: 8.8, ease: "power1.inOut" }, 0);
+    tl.fromTo("#s01-lead", { clipPath: "inset(100% 0 0 0)", y: 24 }, { clipPath: "inset(0% 0 0 0)", y: 0, duration: 0.65, ease: "expo.out" }, 0);
+    tl.fromTo("#s01-hole", { clipPath: "inset(100% 0 0 0)", y: 36 }, { clipPath: "inset(0% 0 0 0)", y: 0, duration: 0.72, ease: "expo.out" }, 0.08);
+    tl.fromTo("#s01-sub", { clipPath: "inset(100% 0 0 0)", y: 20 }, { clipPath: "inset(0% 0 0 0)", y: 0, duration: 0.65, ease: "expo.out" }, 0.18);
+    tl.fromTo("#s01-ring", { strokeDashoffset: 190 }, { strokeDashoffset: 0, duration: 0.55, ease: "expo.out" }, 3.8);
+    tl.fromTo("#s01-leader", { strokeDashoffset: 120 }, { strokeDashoffset: 0, duration: 0.4, ease: "expo.out" }, 4.05);
+    tl.fromTo("#s01-tag", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, 4.2);
+    // Caused Zoom-Through into the 1mm hole
+    tl.fromTo("#s01-cam", { scale: 1, filter: "blur(0px)" }, { scale: 3.8, filter: "blur(14px)", duration: 0.72, ease: "power3.in" }, 8.9);
+    window.__timelines["s01_hook"] = tl;
+  </script>
+</template>

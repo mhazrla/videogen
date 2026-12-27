@@ -64,12 +64,17 @@ def compute_chapter_timestamps(plan: VisualPlan) -> list[dict[str, Any]]:
     return chapters
 
 
-def collect_unique_attributions(plan: VisualPlan) -> list[dict[str, str]]:
+def collect_unique_attributions(plan: VisualPlan, work_dir: Optional[Path] = None) -> list[dict[str, str]]:
     """Collect unique public domain attributions from vault/media/*.meta.json."""
     vault_media = cfg.PROJECT_ROOT / "vault" / "media"
     seen: set[str] = set()
     items: list[dict[str, str]] = []
     for beat in plan.beats:
+        is_diagram = (beat.asset_type == "motion_diagram") or (beat.media_type == "motion_diagram")
+        if is_diagram:
+            has_fallback = work_dir is not None and (work_dir / f"beat_{beat.beat_index:03d}.fallback").exists()
+            if not has_fallback:
+                continue
         if beat.asset_filename in seen:
             continue
         seen.add(beat.asset_filename)
@@ -576,7 +581,7 @@ def generate_youtube_package(
     )
 
     timestamps = compute_chapter_timestamps(plan)
-    attributions = collect_unique_attributions(plan)
+    attributions = collect_unique_attributions(plan, work_dir=ep_dir / "work")
     compliance = build_compliance_checklist(ep_dir, brief, plan, attributions)
     is_shorts = brief.upload_target == "youtube_shorts"
 

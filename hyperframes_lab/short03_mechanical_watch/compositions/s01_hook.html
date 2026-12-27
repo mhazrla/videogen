@@ -1,0 +1,92 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0B0C0F;
+    }
+    #s01-cam {
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 52%;
+    }
+    .bg-video {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+    }
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 52%, rgba(11, 12, 15, 0.22) 18%, rgba(11, 12, 15, 0.88) 100%);
+    }
+    .safe-stage {
+      position: absolute;
+      left: 120px;
+      top: 320px;
+      width: 768px;
+      height: 760px;
+    }
+    .mask-line {
+      overflow: hidden;
+      padding: 4px 12px 6px 2px;
+    }
+    .lead {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 1.1;
+      color: #D4A359;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.88);
+    }
+    .hero {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 112px;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.90);
+    }
+    .sub {
+      margin-top: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 34px;
+      color: #F2EFE9;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.90);
+    }
+    .rule {
+      margin-top: 22px;
+      width: 160px;
+      height: 4px;
+      background: #D4A359;
+    }
+  </style>
+  <div id="root" data-composition-id="s01_hook" data-width="1080" data-height="1920">
+    <div id="s01-cam">
+      <video id="s01-vid-a" class="clip bg-video" src="assets/video/watch_s1_a.mp4" data-start="0" data-duration="4.96" muted playsinline data-layout-ignore></video>
+      <video id="s01-vid-b" class="clip bg-video" src="assets/video/watch_s2_a.mp4" data-start="4.96" data-duration="4.96" muted playsinline data-layout-ignore></video>
+      <div class="vignette" data-layout-ignore></div>
+      <div class="safe-stage">
+        <div class="mask-line"><div id="s01-lead" class="lead">Zero batteries.</div></div>
+        <div class="mask-line"><div id="s01-hero" class="hero">RUNS FOR<br />DECADES</div></div>
+        <div class="mask-line"><div id="s01-sub" class="sub">powered by your wrist</div></div>
+        <div id="s01-rule" class="rule"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s01-lead", { clipPath: "inset(100% 0 0 0)", y: 20 }, { clipPath: "inset(0% 0 0 0)", y: 0, duration: 0.6, ease: "expo.out" }, 0);
+    tl.fromTo("#s01-hero", { clipPath: "inset(100% 0 0 0)", y: 32 }, { clipPath: "inset(0% 0 0 0)", y: 0, duration: 0.72, ease: "expo.out" }, 0.08);
+    tl.fromTo("#s01-sub", { clipPath: "inset(100% 0 0 0)", y: 18 }, { clipPath: "inset(0% 0 0 0)", y: 0, duration: 0.6, ease: "expo.out" }, 0.16);
+    tl.fromTo("#s01-rule", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, 0.25);
+    tl.fromTo("#s01-cam", { scale: 1, filter: "blur(0px)" }, { scale: 3.2, filter: "blur(14px)", duration: 0.7, ease: "power3.in" }, 9.22);
+    window.__timelines["s01_hook"] = tl;
+  </script>
+</template>

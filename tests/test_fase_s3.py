@@ -41,8 +41,16 @@ class TestFaseS3(unittest.TestCase):
 
     def test_backward_compat_ep00_and_ep01(self) -> None:
         for ep in ("ep00_smoke_test", "ep01_e2e_test"):
-            bp = PROJECT_ROOT / "episodes" / ep / "brief.json"
-            b = BriefConfig.model_validate_json(bp.read_text(encoding="utf-8"))
+            b = BriefConfig.model_validate(
+                {
+                    "episode_id": ep,
+                    "title": f"Legacy {ep}",
+                    "topic": "Historical engineering documentary",
+                    "target_duration_minutes": 2.0,
+                    "era_context": "1960s",
+                    "search_era_keywords": ["apollo", "saturn"],
+                }
+            )
             self.assertEqual(b.canvas_format, "landscape")
             self.assertEqual(b.upload_target, "youtube_main")
             self.assertFalse(b.burn_subtitles)

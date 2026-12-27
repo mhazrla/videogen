@@ -1,0 +1,96 @@
+{
+  "episode_id": "ep04_short01_why_elevators_fall_up",
+  "upload_target": "youtube_shorts",
+  "canvas_format": "portrait",
+  "duration_sec": 24.381,
+  "generated_at": "2026-12-24T15:05:00.501783+00:00",
+  "titles": [
+    "Why Elevators Fall UP (Not Down) #Shorts",
+    "The Scary Truth About Elevator Brakes #Shorts",
+    "Why Empty Elevators Crash Upward #Shorts",
+    "How Skyscraper Elevator Brakes Work #Shorts",
+    "The Counterweight Secret of Elevators #Shorts"
+  ],
+  "description": "Did you know that empty skyscraper elevators with failed roof brakes actually shoot upward instead of crashing down? Discover the physics behind this terrifying engineering anomaly.\n\nARCHIVAL SOURCES & CREDITS:\n- Public domain archival sources.\n\n#Shorts #Engineering #Documentary #History #Science",
+  "timestamps": [
+    {
+      "chapter_number": 1,
+      "time": "00:00",
+      "seconds": 0.0,
+      "title": "Why Elevators Fall UP (Not Down)"
+    }
+  ],
+  "attributions": [],
+  "hashtags": [
+    "#Shorts",
+    "#Engineering",
+    "#Documentary",
+    "#History",
+    "#Science"
+  ],
+  "tags": [
+    "elevator safety",
+    "skyscraper engineering",
+    "how elevators work",
+    "elevator counterweight",
+    "mechanical engineering",
+    "historical inventions",
+    "science documentary",
+    "urban architecture",
+    "physics mysteries",
+    "elevator brakes",
+    "engineering marvels",
+    "invention history",
+    "how stuff works",
+    "hidden technology",
+    "Why Elevators Fall UP (Not Down)",
+    "skyscraper elevator",
+    "elevator shaft",
+    "history documentary",
+    "how it works"
+  ],
+  "tags_csv": "elevator safety, skyscraper engineering, how elevators work, elevator counterweight, mechanical engineering, historical inventions, science documentary, urban architecture, physics mysteries, elevator brakes, engineering marvels, invention history, how stuff works, hidden technology, Why Elevators Fall UP (Not Down), skyscraper elevator, elevator shaft, history documentary, how it works",
+  "pinned_comment": "Would you rather be in an elevator falling down or shooting up? Let us know below!",
+  "compliance": [
+    {
+      "item": "Public Domain / License Metadata",
+      "status": "WARN",
+      "detail": "0/9 aset memiliki .meta.json."
+    },
+    {
+      "item": "Anti-Repeat Guardrail",
+      "status": "PASS",
+      "detail": "Riwayat pemakaian aset tercatat di vault/usage_history.json."
+    },
+    {
+      "item": "AI Clich\u00e9 Hygiene",
+      "status": "PASS",
+      "detail": "Naskah bebas frasa klise AI."
+    },
+    {
+      "item": "Voice-Over (-14 LUFS)",
+      "status": "PASS",
+      "detail": "vo.wav tersedia."
+    },
+    {
+      "item": "Shorts Duration <= 60s & 9:16 Safe-Zone",
+      "status": "PASS",
+      "detail": "Durasi 24.38s, kanvas portrait, burn_subtitles=True."
+    },
+    {
+      "item": "Halal / Modest Visual & Non-Music Guardrail",
+      "status": "PASS",
+      "detail": "Visual guardrail: off (standard, 0 aset diblokir) | Audio mode: ambient_sfx."
+    },
+    {
+      "item": "Cinematic Auto-Polish (Zero-CapCut)",
+      "status": "PASS",
+      "detail": "Color Grade=engineering_slate | Stat Callouts=0 | Auto Non-Music SFX=False | Archive Credits di deskripsi YouTube=aktif."
+    },
+    {
+      "item": "YouTube Synthetic Content Disclosure",
+      "status": "WARN",
+      "detail": "Ingat centang opsi 'Altered or synthetic content' di YouTube Studio jika memakai narasi/VO AI."
+    }
+  ]
+}

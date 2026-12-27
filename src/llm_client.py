@@ -65,6 +65,7 @@ class LLMClient:
         temperature: float = 0.7,
         json_mode: bool = False,
         max_retries: int = 3,
+        model_override: Optional[str] = None,
     ) -> str:
         """Generate text (or JSON string) from the configured LLM provider with retries."""
         if self.provider == "gemini" and self._use_pool:
@@ -75,6 +76,7 @@ class LLMClient:
                 system_prompt=system_prompt,
                 temperature=temperature,
                 json_mode=json_mode,
+                model_override=model_override,
             )
 
         last_error: Optional[Exception] = None

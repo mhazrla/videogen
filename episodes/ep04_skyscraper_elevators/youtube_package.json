@@ -1,0 +1,146 @@
+{
+  "episode_id": "ep04_skyscraper_elevators",
+  "upload_target": "youtube_main",
+  "canvas_format": "landscape",
+  "duration_sec": 373.087,
+  "generated_at": "2026-12-24T15:12:11.024411+00:00",
+  "titles": [
+    "Why Skyscraper Elevators Can't Fall",
+    "How Modern Skyscrapers Stopped Elevators From Falling",
+    "The Engineering Marvel That Keeps Skyscraper Elevators Safe",
+    "What Happens If Every Elevator Cable Snaps?",
+    "The Secret Mechanics Behind Skyscraper Elevator Safety"
+  ],
+  "description": "Have you ever wondered why skyscraper elevators are completely immune to freefalls, even if every single steel traction cable miraculously snapped? Dive into the hidden engineering marvels that protect millions of passengers every single day in the world's tallest buildings. From high-tech mechanical braking systems that require zero electricity to terrifying physics phenomena like the bicycle pump effect, modern elevator shafts are masterpieces of fail-safe survival.\n\nIn this documentary, we explore the four critical mechanical traps designed to catch a falling cabin mid-air, the counterweight physics that can actually make an empty elevator rise when brakes fail, and the severe physical limits of steel in ultra-tall skyscrapers. Discover how brilliant safety innovations transformed towering vertical cities from death traps into the safest transit systems on Earth.\n\nCHAPTERS:\n00:00 The Eight-Cable Myth\n01:34 The Hidden Iron Twin That Makes You Fall Up\n03:05 The Seatbelt Trick That Bites Steel\n04:46 The Bike Pump Effect and the Steel Limit\n\nARCHIVAL SOURCES & CREDITS:\n- Wikimedia Commons | Departures, Syracuse Hancock Airport (by Doug Letterman from Oakland, CA) \u2014 CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Departures,_Syracuse_Hancock_Airport.jpg\n- Wikimedia Commons | DZ3 1051 Looking down the empty escalator into the quiet mall below - a moment of calm before the bustle (by PattayaPatrol) \u2014 CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:DZ3_1051_Looking_down_the_empty_escalator_into_the_quiet_mall_below_-_a_moment_of_calm_before_the_bustle.jpg\n- Wikimedia Commons | Abandoned (by Martin Kopta) \u2014 CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Abandoned_(221410233).jpeg\n\n#Engineering #Documentary #Science",
+  "timestamps": [
+    {
+      "chapter_number": 1,
+      "time": "00:00",
+      "seconds": 0.0,
+      "title": "The Eight-Cable Myth"
+    },
+    {
+      "chapter_number": 2,
+      "time": "01:34",
+      "seconds": 93.88,
+      "title": "The Hidden Iron Twin That Makes You Fall Up"
+    },
+    {
+      "chapter_number": 3,
+      "time": "03:05",
+      "seconds": 184.95,
+      "title": "The Seatbelt Trick That Bites Steel"
+    },
+    {
+      "chapter_number": 4,
+      "time": "04:46",
+      "seconds": 285.78,
+      "title": "The Bike Pump Effect and the Steel Limit"
+    }
+  ],
+  "attributions": [
+    {
+      "filename": "wikimedia_158804114.jpg",
+      "title": "Departures, Syracuse Hancock Airport",
+      "source_name": "Wikimedia Commons",
+      "creator": "Doug Letterman from Oakland, CA",
+      "license": "CC BY 2.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Departures,_Syracuse_Hancock_Airport.jpg"
+    },
+    {
+      "filename": "wikimedia_202081839.jpg",
+      "title": "DZ3 1051 Looking down the empty escalator into the quiet mall below - a moment of calm before the bustle",
+      "source_name": "Wikimedia Commons",
+      "creator": "PattayaPatrol",
+      "license": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:DZ3_1051_Looking_down_the_empty_escalator_into_the_quiet_mall_below_-_a_moment_of_calm_before_the_bustle.jpg"
+    },
+    {
+      "filename": "wikimedia_71407257.jpg",
+      "title": "Abandoned",
+      "source_name": "Wikimedia Commons",
+      "creator": "Martin Kopta",
+      "license": "CC BY 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Abandoned_(221410233).jpeg"
+    }
+  ],
+  "hashtags": [
+    "#Engineering",
+    "#Documentary",
+    "#Science"
+  ],
+  "tags": [
+    "skyscraper elevators",
+    "elevator safety",
+    "how elevators work",
+    "engineering marvels",
+    "mechanical engineering",
+    "overspeed governor",
+    "elevator mechanics",
+    "skyscraper science",
+    "elevator brakes",
+    "failure analysis",
+    "physics documentary",
+    "steel cables",
+    "tallest buildings",
+    "Why Elevators Can't Fall",
+    "Even If Every Cable Snaps",
+    "The Eight-Cable Myth",
+    "The Hidden Iron Twin That Makes You Fall Up",
+    "The Seatbelt Trick That Bites Steel"
+  ],
+  "tags_csv": "skyscraper elevators, elevator safety, how elevators work, engineering marvels, mechanical engineering, overspeed governor, elevator mechanics, skyscraper science, elevator brakes, failure analysis, physics documentary, steel cables, tallest buildings, Why Elevators Can't Fall, Even If Every Cable Snaps, The Eight-Cable Myth, The Hidden Iron Twin That Makes You Fall Up, The Seatbelt Trick That Bites Steel",
+  "pinned_comment": "Would you step into a skyscraper elevator knowing it relies entirely on mechanical safety traps instead of electronics? Let us know in the comments below!",
+  "compliance": [
+    {
+      "item": "Public Domain / License Metadata",
+      "status": "WARN",
+      "detail": "3/69 aset memiliki .meta.json."
+    },
+    {
+      "item": "Anti-Repeat Guardrail",
+      "status": "PASS",
+      "detail": "Riwayat pemakaian aset tercatat di vault/usage_history.json."
+    },
+    {
+      "item": "AI Clich\u00e9 Hygiene",
+      "status": "PASS",
+      "detail": "Naskah bebas frasa klise AI."
+    },
+    {
+      "item": "Voice-Over (-14 LUFS)",
+      "status": "PASS",
+      "detail": "vo.wav tersedia."
+    },
+    {
+      "item": "Main Video Format (16:9 & End Credits)",
+      "status": "PASS",
+      "detail": "Kanvas landscape, durasi 373.09s, include_end_credits=False."
+    },
+    {
+      "item": "Halal / Modest Visual & Non-Music Guardrail",
+      "status": "PASS",
+      "detail": "Visual guardrail: objects_only (strict, 1 aset diblokir) | Audio mode: ambient_sfx."
+    },
+    {
+      "item": "Cinematic Auto-Polish (Zero-CapCut)",
+      "status": "PASS",
+      "detail": "Color Grade=engineering_slate | Stat Callouts=0 | Auto Non-Music SFX=True | Archive Credits di deskripsi YouTube=aktif."
+    },
+    {
+      "item": "Fact Grounding (facts.json)",
+      "status": "PASS",
+      "detail": "Fakta & angka terverifikasi Wikipedia tersedia di facts.json."
+    },
+    {
+      "item": "Vision QC Auto-Swap",
+      "status": "PASS",
+      "detail": "Checked=61 | Flagged=7 | Auto-Swapped=7"
+    },
+    {
+      "item": "YouTube Synthetic Content Disclosure",
+      "status": "WARN",
+      "detail": "Ingat centang opsi 'Altered or synthetic content' di YouTube Studio jika memakai narasi/VO AI."
+    }
+  ]
+}

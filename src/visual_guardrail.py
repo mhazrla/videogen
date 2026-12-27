@@ -201,3 +201,82 @@ def evaluate_asset(
         score=max(0.0, worst_score),
         blocked_keyframe_indices=violated_indices,
     )
+
+
+_ASTRONOMY_OFF_TOPIC_RE = re.compile(
+    r"\b(black hole|nebula|galaxy|eso\.org|www\.eso\.org|hubble|james webb|exoplanet|supernova|quasar|ngc\s*\d+|moon)\b",
+    re.IGNORECASE,
+)
+_WATERWAY_BRIDGE_OFF_TOPIC_RE = re.compile(
+    r"\b(swing bridge|aqueduct|acueducto|canal lock|ship canal|canal|barge|peniche|boat|ship|cargo|inland navigation|river|bridgewater|viaduct|drawbridge|pontoon|sluice|waterway|bridge|kintai|anderten|locking|lock)\b",
+    re.IGNORECASE,
+)
+_MILITARY_BUNKER_OFF_TOPIC_RE = re.compile(
+    r"\b(bunker|pillbox|fortress|casemate|gun emplacement)\b",
+    re.IGNORECASE,
+)
+_RETAIL_AUTO_NATURE_OFF_TOPIC_RE = re.compile(
+    r"\b(wal-?mart|supermarket|aisles|shelves|tucker|austin|automobile|sedan|car|excavator|bulldozer|park|garden|chimney|grass|meadow|barn|shed|photobrahm)\b",
+    re.IGNORECASE,
+)
+_FANTASY_NATURE_OFF_TOPIC_RE = re.compile(
+    r"\b(fairy|fantasy|floating island|deer|cherry blossom)\b",
+    re.IGNORECASE,
+)
+
+
+def _has_ctx_term(ctx: str, terms: tuple[str, ...]) -> bool:
+    """Word-boundary check so 'interlocking' never matches 'lock' and 'towards' never matches 'war'."""
+    return any(re.search(rf"\b{re.escape(w)}\b", ctx) for w in terms)
+
+
+def check_topic_relevance(haystack: str, topic_context: str) -> str | None:
+    """Return off-topic reason if asset metadata/filename clearly belongs to an unrelated niche."""
+    ctx = re.sub(r"[_/]+", " ", (topic_context or "").lower())
+    hay = re.sub(r"[_/]+", " ", (haystack or "").lower())
+    # Safe engineering exceptions: allow 'interlock*' and 'drive lock*' without triggering '\block\b'.
+    hay = re.sub(r"\b(interlock\w*|drive\s+lock\w*)\b", " ", hay)
+    if not hay.strip():
+        return None
+
+    is_astronomy = _has_ctx_term(
+        ctx, ("astronomy", "space", "galaxy", "nebula", "black hole", "planet", "telescope", "cosmos", "orbit", "nasa", "esa", "moon", "apollo")
+    )
+    if not is_astronomy:
+        m = _ASTRONOMY_OFF_TOPIC_RE.search(hay)
+        if m:
+            return f"off_topic_astronomy:{m.group(1).lower()}"
+
+    is_waterway_bridge = _has_ctx_term(
+        ctx, ("canal", "aqueduct", "bridge", "lock", "locks", "waterway", "ship", "river", "dam", "viaduct")
+    )
+    if not is_waterway_bridge:
+        m = _WATERWAY_BRIDGE_OFF_TOPIC_RE.search(hay)
+        if m:
+            return f"off_topic_waterway_bridge:{m.group(1).lower()}"
+
+    is_military = _has_ctx_term(
+        ctx, ("bunker", "fort", "military", "war", "ww2", "trench", "artillery")
+    )
+    if not is_military:
+        m = _MILITARY_BUNKER_OFF_TOPIC_RE.search(hay)
+        if m:
+            return f"off_topic_military:{m.group(1).lower()}"
+
+    is_auto_retail = _has_ctx_term(
+        ctx, ("automobile", "car", "cars", "supermarket", "retail", "garden", "park", "farm", "agriculture", "excavator", "bulldozer")
+    )
+    if not is_auto_retail:
+        m = _RETAIL_AUTO_NATURE_OFF_TOPIC_RE.search(hay)
+        if m:
+            return f"off_topic_unrelated:{m.group(1).lower()}"
+
+    is_fantasy_nature = _has_ctx_term(
+        ctx, ("fairy", "fantasy", "wildlife", "deer", "cherry blossom", "nature")
+    )
+    if not is_fantasy_nature:
+        m = _FANTASY_NATURE_OFF_TOPIC_RE.search(hay)
+        if m:
+            return f"off_topic_fantasy_nature:{m.group(1).lower()}"
+
+    return None

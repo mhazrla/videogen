@@ -23,8 +23,9 @@ export interface SafeArea {
 
 export function getSafeArea(canvasFormat: CanvasFormat): SafeArea {
   if (canvasFormat === "portrait") {
-    // YouTube Shorts Safe Zone: bottom ~22% and right ~15% clear of UI chrome
-    return { top: 190, right: 170, bottom: 420, left: 72 };
+    // YouTube Shorts Safe Zone: 15% top (288px) to 68% bottom (1306px -> bottom 614px)
+    // Leaves 70%-92% open for burn-in subtitles and bottom UI chrome, right 15% clear.
+    return { top: 288, right: 165, bottom: 614, left: 72 };
   }
   return { top: 72, right: 96, bottom: 84, left: 96 };
 }

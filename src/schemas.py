@@ -14,7 +14,19 @@ class BriefConfig(BaseModel):
     title: str = Field(..., min_length=1, description="Episode title")
     topic: str = Field(..., min_length=5, description="Core documentary topic and angle")
     target_duration_minutes: float = Field(
-        ..., gt=0.0, le=120.0, description="Target video duration in minutes"
+        default=14.0, gt=0.0, le=120.0, description="Target video duration in minutes"
+    )
+    target_duration_sec: Optional[int] = Field(
+        default=None, ge=30, le=7200, description="Target video duration in seconds (default 840 for landscape)"
+    )
+    narrative_style: Literal["storytelling_4act", "explainer", "scale_mechanics_editorial"] = Field(
+        default="storytelling_4act", description="Narrative structure style"
+    )
+    target_audience: str = Field(
+        default="US", min_length=2, description="Target audience region/locale"
+    )
+    unit_system: Literal["imperial_first", "metric_first"] = Field(
+        default="imperial_first", description="Preferred measurement unit order"
     )
     language: str = Field(default="en", min_length=2, description="ISO language code")
     voice: str = Field(
@@ -59,8 +71,10 @@ class BriefConfig(BaseModel):
     burn_subtitles: bool = Field(default=False)
     include_end_credits: bool = Field(default=True)
 
-    # Fase S6 Gemini TTS extensions (all optional with backward-compatible defaults)
-    tts_provider: Literal["edge_tts", "gemini_tts"] = Field(default="edge_tts")
+    # Fase S6 Gemini TTS & Kokoro-82M extensions (all optional with backward-compatible defaults)
+    tts_provider: Literal["edge_tts", "gemini_tts", "kokoro"] = Field(default="edge_tts")
+    tts_voice: Optional[str] = Field(default="blend:am_michael:0.70,am_fenrir:0.30")
+    tts_speed: float = Field(default=0.96, ge=0.5, le=2.0)
     tts_mode: Literal["single", "dialogue"] = Field(default="single")
     tts_style: Optional[str] = Field(default=None)
     speaker_voices: dict[str, str] = Field(
@@ -104,17 +118,64 @@ class BriefConfig(BaseModel):
     # Patch S9.6 Companion YouTube Shorts extensions (backward-compatible)
     companion_of: Optional[str] = Field(default=None)
     portrait_framing: Literal["smart_crop_pan", "blur_fit"] = Field(default="smart_crop_pan")
+    hook_headline: Optional[str] = Field(default=None)
 
     # Patch S10.1 / S10.2 Remotion Motion Diagram Engine extensions (backward-compatible)
     enable_motion_diagrams: bool = Field(default=False)
-    motion_diagram_ratio: float = Field(default=0.25, ge=0.10, le=0.45)
+    motion_diagram_ratio: float = Field(default=0.25, ge=0.10, le=0.70)
+
+    # Patch S10.3 Auto-Bundle Companion Shorts extensions (backward-compatible)
+    auto_companion_shorts: int = Field(default=0, ge=0, le=2)
+    auto_select_sources: bool = Field(default=True)
+
+    # Patch S10.6 Strict Zero-Repeat Scene Engine extensions (backward-compatible)
+    strict_unique_scenes: bool = Field(default=True)
+    allow_distinct_video_segments: bool = Field(default=True)
+
+    # Fase S11 Cinematic Documentary, Local Guardrails, CapCut & Profiles (backward-compatible)
+    enable_hero_parallax: bool = Field(default=True)
+    export_capcut_draft: bool = Field(default=True)
+    channel_profile_id: Optional[str] = Field(default=None)
+
+    # Patch S11.2 Active-Word Karaoke Sync & 16:9 vs 9:16 Subtitle Policy (backward-compatible)
+    subtitle_highlight_mode: Optional[Literal["none", "keyword", "karaoke"]] = Field(default=None)
+    capcut_include_subtitles: Optional[bool] = Field(default=None)
+
+    @model_validator(mode="after")
+    def _apply_subtitle_policy_defaults(self) -> "BriefConfig":
+        is_shorts = self.canvas_format == "portrait" or self.upload_target == "youtube_shorts"
+        if self.target_duration_sec is None:
+            if "target_duration_minutes" in self.model_fields_set:
+                self.target_duration_sec = max(30, int(round(self.target_duration_minutes * 60.0)))
+            elif is_shorts:
+                self.target_duration_sec = 50
+                self.target_duration_minutes = round(50 / 60.0, 4)
+            else:
+                self.target_duration_sec = 840
+                self.target_duration_minutes = 14.0
+        elif "target_duration_minutes" not in self.model_fields_set:
+            self.target_duration_minutes = round(self.target_duration_sec / 60.0, 4)
+        if "burn_subtitles" not in self.model_fields_set and is_shorts:
+            self.burn_subtitles = True
+        if self.subtitle_highlight_mode is None:
+            if is_shorts:
+                self.subtitle_highlight_mode = "karaoke"
+            else:
+                self.subtitle_highlight_mode = "keyword" if self.burn_subtitles else "none"
+        if self.capcut_include_subtitles is None:
+            self.capcut_include_subtitles = is_shorts
+        return self
 
     @model_validator(mode="before")
     @classmethod
     def _sync_asset_sources_alias(cls, data: Any) -> Any:
-        if isinstance(data, dict) and "asset_sources" in data and "sources_enabled" not in data:
-            data = dict(data)
-            data["sources_enabled"] = data["asset_sources"]
+        if isinstance(data, dict):
+            if "asset_sources" in data and "sources_enabled" not in data:
+                data = dict(data)
+                data["sources_enabled"] = data["asset_sources"]
+            if "parent_episode" in data and not data.get("companion_of"):
+                data = dict(data)
+                data["companion_of"] = data["parent_episode"]
         return data
 
     @property
@@ -132,6 +193,20 @@ class ChapterOutline(BaseModel):
     visual_keywords: list[str] = Field(..., min_length=3, max_length=6)
 
 
+class OutlineSegmentMeta(BaseModel):
+    """Per-segment editorial metadata carried from EditorialScriptPackage into outline.json."""
+
+    segment_id: str = Field(..., min_length=1)
+    chapter: int = Field(default=0, ge=0)
+    beat_role: str = Field(default="")
+    visual_type: str = Field(default="stock_broll")
+    visual_direction: str = Field(default="")
+    hud_text: Optional[str] = Field(default=None)
+    sfx_cue: Optional[str] = Field(default=None)
+    facts_used: list[str] = Field(default_factory=list)
+    narration: str = Field(default="")
+
+
 class OutlineData(BaseModel):
     """Structured documentary outline generated from brief.json (outline.json)."""
 
@@ -139,6 +214,9 @@ class OutlineData(BaseModel):
     title: str = Field(..., min_length=1)
     total_target_words: int = Field(..., ge=50)
     chapters: list[ChapterOutline] = Field(..., min_length=1)
+    editorial_mode: bool = Field(default=False)
+    disable_remotion_diagrams: bool = Field(default=False)
+    editorial_segments: list[OutlineSegmentMeta] = Field(default_factory=list)
 
 
 class AssetMetadata(BaseModel):
@@ -178,7 +256,10 @@ class VisualBeat(BaseModel):
     similarity_score: float
     clip_start_sec: Optional[float] = Field(default=None, ge=0.0)
     video_start_sec: Optional[float] = Field(default=None, ge=0.0)
+    trim_start: Optional[float] = Field(default=None, ge=0.0)
+    trim_end: Optional[float] = Field(default=None, ge=0.0)
     motion_effect: str = Field(default="ken_burns_in")
+    motion_style: Optional[str] = Field(default=None)
     source_badge_text: str = Field(default="")
     archive_label: str = Field(default="")
     camera_motion: Optional[str] = Field(default=None)
@@ -187,6 +268,15 @@ class VisualBeat(BaseModel):
     vision_qc_note: str = Field(default="")
     candidate_backups: list[str] = Field(default_factory=list)
     fallback_asset: Optional[str] = Field(default=None)
+    is_hero_moment: bool = Field(default=False)
+    anchor_phrase: str = Field(default="")
+    segment_id: Optional[str] = Field(default=None)
+    beat_role: Optional[str] = Field(default=None)
+    visual_type: Optional[str] = Field(default=None)
+    visual_direction: Optional[str] = Field(default=None)
+    hud_text: Optional[str] = Field(default=None)
+    sfx_cue: Optional[str] = Field(default=None)
+    editorial_asset_path: Optional[str] = Field(default=None)
 
     @model_validator(mode="before")
     @classmethod
@@ -244,3 +334,108 @@ class UsageHistory(BaseModel):
             eps = self.asset_usage.setdefault(fname, [])
             if episode_id not in eps:
                 eps.append(episode_id)
+
+
+class VerifiedFact(BaseModel):
+    """Single verified fact entry in the Scale & Mechanics fact sheet."""
+
+    id: str = Field(..., min_length=1)
+    claim: str = Field(..., min_length=1)
+    exact_value: str = Field(..., min_length=1)
+
+
+class JargonTranslation(BaseModel):
+    """Mapping from banned technical jargon to plain English and an everyday analogy."""
+
+    banned_term: str = Field(..., min_length=1)
+    plain_english_replacement: str = Field(..., min_length=1)
+    everyday_analogy: str = Field(..., min_length=1)
+
+
+class EditorialFactSheet(BaseModel):
+    """Locked fact sheet and jargon translations generated before scripts."""
+
+    topic: str = Field(..., min_length=1)
+    core_paradox: str = Field(..., min_length=1)
+    verified_facts: list[VerifiedFact] = Field(default_factory=list)
+    jargon_translations: list[JargonTranslation] = Field(default_factory=list)
+
+
+class ThumbnailConcept(BaseModel):
+    """Single-scene thumbnail concept for Scale & Mechanics packaging."""
+
+    single_scene: str = Field(..., min_length=1)
+    focal_contrast: str = Field(..., min_length=1)
+    overlay_text: str = Field(..., min_length=1)
+
+
+class EditorialPackaging(BaseModel):
+    """Title options and thumbnail concept generated with the editorial script package."""
+
+    long_title_options: list[str] = Field(default_factory=list)
+    thumbnail_concept: ThumbnailConcept
+
+
+class EditorialChapter(BaseModel):
+    """Escalation-based chapter metadata for the editorial long-form script."""
+
+    chapter: int = Field(..., ge=0)
+    title: str = Field(..., min_length=1)
+    narrative_question: str = Field(..., min_length=1)
+
+
+class EditorialSegment(BaseModel):
+    """Single narration + editorial visual direction segment."""
+
+    id: str = Field(..., min_length=1)
+    chapter: int = Field(..., ge=0)
+    beat_role: str = Field(..., min_length=1)
+    narration: str = Field(..., min_length=1)
+    facts_used: list[str] = Field(default_factory=list)
+    visual_type: Literal[
+        "hero_clip",
+        "cutaway_pan",
+        "stock_broll",
+        "archival_footage",
+        "minimal_hud_stat",
+    ]
+    visual_direction: str = Field(..., min_length=1)
+    hud_text: Optional[str] = Field(default=None)
+    sfx_cue: Optional[str] = Field(default=None)
+
+
+class EditorialLongForm(BaseModel):
+    """Long-form editorial script (6-7 minutes / 900-1,050 words)."""
+
+    selected_title: str = Field(..., min_length=1)
+    total_words: int = Field(..., ge=1)
+    estimated_duration_sec: int = Field(..., ge=1)
+    chapters: list[EditorialChapter] = Field(default_factory=list)
+    segments: list[EditorialSegment] = Field(..., min_length=1)
+
+
+class EditorialShortBeat(BaseModel):
+    """Single micro-beat inside the companion Short script."""
+
+    id: str = Field(..., min_length=1)
+    narration: str = Field(..., min_length=1)
+    visual_type: Literal["hero_clip", "cutaway_pan", "stock_broll", "minimal_hud_stat"]
+    visual_direction: str = Field(..., min_length=1)
+    on_screen_keyword: str = Field(..., min_length=1)
+
+
+class EditorialCompanionShort(BaseModel):
+    """Companion YouTube Short script (22-32 seconds / 55-75 words)."""
+
+    title: str = Field(..., min_length=1)
+    total_words: int = Field(..., ge=1)
+    beats: list[EditorialShortBeat] = Field(..., min_length=1)
+
+
+class EditorialScriptPackage(BaseModel):
+    """Complete JSON package produced by the Scale & Mechanics Editorial prompt."""
+
+    fact_sheet: EditorialFactSheet
+    packaging: EditorialPackaging
+    long_form: EditorialLongForm
+    companion_short: EditorialCompanionShort

@@ -47,6 +47,26 @@ def _ensure_thumb_image(
                     return im_rgb
             cap = cv2.VideoCapture(str(media_path))
             try:
+                fc = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+                if fc >= 4:
+                    panels: list[Image.Image] = []
+                    for ratio in (0.25, 0.50):
+                        idx = min(fc - 1, max(0, int(fc * ratio)))
+                        cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+                        ok, frame = cap.read()
+                        if ok and frame is not None:
+                            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                            panels.append(ImageOps.fit(Image.fromarray(rgb), (CELL_W // 2, CELL_H)))
+                    if len(panels) == 2:
+                        combo = Image.new("RGB", (CELL_W, CELL_H), (16, 18, 22))
+                        combo.paste(panels[0], (0, 0))
+                        combo.paste(panels[1], (CELL_W // 2, 0))
+                        combo.save(out_thumb, quality=80)
+                        return combo
+                    if len(panels) == 1:
+                        im_rgb = ImageOps.fit(panels[0], (CELL_W, CELL_H))
+                        im_rgb.save(out_thumb, quality=80)
+                        return im_rgb
                 fps = float(cap.get(cv2.CAP_PROP_FPS) or 30.0)
                 cap.set(cv2.CAP_PROP_POS_FRAMES, int(max(0.0, keyframe_sec) * fps))
                 ok, frame = cap.read()
@@ -123,6 +143,26 @@ def parse_vision_qc_response(raw_json: str) -> list[dict[str, Any]]:
     return out
 
 
+def _build_topic_subject_conflict_rule(brief: BriefConfig) -> str:
+    """Derive negative-subject conflict rules from the episode topic so related but wrong machines fail."""
+    hay = f"{brief.title} {brief.topic} {brief.era_context}".lower()
+    if any(k in hay for k in ("elevator", "elevators", "hoistway")) and "escalator" not in hay:
+        return (
+            "CRITICAL SUBJECT CONFLICT: This documentary is about SKYSCRAPER ELEVATORS / LIFTS, NOT escalators. "
+            "Mark 'fail' (issue_type='off_topic') for ANY photo or video showing escalators, moving walkways, "
+            "travolators, or mall/airport stairs, even if indoors or architectural.\n"
+        )
+    if "escalator" in hay and "elevator" not in hay:
+        return (
+            "CRITICAL SUBJECT CONFLICT: This documentary is about ESCALATORS, NOT closed elevator cabins or bridges. "
+            "Mark 'fail' (issue_type='off_topic') for unrelated bridges, canals, or closed elevator doors.\n"
+        )
+    return (
+        "CRITICAL SUBJECT CONFLICT: Reject visuals depicting a different machine/structure than the topic "
+        "(e.g., escalators vs elevators, bridges vs tunnels, trains vs cars).\n"
+    )
+
+
 def evaluate_contact_sheet_with_gemini(
     sheet_bytes: bytes,
     batch_beats: list[VisualBeat],
@@ -131,7 +171,9 @@ def evaluate_contact_sheet_with_gemini(
 ) -> list[dict[str, Any]]:
     """Send 1 contact sheet + beat metadata to Gemini Vision and return QC verdicts."""
     beat_lines = [
-        f"- #{b.beat_index:02d} | {b.media_type} | guardrail={brief.visual_guardrail_mode} | narration: {b.narration_text[:160]}"
+        f"- #{b.beat_index:02d} | {b.media_type} | guardrail={brief.visual_guardrail_mode}"
+        + (f" | direction: {b.visual_direction[:140]}" if getattr(b, "visual_direction", None) else "")
+        + f" | narration: {b.narration_text[:160]}"
         for b in batch_beats
     ]
     strict_human_rule = (
@@ -153,13 +195,20 @@ def evaluate_contact_sheet_with_gemini(
         f"Era & Geographic Setting: {brief.era_context}\n"
         "Each cell is labeled with its beat number (#01, #02, etc.) in the top-left corner.\n\n"
         "Evaluate EVERY beat listed below against these 3 rules:\n"
-        "1) GEOGRAPHIC, CLIMATE & TOPIC FIDELITY (off_topic): Mark 'fail' (issue_type='off_topic') if the visual "
-        "contradicts the narration OR depicts the wrong region, climate, or era (e.g. Venice/Amsterdam tourist "
-        "canals, snowy Alpine mountains, modern European passenger trains, random insects/butterflies/flora, "
-        "electronic schematics, or generic 3D stock renders) even if sharing a generic keyword like 'canal' or 'train'.\n"
+        "1) GEOGRAPHIC, CLIMATE, DIRECTION & TOPIC FIDELITY (off_topic): Mark 'fail' (issue_type='off_topic') if the visual "
+        "clearly contradicts the beat's direction/narration OR depicts the wrong region, climate, era, iconic landmark, or non-civil-engineering domain "
+        "(e.g. Brooklyn Bridge, Tower Bridge, Venice/Amsterdam tourist canals, snowy Alpine mountains, "
+        "Roman/ancient stone aqueducts like Segovia/Pont du Gard/Jerwan when topic is not Roman, "
+        "molecules/proteins/biology/cells, astronomy/observatories/black holes/ESO, desert sand dunes, "
+        "DIY backyard/PVC pipe demos, disaster rubble/grounded Katrina barges, indoor sinks/washing drums/laundry mangles, "
+        "neon-lit night highway/toll bridges, modern shops/stores, apartments, modern European passenger trains, "
+        "random insects/butterflies/flora, electronic schematics, or generic 3D stock renders) "
+        "when inconsistent with Era & Geographic Setting, even if sharing a generic keyword like 'bridge', 'canal', or 'aqueduct'.\n"
+        f"{_build_topic_subject_conflict_rule(brief)}"
         f"{strict_human_rule}"
         "3) VISUAL HYGIENE: Mark 'fail' (issue_type='watermark_or_text' or 'poor_quality') if there is a "
-        "prominent stock watermark, silent-film intertitle text card, or pitch-black/corrupted frame.\n\n"
+        "prominent stock watermark, permanent title/route text overlay (e.g. 'RUTA DE L\\'AIGUA'), "
+        "silent-film intertitle text card, or black-screen logo bumper / pitch-black/corrupted frame.\n\n"
         "Beats in this contact sheet:\n"
         + "\n".join(beat_lines)
         + "\n\nReturn ONLY a JSON array of objects, one per beat:\n"
@@ -225,8 +274,9 @@ def _pick_best_backup(
     session_blacklisted: set[str],
     guardrail_mode: str,
     cooldown_beats: int = 12,
+    strict_unique_scenes: bool = True,
 ) -> Optional[str]:
-    """Select best backup: (1) unused anywhere in episode, (2) outside 12-beat cooldown."""
+    """Select best backup: (1) unused anywhere in episode, (2) outside 12-beat cooldown (if allowed)."""
     unused_candidates: list[str] = []
     cooldown_candidates: list[str] = []
 
@@ -247,14 +297,55 @@ def _pick_best_backup(
         other_beats = [b for b in plan_beats if b.beat_index != beat.beat_index and b.asset_filename == backup_fn]
         if not other_beats:
             unused_candidates.append(backup_fn)
-        elif all(abs(b.beat_index - beat.beat_index) >= cooldown_beats for b in other_beats):
+        elif not strict_unique_scenes and all(abs(b.beat_index - beat.beat_index) >= cooldown_beats for b in other_beats):
             cooldown_candidates.append(backup_fn)
 
     if unused_candidates:
         return unused_candidates[0]
-    if cooldown_candidates:
+    if cooldown_candidates and not strict_unique_scenes:
         return cooldown_candidates[0]
     return None
+
+
+def _infer_source_key(meta: AssetMetadata, filename: str) -> str:
+    src = (meta.source_name or "").lower()
+    fn = (filename or "").lower()
+    if "wikimedia" in src and ("video" in src or meta.media_type == "video") or fn.startswith("wikivid_"):
+        return "wikimedia_video"
+    if "nasa" in src or fn.startswith("nasa_"):
+        return "nasa"
+    if "dvids" in src or fn.startswith("dvids_"):
+        return "dvids"
+    if "prelinger" in src or "internet archive" in src or fn.startswith("archive_"):
+        return "prelinger"
+    if "wikimedia" in src or fn.startswith("wikimedia_"):
+        return "wikimedia"
+    if "pixabay" in src or fn.startswith("pixabay_"):
+        return "pixabay"
+    if "pexels" in src or fn.startswith("pexels_"):
+        return "pexels"
+    return src or "other"
+
+
+def _load_manifest_set(episode_dir: Path, brief: BriefConfig) -> Optional[set[str]]:
+    manifests: list[Path] = []
+    own_m = episode_dir / "work" / "fetch_manifest.json"
+    if own_m.exists():
+        manifests.append(own_m)
+    if brief.companion_of:
+        parent_m = episode_dir.parent / brief.companion_of / "work" / "fetch_manifest.json"
+        if parent_m.exists():
+            manifests.append(parent_m)
+    if not manifests:
+        return None
+    allowed: set[str] = set()
+    for mp in manifests:
+        try:
+            data = json.loads(mp.read_text(encoding="utf-8"))
+            allowed.update(str(x) for x in data.get("assets", []) if str(x).strip())
+        except Exception:
+            continue
+    return allowed
 
 
 def _pick_vault_fallback(
@@ -264,8 +355,11 @@ def _pick_vault_fallback(
     session_blacklisted: set[str],
     guardrail_mode: str,
     cooldown_beats: int = 12,
+    allowed_manifest: Optional[set[str]] = None,
+    enabled_sources: Optional[set[str]] = None,
+    strict_unique_scenes: bool = True,
 ) -> Optional[str]:
-    """Fallback across vault_dir when all candidate_backups are exhausted/blacklisted."""
+    """Fallback across allowed episode/source assets in vault_dir when candidate_backups are exhausted."""
     if not vault_dir.exists():
         return None
     unused: list[str] = []
@@ -278,16 +372,20 @@ def _pick_vault_fallback(
         fn = meta.filename
         if fn == beat.asset_filename or fn in session_blacklisted:
             continue
+        if allowed_manifest is not None and fn not in allowed_manifest:
+            continue
+        if enabled_sources and _infer_source_key(meta, fn) not in enabled_sources:
+            continue
         if not (vault_dir / fn).exists() or _is_asset_meta_blocked(meta, guardrail_mode):
             continue
         other_beats = [b for b in plan_beats if b.beat_index != beat.beat_index and b.asset_filename == fn]
         if not other_beats:
             unused.append(fn)
-        elif all(abs(b.beat_index - beat.beat_index) >= cooldown_beats for b in other_beats):
+        elif not strict_unique_scenes and all(abs(b.beat_index - beat.beat_index) >= cooldown_beats for b in other_beats):
             cooldown_ok.append(fn)
     if unused:
         return unused[0]
-    if cooldown_ok:
+    if cooldown_ok and not strict_unique_scenes:
         return cooldown_ok[0]
     return None
 
@@ -349,6 +447,13 @@ def run_vision_qc_and_autoswap(
     swapped_beats: list[VisualBeat] = []
     session_blacklisted: set[str] = set()
 
+    allowed_manifest = _load_manifest_set(episode_dir, brief)
+    enabled_sources = {
+        ("prelinger" if s.strip().lower() == "archive" else s.strip().lower())
+        for s in (brief.sources_enabled or [])
+        if s.strip()
+    } or None
+
     def _audit_batch(batch: list[VisualBeat]) -> dict[int, dict[str, Any]]:
         imgs: list[tuple[int, Image.Image]] = []
         for b in batch:
@@ -384,13 +489,29 @@ def run_vision_qc_and_autoswap(
 
             flagged += 1
             issue_type = v.get("issue_type", "off_topic")
+            # Always add any rejected asset (off_topic, watermark_or_text, human_detected, etc.) to episode session_blacklisted
+            session_blacklisted.add(beat.asset_filename)
             if issue_type in _PERSISTENT_ISSUE_TYPES:
-                session_blacklisted.add(beat.asset_filename)
                 _record_persistent_vision_flag(beat.asset_filename, issue_type, vault_dir)
 
             reason = f"{issue_type}: {v['reason']}".strip(": ")
+            strict_unique = bool(getattr(brief, "strict_unique_scenes", True))
             best_backup = _pick_best_backup(
-                beat, plan.beats, vault_dir, session_blacklisted, brief.visual_guardrail_mode
+                beat,
+                plan.beats,
+                vault_dir,
+                session_blacklisted,
+                brief.visual_guardrail_mode,
+                strict_unique_scenes=strict_unique,
+            ) or _pick_vault_fallback(
+                beat,
+                plan.beats,
+                vault_dir,
+                session_blacklisted,
+                brief.visual_guardrail_mode,
+                allowed_manifest=allowed_manifest,
+                enabled_sources=enabled_sources,
+                strict_unique_scenes=strict_unique,
             )
             swapped_ok = False
             if best_backup and _apply_swap_to_beat(beat, best_backup, vault_dir, reason, plan.beats):
@@ -424,13 +545,26 @@ def run_vision_qc_and_autoswap(
                         b.vision_qc_note = f"{b.vision_qc_note} (re-verified)"
                     elif v2 and v2["status"] == "fail":
                         it2 = v2.get("issue_type", "off_topic")
+                        session_blacklisted.add(b.asset_filename)
                         if it2 in _PERSISTENT_ISSUE_TYPES:
-                            session_blacklisted.add(b.asset_filename)
                             _record_persistent_vision_flag(b.asset_filename, it2, vault_dir)
+                        strict_unique = bool(getattr(brief, "strict_unique_scenes", True))
                         next_backup = _pick_best_backup(
-                            b, plan.beats, vault_dir, session_blacklisted, brief.visual_guardrail_mode
+                            b,
+                            plan.beats,
+                            vault_dir,
+                            session_blacklisted,
+                            brief.visual_guardrail_mode,
+                            strict_unique_scenes=strict_unique,
                         ) or _pick_vault_fallback(
-                            b, plan.beats, vault_dir, session_blacklisted, brief.visual_guardrail_mode
+                            b,
+                            plan.beats,
+                            vault_dir,
+                            session_blacklisted,
+                            brief.visual_guardrail_mode,
+                            allowed_manifest=allowed_manifest,
+                            enabled_sources=enabled_sources,
+                            strict_unique_scenes=strict_unique,
                         )
                         if next_backup and _apply_swap_to_beat(
                             b, next_backup, vault_dir, f"Retry ({it2}): {v2['reason']}", plan.beats
@@ -445,10 +579,23 @@ def run_vision_qc_and_autoswap(
     # Final sweep: guarantee zero session_blacklisted assets remain as final_asset if any clean fallback exists
     for b in plan.beats:
         if b.asset_filename in session_blacklisted:
+            strict_unique = bool(getattr(brief, "strict_unique_scenes", True))
             clean_fb = _pick_best_backup(
-                b, plan.beats, vault_dir, session_blacklisted, brief.visual_guardrail_mode
+                b,
+                plan.beats,
+                vault_dir,
+                session_blacklisted,
+                brief.visual_guardrail_mode,
+                strict_unique_scenes=strict_unique,
             ) or _pick_vault_fallback(
-                b, plan.beats, vault_dir, session_blacklisted, brief.visual_guardrail_mode
+                b,
+                plan.beats,
+                vault_dir,
+                session_blacklisted,
+                brief.visual_guardrail_mode,
+                allowed_manifest=allowed_manifest,
+                enabled_sources=enabled_sources,
+                strict_unique_scenes=strict_unique,
             )
             if clean_fb:
                 _apply_swap_to_beat(b, clean_fb, vault_dir, "Final blacklist sweep", plan.beats)
@@ -462,6 +609,7 @@ def run_vision_qc_and_autoswap(
         "flagged": flagged,
         "auto_swapped": auto_swapped,
         "session_blacklisted": sorted(session_blacklisted),
+        "rejected_assets": sorted(session_blacklisted),
         "details": details,
     }
     report_path = episode_dir / "work" / "vision_qc_report.json"

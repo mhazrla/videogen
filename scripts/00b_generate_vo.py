@@ -241,7 +241,12 @@ def convert_to_wav(src_audio: Path, dst_wav: Path) -> None:
     )
 
 
-def _concat_and_loudnorm(concat_entries: list[Path], chunks_dir: Path, vo_path: Path) -> None:
+def _concat_and_loudnorm(
+    concat_entries: list[Path],
+    chunks_dir: Path,
+    vo_path: Path,
+    is_portrait: bool = False,
+) -> None:
     concat_list_path = chunks_dir / "concat_vo.txt"
     concat_lines = [f"file '{p.resolve().as_posix()}'" for p in concat_entries]
     concat_list_path.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
@@ -264,7 +269,16 @@ def _concat_and_loudnorm(concat_entries: list[Path], chunks_dir: Path, vo_path: 
         ]
     )
 
-    logger.info("Normalizing loudness (loudnorm=I=-14:TP=-1.5:LRA=11) -> vo.wav...")
+    pause_cap = 0.15 if is_portrait else 0.22
+    af_chain = (
+        f"silenceremove=start_periods=1:start_duration=0:start_threshold=-40dB:"
+        f"stop_periods=-1:stop_duration=0.35:stop_threshold=-36dB:stop_silence={pause_cap:.2f},"
+        f"loudnorm=I=-14:TP=-1.5:LRA=11"
+    )
+    logger.info(
+        "Trimming dead air (pause_cap=%.2fs) & normalizing loudness -> vo.wav...",
+        pause_cap,
+    )
     run_ffmpeg(
         [
             "ffmpeg",
@@ -272,7 +286,7 @@ def _concat_and_loudnorm(concat_entries: list[Path], chunks_dir: Path, vo_path: 
             "-i",
             str(raw_vo_wav),
             "-af",
-            "loudnorm=I=-14:TP=-1.5:LRA=11",
+            af_chain,
             "-ar",
             str(SAMPLE_RATE),
             "-ac",
@@ -334,7 +348,11 @@ def _render_via_gemini_tts(
         if ch_idx < len(chapters_raw) - 1:
             concat_entries.append(silence_chap)
 
-    _concat_and_loudnorm(concat_entries, chunks_dir, vo_path)
+    is_portrait = brief.canvas_format == "portrait" or brief.upload_target == "youtube_shorts"
+    if is_portrait:
+        _concat_and_loudnorm(concat_entries, chunks_dir, vo_path, is_portrait=True)
+    else:
+        _concat_and_loudnorm(concat_entries, chunks_dir, vo_path)
     return concat_entries
 
 
@@ -383,7 +401,98 @@ def _render_via_edge_tts(
             elif not is_last_chap:
                 concat_entries.append(silence_chap)
 
-    _concat_and_loudnorm(concat_entries, chunks_dir, vo_path)
+    is_portrait = brief.canvas_format == "portrait" or brief.upload_target == "youtube_shorts"
+    if is_portrait:
+        _concat_and_loudnorm(concat_entries, chunks_dir, vo_path, is_portrait=True)
+    else:
+        _concat_and_loudnorm(concat_entries, chunks_dir, vo_path)
+    return concat_entries
+
+
+def _render_via_kokoro_tts(
+    brief: BriefConfig,
+    narration_text: str,
+    chunks_dir: Path,
+    vo_path: Path,
+    force: bool,
+) -> list[Path]:
+    import numpy as np
+
+    from src.tts_kokoro import (
+        DEFAULT_KOKORO_SPEED,
+        DEFAULT_KOKORO_VOICE,
+        PARAGRAPH_PAUSE_SEC as KOKORO_PARA_PAUSE,
+        SENTENCE_PAUSE_SEC as KOKORO_SENT_PAUSE,
+        _lang_for_voice,
+        _resample_to_pcm16_wav,
+        apply_tts_pronunciation,
+        chunk_text_for_kokoro,
+        get_kokoro_engine,
+        resolve_voice_embedding,
+    )
+
+    clean_text = apply_tts_pronunciation(strip_tts_markup(narration_text).replace("\r\n", "\n").strip())
+    chapters_raw = [c.strip() for c in re.split(r"\n{3,}", clean_text) if c.strip()]
+    if not chapters_raw:
+        raise ValueError("narasi.txt contains no speakable text.")
+
+    voice_spec = brief.tts_voice or DEFAULT_KOKORO_VOICE
+    speed = float(getattr(brief, "tts_speed", DEFAULT_KOKORO_SPEED) or DEFAULT_KOKORO_SPEED)
+    kokoro = get_kokoro_engine()
+    voice_input = resolve_voice_embedding(kokoro, voice_spec)
+    lang_code = _lang_for_voice(voice_spec, language=brief.language)
+
+    is_portrait = brief.canvas_format == "portrait" or brief.upload_target == "youtube_shorts"
+    silence_sent = chunks_dir / "silence_sent.wav"
+    silence_para = chunks_dir / "silence_para.wav"
+    silence_chap = chunks_dir / SILENCE_CHAP_FILENAME
+    sent_pause = 0.15 if is_portrait else min(0.22, float(KOKORO_SENT_PAUSE))
+    para_pause = 0.15 if is_portrait else min(0.22, float(KOKORO_PARA_PAUSE))
+    create_silence_wav(silence_sent, sent_pause)
+    create_silence_wav(silence_para, para_pause)
+    create_silence_wav(silence_chap, CHAPTER_PAUSE_SEC)
+
+    concat_entries: list[Path] = []
+    chunk_counter = 0
+
+    for ch_idx, ch_text in enumerate(chapters_raw):
+        paragraphs_raw = [p.strip() for p in re.split(r"\n{2,}", ch_text) if p.strip()]
+        for p_idx, p_text in enumerate(paragraphs_raw):
+            p_chunks = chunk_text_for_kokoro(p_text)
+            for c_idx, c_text in enumerate(p_chunks):
+                chunk_counter += 1
+                wav_path = chunks_dir / f"kokoro_chunk_{chunk_counter:04d}.wav"
+                if force or not wav_path.exists() or wav_path.stat().st_size == 0:
+                    logger.info(
+                        "Synthesizing Kokoro chunk %d (%d chars, voice=%s, speed=%.2f)...",
+                        chunk_counter,
+                        len(c_text),
+                        voice_spec,
+                        speed,
+                    )
+                    samples, sr = kokoro.create(c_text, voice=voice_input, speed=speed, lang=lang_code)
+                    _resample_to_pcm16_wav(
+                        np.asarray(samples, dtype=np.float32),
+                        src_rate=int(sr),
+                        out_wav=wav_path,
+                        target_rate=SAMPLE_RATE,
+                    )
+                concat_entries.append(wav_path)
+                if c_idx < len(p_chunks) - 1:
+                    concat_entries.append(silence_sent)
+
+            is_last_para = p_idx == len(paragraphs_raw) - 1
+            is_last_chap = ch_idx == len(chapters_raw) - 1
+            if not is_last_para:
+                concat_entries.append(silence_para)
+            elif not is_last_chap:
+                concat_entries.append(silence_chap)
+
+    is_portrait = brief.canvas_format == "portrait" or brief.upload_target == "youtube_shorts"
+    if is_portrait:
+        _concat_and_loudnorm(concat_entries, chunks_dir, vo_path, is_portrait=True)
+    else:
+        _concat_and_loudnorm(concat_entries, chunks_dir, vo_path)
     return concat_entries
 
 
@@ -421,6 +530,10 @@ def run(episode_dir: Path, force: bool = False, provider: str | None = None) -> 
     chunks_dir.mkdir(parents=True, exist_ok=True)
 
     eff_provider = provider or brief.tts_provider
+    if eff_provider == "kokoro":
+        entries = _render_via_kokoro_tts(brief, narration_text, chunks_dir, vo_path, force)
+        _save_chapter_timestamps_safe(episode_dir, entries)
+        return
     if eff_provider == "gemini_tts":
         try:
             entries = _render_via_gemini_tts(brief, narration_text, chunks_dir, vo_path, force)
@@ -446,7 +559,7 @@ def main() -> None:
     parser.add_argument(
         "--provider",
         default=None,
-        choices=["edge_tts", "gemini_tts"],
+        choices=["edge_tts", "gemini_tts", "kokoro"],
         help="Override tts_provider from brief.json",
     )
     args = parser.parse_args()

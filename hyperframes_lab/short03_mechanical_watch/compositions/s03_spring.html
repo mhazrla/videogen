@@ -1,0 +1,96 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0B0C0F;
+    }
+    #s03-stage {
+      position: absolute;
+      inset: 0;
+    }
+    .bg-video {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1080px;
+      height: 1920px;
+      object-fit: cover;
+    }
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(11, 12, 15, 0.52) 12%, rgba(11, 12, 15, 0.92) 100%);
+    }
+    .safe-stage {
+      position: absolute;
+      left: 120px;
+      top: 315px;
+      width: 768px;
+      height: 760px;
+    }
+    .title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 68px;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.90);
+    }
+    .sub {
+      margin-top: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 32px;
+      color: #D4A359;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.90);
+    }
+    .spiral-svg {
+      margin-top: 22px;
+      width: 768px;
+      height: 430px;
+    }
+    .stat-row {
+      margin-top: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      color: #F2EFE9;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.90);
+    }
+  </style>
+  <div id="root" data-composition-id="s03_spring" data-width="1080" data-height="1920">
+    <div id="s03-stage">
+      <video id="s03-vid-a" class="clip bg-video" src="assets/video/watch_s3_b.mp4" data-start="0" data-duration="5.36" muted playsinline data-layout-ignore></video>
+      <video id="s03-vid-b" class="clip bg-video" src="assets/video/watch_s3_a.mp4" data-start="5.36" data-duration="5.36" muted playsinline data-layout-ignore></video>
+      <div class="scrim" data-layout-ignore></div>
+      <div class="safe-stage">
+        <div id="s03-title" class="title">LIKE A COILED<br />TAPE MEASURE</div>
+        <div id="s03-sub" class="sub">winding your motion into steel tension</div>
+        <svg class="spiral-svg" viewBox="0 0 768 430" width="768" height="430" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="384" cy="215" r="175" fill="rgba(11,12,15,0.42)" stroke="rgba(212,163,89,0.40)" stroke-width="3" />
+          <g id="s03-coil">
+            <path
+              d="M 384 215 m 0 -18 a 18 18 0 1 1 -1 0 m 1 -24 a 42 42 0 1 1 -2 0 m 2 -24 a 66 66 0 1 1 -2 0 m 2 -24 a 90 90 0 1 1 -2 0 m 2 -24 a 114 114 0 1 1 -2 0 m 2 -24 a 138 138 0 1 1 -2 0"
+              fill="none"
+              stroke="#F2EFE9"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+          </g>
+          <circle cx="384" cy="215" r="14" fill="#E05A47" />
+        </svg>
+        <div id="s03-stat" class="stat-row">48 HOURS OF STORED ENERGY</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s03-stage", { x: 1080 }, { x: 0, duration: 0.45, ease: "expo.out" }, 0);
+    tl.fromTo("#s03-coil", { rotation: 0, scale: 1.06, svgOrigin: "384 215" }, { rotation: 540, scale: 0.84, duration: 8.5, ease: "power2.inOut" }, 0.4);
+    tl.fromTo("#s03-stat", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 4.2);
+    window.__timelines["s03_spring"] = tl;
+  </script>
+</template>

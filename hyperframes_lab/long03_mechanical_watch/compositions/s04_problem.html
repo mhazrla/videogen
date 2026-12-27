@@ -1,0 +1,86 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0B0C0F;
+    }
+    #s04-cam {
+      position: absolute;
+      inset: 0;
+    }
+    .safe-stage {
+      position: absolute;
+      left: 192px;
+      top: 290px;
+      width: 1536px;
+      height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .left-text {
+      width: 820px;
+    }
+    .title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 98px;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .red {
+      color: #E05A47;
+    }
+    .sub {
+      margin-top: 18px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 34px;
+      color: #CBD5E1;
+    }
+    .big-stat {
+      text-align: right;
+    }
+    .stat-num {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 168px;
+      line-height: 0.9;
+      color: #E05A47;
+    }
+    .stat-lbl {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 34px;
+      color: #F2EFE9;
+    }
+  </style>
+  <div id="root" data-composition-id="s04_problem" data-width="1920" data-height="1080">
+    <div id="s04-cam">
+      <div class="safe-stage">
+        <div class="left-text">
+          <div id="s04-title" class="title">IF IT UNWOUND<br /><span class="red">ALL AT ONCE</span></div>
+          <div id="s04-sub" class="sub">The hands would blur and run dry almost instantly.</div>
+        </div>
+        <div id="s04-stat" class="big-stat">
+          <div class="stat-num">&lt; 1s</div>
+          <div class="stat-lbl">TOTAL UNWIND</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Damped impact shake synced to chapter_thud.wav
+    tl.fromTo("#s04-cam", { x: -16, y: 6 }, { x: 14, y: -4, duration: 0.05 }, 0.03);
+    tl.to("#s04-cam", { x: -9, y: 3, duration: 0.05 }, 0.08);
+    tl.to("#s04-cam", { x: 5, y: -2, duration: 0.05 }, 0.13);
+    tl.to("#s04-cam", { x: 0, y: 0, duration: 0.08, ease: "power2.out" }, 0.18);
+    tl.fromTo("#s04-title", { filter: "blur(10px)", opacity: 0 }, { filter: "blur(0px)", opacity: 1, duration: 0.45, ease: "expo.out" }, 0);
+    tl.fromTo("#s04-stat", { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "expo.out" }, 0.25);
+    window.__timelines["s04_problem"] = tl;
+  </script>
+</template>

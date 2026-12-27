@@ -42,10 +42,15 @@ VALID_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
 
 class TestPatchS10Remotion(unittest.TestCase):
     def test_schema_backward_compatibility(self) -> None:
-        brief_path = PROJECT_ROOT / "episodes" / "ep00_smoke_test" / "brief.json"
-        if brief_path.exists():
-            brief = BriefConfig.model_validate_json(brief_path.read_text(encoding="utf-8"))
-            self.assertFalse(brief.enable_motion_diagrams)
+        minimal = {
+            "episode_id": "ep_legacy_compat",
+            "title": "Legacy Smoke Test",
+            "topic": "Historical engineering compatibility test",
+            "era_context": "1960s aerospace",
+            "search_era_keywords": ["apollo rocket"],
+        }
+        brief = BriefConfig.model_validate(minimal)
+        self.assertFalse(brief.enable_motion_diagrams)
 
         minimal = BriefConfig(
             episode_id="ep_test",
@@ -349,6 +354,198 @@ class TestPatchS10Remotion(unittest.TestCase):
             self.assertTrue(out_mp4.exists())
             dur, nb_frames, w, h = _MOD_03._probe_video_info(out_mp4)
             self.assertEqual((w, h, nb_frames), (640, 360, 30))
+
+    def test_patch_s104_motion_diagram_compositing_hygiene_and_credits(self) -> None:
+        from src.schemas import AssetMetadata, VisualBeat, VisualPlan
+        import studio.packaging as pkg_mod
+
+        _s04 = importlib.util.spec_from_file_location(
+            "assemble_video_s104", PROJECT_ROOT / "scripts" / "04_assemble_video.py"
+        )
+        assert _s04 and _s04.loader
+        spec_04 = importlib.util.module_from_spec(_s04)
+        sys.modules["assemble_video_s104"] = spec_04
+        _s04.loader.exec_module(spec_04)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work_dir = root / "work"
+            work_dir.mkdir(parents=True)
+            badge = work_dir / "badge.png"
+            stat = work_dir / "stat.png"
+            badge.write_bytes(b"png")
+            stat.write_bytes(b"png")
+            out_mp4 = work_dir / "beat_002.mp4"
+
+            task = _MOD_03.BeatRenderTask(
+                beat_index=2,
+                n_frames=30,
+                width=1920,
+                height=1080,
+                media_path=root / "vault" / "media" / "unused_fb.jpg",
+                media_type="motion_diagram",
+                camera_motion="zoom_in",
+                clip_start_sec=0.0,
+                badge_png=badge,
+                lower_third_png=None,
+                title_card_png=None,
+                stat_callout_png=stat,
+                stat_start_s=0.35,
+                stat_dur_s=3.0,
+                color_grade_preset="engineering_slate",
+                out_mp4=out_mp4,
+                canvas_format="landscape",
+                diagram_spec={
+                    "template": "metric_counter",
+                    "data": {"title": "T", "from": 0, "to": 100, "label": "X"},
+                },
+                enable_vision_qc=False,
+            )
+
+            captured_tasks: list[_MOD_03.BeatRenderTask] = []
+
+            def _fake_render_diagram(diagram_spec, output_mp4, **kwargs):
+                output_mp4.write_bytes(b"fake_mp4")
+                return True
+
+            def _fake_render_video_beat(sub_task):
+                captured_tasks.append(sub_task)
+
+            with (
+                patch.object(_MOD_03, "render_motion_diagram", side_effect=_fake_render_diagram),
+                patch.object(_MOD_03, "_render_video_beat", side_effect=_fake_render_video_beat),
+            ):
+                used_fallback = _MOD_03._render_motion_diagram_beat(task)
+
+            self.assertFalse(used_fallback)
+            self.assertEqual(len(captured_tasks), 1)
+            self.assertIsNone(captured_tasks[0].badge_png)
+            self.assertIsNone(captured_tasks[0].stat_callout_png)
+            self.assertEqual(captured_tasks[0].color_grade_preset, "none")
+
+            # Verify 04_assemble_video and studio.packaging exclude motion_diagram fallback assets
+            vault_media = root / "vault" / "media"
+            vault_media.mkdir(parents=True)
+            for fname, title in [("diagram_fb.jpg", "Fallback Photo"), ("normal_photo.jpg", "Normal Photo")]:
+                (vault_media / fname).write_bytes(b"jpg")
+                meta = AssetMetadata(
+                    filename=fname,
+                    media_type="image",
+                    title=title,
+                    source_name="Wikimedia Commons",
+                    creator="Test",
+                    license="CC BY 4.0",
+                    url="https://example.org",
+                )
+                (vault_media / f"{Path(fname).stem}.meta.json").write_text(meta.model_dump_json(), encoding="utf-8")
+
+            plan = VisualPlan(
+                episode_id="ep_s104",
+                total_duration_sec=8.0,
+                beats=[
+                    VisualBeat(
+                        beat_index=1,
+                        start_sec=0.0,
+                        end_sec=4.0,
+                        duration_sec=4.0,
+                        chapter_number=1,
+                        chapter_title="Ch1",
+                        narration_text="Normal beat",
+                        asset_filename="normal_photo.jpg",
+                        media_type="image",
+                        asset_type="image",
+                        similarity_score=0.3,
+                        motion_effect="ken_burns_in",
+                    ),
+                    VisualBeat(
+                        beat_index=2,
+                        start_sec=4.0,
+                        end_sec=8.0,
+                        duration_sec=4.0,
+                        chapter_number=1,
+                        chapter_title="Ch1",
+                        narration_text="Diagram beat",
+                        asset_filename="diagram_fb.jpg",
+                        media_type="motion_diagram",
+                        asset_type="motion_diagram",
+                        fallback_asset="diagram_fb.jpg",
+                        similarity_score=0.25,
+                        motion_effect="ken_burns_in",
+                    ),
+                ],
+            )
+
+            with patch.object(spec_04, "VAULT_MEDIA_DIR", vault_media):
+                attrs_04 = spec_04._collect_attributions(plan, work_dir=work_dir)
+                self.assertEqual([a.filename for a in attrs_04], ["normal_photo.jpg"])
+
+                # When .fallback marker exists, fallback attribution IS included
+                (work_dir / "beat_002.fallback").write_text("fallback", encoding="utf-8")
+                attrs_04_fb = spec_04._collect_attributions(plan, work_dir=work_dir)
+                self.assertEqual([a.filename for a in attrs_04_fb], ["normal_photo.jpg", "diagram_fb.jpg"])
+
+            (work_dir / "beat_002.fallback").unlink(missing_ok=True)
+            with patch.object(pkg_mod.cfg, "PROJECT_ROOT", root):
+                attrs_pkg = pkg_mod.collect_unique_attributions(plan, work_dir=work_dir)
+                self.assertEqual([a["filename"] for a in attrs_pkg], ["normal_photo.jpg"])
+
+    def test_patch_s104_svg_rejects_text_inside_rotating_group_and_prompt_rules(self) -> None:
+        from src.diagram_planner import _build_layered_svg_prompt
+
+        bad_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620">'
+            '<g id="swing_arm"><rect x="10" y="10" width="100" height="20" fill="#F59E0B"/>'
+            '<text x="20" y="25" fill="#E2E8F0">TROUGH</text></g>'
+            '</svg>'
+        )
+        with self.assertRaises(ValueError) as ctx:
+            validate_and_sanitize_svg(
+                bad_svg,
+                [{"targetId": "swing_arm", "property": "rotate", "from": 0, "to": 90, "startPct": 0.1, "endPct": 0.8}],
+            )
+        self.assertIn("static_labels", str(ctx.exception))
+
+        good_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620">'
+            '<g id="swing_arm"><rect x="10" y="10" width="100" height="20" fill="#F59E0B"/></g>'
+            '<g id="static_labels"><text x="20" y="60" fill="#E2E8F0">TROUGH</text></g>'
+            '</svg>'
+        )
+        cleaned = validate_and_sanitize_svg(
+            good_svg,
+            [{"targetId": "swing_arm", "property": "rotate", "from": 0, "to": 90, "startPct": 0.1, "endPct": 0.8}],
+        )
+        self.assertIn("static_labels", cleaned)
+
+        sys_p, _ = _build_layered_svg_prompt("Rotating aqueduct", "Barton", "landscape", "")
+        self.assertIn("static_labels", sys_p)
+        self.assertIn("24px", sys_p)
+        self.assertIn("TOP-DOWN", sys_p)
+
+    def test_patch_s104_stat_callout_span_length_vs_vertical_scale(self) -> None:
+        from src.cinematic_polish import extract_stat_callouts
+
+        beats = [
+            {
+                "beat_index": 1,
+                "start_sec": 0.0,
+                "duration_sec": 5.0,
+                "is_chapter_start": False,
+                "narration_text": "The 235-foot watertight iron trough swings across the canal.",
+            },
+            {
+                "beat_index": 2,
+                "start_sec": 55.0,
+                "duration_sec": 5.0,
+                "is_chapter_start": False,
+                "narration_text": "A 120-foot tall hydraulic control tower rises beside the island.",
+            },
+        ]
+        callouts = extract_stat_callouts(beats, max_callouts=6)
+        self.assertEqual(callouts[1]["value"], "235 FOOT")
+        self.assertEqual(callouts[1]["label"], "SPAN LENGTH")
+        self.assertEqual(callouts[2]["value"], "120 FOOT")
+        self.assertEqual(callouts[2]["label"], "VERTICAL SCALE")
 
 
 if __name__ == "__main__":

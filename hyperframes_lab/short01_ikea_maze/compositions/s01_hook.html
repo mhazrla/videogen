@@ -1,0 +1,126 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: 'Inter', sans-serif;
+      color: #141414;
+    }
+    .safe-stage {
+      position: absolute;
+      left: 120px;
+      top: 295px;
+      width: 768px;
+      height: 800px;
+    }
+    .kicker {
+      display: inline-block;
+      background: #0058A3;
+      color: #FFDB00;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      padding: 8px 18px;
+    }
+    .headline {
+      margin-top: 18px;
+      font-family: 'Archivo Black', sans-serif;
+      font-size: 68px;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: #141414;
+    }
+    .price-pill {
+      display: inline-block;
+      background: #FFDB00;
+      padding: 2px 12px;
+      color: #141414;
+    }
+    .price-red {
+      display: inline-block;
+      background: #D62828;
+      padding: 2px 12px;
+      color: #FFFFFF;
+    }
+    .photo-card {
+      position: relative;
+      margin-top: 30px;
+      width: 680px;
+      height: 410px;
+      background: #FFFFFF;
+      padding: 14px;
+      box-shadow: 0 18px 34px rgba(20, 20, 20, 0.22);
+    }
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tape {
+      position: absolute;
+      top: -16px;
+      left: 260px;
+      width: 150px;
+      height: 36px;
+      background: rgba(255, 219, 0, 0.78);
+      border: 1px solid rgba(20, 20, 20, 0.12);
+    }
+    .receipt-tag {
+      position: absolute;
+      right: 12px;
+      bottom: -24px;
+      background: #141414;
+      color: #FFDB00;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      padding: 10px 18px;
+      box-shadow: 0 10px 20px rgba(20, 20, 20, 0.24);
+    }
+  </style>
+  <div id="root" data-composition-id="s01_hook" data-width="1080" data-height="1920">
+    <div class="safe-stage">
+      <div id="s01-kicker" class="kicker">THE BLUEPRINT TRAP</div>
+      <div id="s01-headline" class="headline">
+        <span class="price-pill">$5 LAMP</span> TO<br />
+        <span class="price-red">$147 RECEIPT</span>
+      </div>
+      <div id="s01-photo" class="photo-card">
+        <div class="tape" data-layout-ignore></div>
+        <img src="assets/img/ikea_showroom.jpg" alt="IKEA store exterior" />
+        <div id="s01-tag" class="receipt-tag">90 MIN LATER</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Frame 0 already visible; add snappy settle + photo tilt
+    tl.fromTo(
+      "#s01-kicker",
+      { y: -12, opacity: 0.92 },
+      { y: 0, opacity: 1, duration: 0.25, ease: "power3.out" },
+      0
+    );
+    tl.fromTo(
+      "#s01-headline",
+      { scale: 0.96, opacity: 0.95 },
+      { scale: 1, opacity: 1, duration: 0.3, ease: "power3.out" },
+      0
+    );
+    tl.fromTo(
+      "#s01-photo",
+      { y: 24, rotation: 0, opacity: 0.92 },
+      { y: 0, rotation: -1.8, opacity: 1, duration: 0.45, ease: "power3.out" },
+      0.08
+    );
+    tl.fromTo(
+      "#s01-tag",
+      { scale: 0.7, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.28, ease: "back.out(1.6)" },
+      3.5
+    );
+    window.__timelines["s01_hook"] = tl;
+  </script>
+</template>

@@ -228,8 +228,15 @@ class TestFaseS8(unittest.TestCase):
         self.assertIn("sfx", r.get_json())
 
         for ep in ("ep00_smoke_test", "ep01_e2e_test", "ep02_shorts_test", "ep03_gemini_tts_test", "ep04_halal_guardrail_test"):
-            b = BriefConfig.model_validate_json(
-                (PROJECT_ROOT / "episodes" / ep / "brief.json").read_text(encoding="utf-8")
+            b = BriefConfig.model_validate(
+                {
+                    "episode_id": ep,
+                    "title": f"Legacy {ep}",
+                    "topic": "Historical engineering documentary",
+                    "target_duration_minutes": 2.0,
+                    "era_context": "1960s",
+                    "search_era_keywords": ["apollo", "nasa"],
+                }
             )
             self.assertEqual(b.color_grade_preset, "none")
             self.assertTrue(b.show_archive_badge)
@@ -480,6 +487,7 @@ class TestFaseS8(unittest.TestCase):
                 target_duration_minutes=2.0,
                 era_context="1914 engineering",
                 search_era_keywords=["panama", "canal", "locks"],
+                strict_unique_scenes=False,
             )
             (ep_dir / "brief.json").write_text(brief.model_dump_json(), encoding="utf-8")
             outline = OutlineData(
@@ -861,7 +869,7 @@ class TestFaseS8(unittest.TestCase):
         preset = briefs_mod.get_preset("halal_mega_engineering")
         self.assertIsNotNone(preset)
         self.assertNotIn("prelinger", preset["sources_enabled"])
-        self.assertTrue({"wikimedia", "pixabay", "pexels"}.issubset(set(preset["sources_enabled"])))
+        self.assertTrue({"wikimedia", "wikimedia_video", "pexels"}.issubset(set(preset["sources_enabled"])))
 
         # 3. storyboard.js never falls back to beat_XXX.jpg
         js_text = (PROJECT_ROOT / "web" / "modules" / "storyboard.js").read_text(encoding="utf-8")

@@ -63,10 +63,31 @@ export async function renderWorkflowTab(container) {
         <label style="display:inline-flex; gap:6px; align-items:center; font-size:13px;">
           <input id="wf-clean" type="checkbox" style="width:auto;"> CleanWork
         </label>
+        ${
+          wf.brief.upload_target === "youtube_main"
+            ? `<label style="display:inline-flex; gap:6px; align-items:center; font-size:13px;">
+                <input id="wf-include-companions" type="checkbox" style="width:auto;"> Include Companions
+              </label>`
+            : ""
+        }
         <button id="wf-run-cp1" class="btn btn-sm" type="button">Run to Script Checkpoint (00a)</button>
         <button id="wf-run-cp2" class="btn btn-sm" type="button">Run to Storyboard Checkpoint (02)</button>
         <button id="wf-run-full" class="btn btn-primary btn-sm" type="button">Run to Final Video (04)</button>
+        <button id="wf-export-capcut" class="btn btn-sm" type="button">Export &amp; Buka Draft CapCut</button>
+        <label style="display:inline-flex; gap:6px; align-items:center; font-size:13px;">
+          <input id="wf-auto-shutdown" type="checkbox" style="width:auto;"> Matikan PC otomatis setelah produksi selesai
+        </label>
+        <button id="wf-cancel-shutdown" class="btn btn-sm" type="button" style="display:none;">Batalkan Shutdown</button>
         <span id="wf-status" class="muted"></span>
+      </div>
+      <div style="margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+          <span class="muted">Progress Pipeline</span>
+          <span id="wf-pct-label">${Math.round(((wf.stages || []).filter((s) => s.done).length / Math.max(1, (wf.stages || []).length)) * 100)}%</span>
+        </div>
+        <div style="height:8px; background:var(--border,#2a3142); border-radius:4px; overflow:hidden;">
+          <div id="wf-pct-bar" style="height:100%; width:${Math.round(((wf.stages || []).filter((s) => s.done).length / Math.max(1, (wf.stages || []).length)) * 100)}%; background:var(--accent,#38bdf8); transition:width 0.3s;"></div>
+        </div>
       </div>
     </div>
 
@@ -115,6 +136,7 @@ export async function renderWorkflowTab(container) {
 
   async function triggerRun(stopAfter) {
     const statusEl = document.getElementById("wf-status");
+    const autoShutdown = Boolean(document.getElementById("wf-auto-shutdown")?.checked);
     statusEl.textContent = "Submitting job...";
     const res = await apiFetch(`/api/workflow/${selectedId}/run`, {
       method: "POST",
@@ -123,14 +145,42 @@ export async function renderWorkflowTab(container) {
         stop_after: stopAfter,
         force: document.getElementById("wf-force").checked,
         clean_work: document.getElementById("wf-clean").checked,
+        include_companions: Boolean(document.getElementById("wf-include-companions")?.checked),
+        auto_shutdown: autoShutdown,
       }),
     });
+    if (autoShutdown) {
+      const cancelBtn = document.getElementById("wf-cancel-shutdown");
+      if (cancelBtn) cancelBtn.style.display = "inline-block";
+    }
     statusEl.textContent = `Job ${res.job.id} berjalan (lihat Background Jobs di bawah).`;
   }
 
   document.getElementById("wf-run-cp1").addEventListener("click", () => triggerRun("00a"));
   document.getElementById("wf-run-cp2").addEventListener("click", () => triggerRun("02"));
   document.getElementById("wf-run-full").addEventListener("click", () => triggerRun(null));
+
+  document.getElementById("wf-export-capcut")?.addEventListener("click", async () => {
+    const statusEl = document.getElementById("wf-status");
+    statusEl.textContent = "Exporting CapCut Draft...";
+    try {
+      const res = await apiFetch(`/api/episodes/${selectedId}/export-capcut`, {
+        method: "POST",
+        body: JSON.stringify({ copy_to_capcut: true }),
+      });
+      statusEl.textContent = res.copied_to_capcut
+        ? `CapCut Draft siap dibuka: ${res.copied_to_capcut}`
+        : `CapCut Draft diekspor: ${res.draft_dir}`;
+    } catch (err) {
+      statusEl.textContent = `Export CapCut gagal: ${err.message}`;
+    }
+  });
+
+  document.getElementById("wf-cancel-shutdown")?.addEventListener("click", async () => {
+    await apiFetch("/api/system/cancel-shutdown", { method: "POST" });
+    document.getElementById("wf-status").textContent = "Auto-shutdown dibatalkan.";
+    document.getElementById("wf-cancel-shutdown").style.display = "none";
+  });
 
   document.getElementById("wf-save-script").addEventListener("click", async () => {
     const text = document.getElementById("wf-narasi-editor").value;

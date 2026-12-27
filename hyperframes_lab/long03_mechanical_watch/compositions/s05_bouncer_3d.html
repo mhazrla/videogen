@@ -1,0 +1,196 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0B0C0F;
+    }
+    #s05-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      display: block;
+    }
+    .left-overlay {
+      position: absolute;
+      left: 192px;
+      top: 290px;
+      width: 660px;
+      pointer-events: none;
+    }
+    .title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 82px;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+    }
+    .brass {
+      color: #D4A359;
+    }
+    .sub {
+      margin-top: 18px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 32px;
+      line-height: 1.35;
+      color: #CBD5E1;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
+    }
+    .note {
+      margin-top: 30px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      color: #E05A47;
+    }
+  </style>
+  <div id="root" data-composition-id="s05_bouncer_3d" data-width="1920" data-height="1080">
+    <canvas id="s05-canvas" width="1920" height="1080" data-layout-ignore></canvas>
+    <div class="left-overlay">
+      <div id="s05-t1" class="title">THE VELVET ROPE<br /><span class="brass">BOUNCER</span></div>
+      <div id="s05-t2" class="sub">Back and forth 8 times a second, letting the gear slip one tooth at a time.</div>
+      <div id="s05-note" class="note">ONE SINGLE TOOTH PER BEAT</div>
+    </div>
+  </div>
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js";
+
+    const canvas = document.getElementById("s05-canvas");
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      preserveDrawingBuffer: true,
+    });
+    renderer.setPixelRatio(1);
+    renderer.setSize(1920, 1080, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0c0f);
+
+    const camera = new THREE.PerspectiveCamera(38, 1920 / 1080, 0.1, 50);
+
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.55));
+    const key = new THREE.DirectionalLight(0xfff1d6, 2.8);
+    key.position.set(4.5, 4.5, 5.0);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x93c5fd, 1.6);
+    rim.position.set(-4.0, 2.0, -3.5);
+    scene.add(rim);
+
+    function makeEscapeWheel(teeth = 15, outerR = 1.45, innerR = 1.08) {
+      const s = new THREE.Shape();
+      const step = (Math.PI * 2) / teeth;
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.48;
+        const a2 = a0 + step * 0.62;
+        const p0x = Math.cos(a0) * innerR;
+        const p0y = Math.sin(a0) * innerR;
+        if (i === 0) s.moveTo(p0x, p0y);
+        else s.lineTo(p0x, p0y);
+        s.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+        s.lineTo(Math.cos(a2) * innerR, Math.sin(a2) * innerR);
+      }
+      s.closePath();
+      const hubHole = new THREE.Path();
+      hubHole.absarc(0, 0, 0.28, 0, Math.PI * 2, true);
+      s.holes.push(hubHole);
+
+      const geo = new THREE.ExtrudeGeometry(s, {
+        depth: 0.20,
+        bevelEnabled: true,
+        bevelThickness: 0.025,
+        bevelSize: 0.02,
+        bevelSegments: 2,
+      });
+      geo.center();
+      return geo;
+    }
+
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a359, metalness: 0.85, roughness: 0.28 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.9, roughness: 0.22 });
+    const copperAccentMat = new THREE.MeshStandardMaterial({ color: 0xe05a47, metalness: 0.45, roughness: 0.3 });
+
+    const stageGroup = new THREE.Group();
+    stageGroup.position.set(1.35, -0.15, 0);
+    scene.add(stageGroup);
+
+    const wheelGroup = new THREE.Group();
+    const wheelMesh = new THREE.Mesh(makeEscapeWheel(15, 1.45, 1.08), brassMat);
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.55, 24), steelMat);
+    axle.rotation.x = Math.PI / 2;
+    wheelGroup.add(wheelMesh, axle);
+    wheelGroup.position.set(0, -0.45, 0);
+    stageGroup.add(wheelGroup);
+
+    const forkGroup = new THREE.Group();
+    forkGroup.position.set(0, 1.25, 0);
+    const armShape = new THREE.Shape();
+    armShape.moveTo(-0.96, -0.48);
+    armShape.lineTo(-0.70, -0.48);
+    armShape.lineTo(-0.56, 0.06);
+    armShape.lineTo(0.56, 0.06);
+    armShape.lineTo(0.70, -0.48);
+    armShape.lineTo(0.96, -0.48);
+    armShape.lineTo(0.78, 0.26);
+    armShape.lineTo(-0.78, 0.26);
+    armShape.closePath();
+    const forkGeo = new THREE.ExtrudeGeometry(armShape, {
+      depth: 0.20,
+      bevelEnabled: true,
+      bevelThickness: 0.02,
+      bevelSize: 0.02,
+      bevelSegments: 2,
+    });
+    forkGeo.translate(0, 0, -0.10);
+    const forkMesh = new THREE.Mesh(forkGeo, copperAccentMat);
+    const forkPivot = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.45, 20), steelMat);
+    forkPivot.rotation.x = Math.PI / 2;
+    forkGroup.add(forkMesh, forkPivot);
+    stageGroup.add(forkGroup);
+
+    function expoOut(u) {
+      const c = Math.max(0, Math.min(1, u));
+      return c === 1 ? 1 : 1 - Math.pow(2, -10 * c);
+    }
+
+    function render3D(t) {
+      const freq = 4.0;
+      const phase = t * freq;
+      const stepIdx = Math.floor(phase);
+      const frac = phase - stepIdx;
+      const stepEase = expoOut(Math.min(1, frac / 0.45));
+      const toothAngle = (Math.PI * 2) / 15;
+
+      wheelGroup.rotation.z = -(stepIdx + stepEase) * toothAngle;
+      forkGroup.rotation.z = Math.sin(phase * Math.PI) * 0.20;
+
+      const arc = expoOut(Math.min(1, t / 2.2));
+      const dive = Math.max(0, Math.min(1, (t - 5.0) / 11.0));
+      camera.position.x = 0.2 + 1.45 * arc - 0.35 * dive;
+      camera.position.y = -0.15 + 0.45 * arc - 0.15 * dive;
+      camera.position.z = 6.5 - 0.85 * arc - 0.65 * dive;
+      camera.lookAt(0.45, 0.08, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    render3D(0);
+
+    const tl = gsap.timeline({ paused: true });
+    const state = { t: 0 };
+    tl.to(state, { t: 16.46, duration: 16.46, ease: "none", onUpdate: () => render3D(state.t) }, 0);
+    tl.fromTo("#s05-t1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.08);
+    tl.fromTo("#s05-t2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.16);
+    tl.fromTo("#s05-note", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 4.5);
+    window.__timelines["s05_bouncer_3d"] = tl;
+  </script>
+</template>

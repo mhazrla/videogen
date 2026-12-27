@@ -1,0 +1,773 @@
+{
+  "duration": 42.287,
+  "scenes": {
+    "S1": [
+      0.0,
+      7.64
+    ],
+    "S2": [
+      8.14,
+      13.7
+    ],
+    "S3": [
+      14.18,
+      22.22
+    ],
+    "S4": [
+      22.48,
+      29.92
+    ],
+    "S5": [
+      30.48,
+      38.52
+    ],
+    "S6": [
+      38.96,
+      41.86
+    ]
+  },
+  "words": [
+    {
+      "id": "w0",
+      "scene": "S1",
+      "text": "You",
+      "start": 0.0,
+      "end": 0.12
+    },
+    {
+      "id": "w1",
+      "scene": "S1",
+      "text": "walked",
+      "start": 0.12,
+      "end": 0.32
+    },
+    {
+      "id": "w2",
+      "scene": "S1",
+      "text": "into",
+      "start": 0.32,
+      "end": 0.58
+    },
+    {
+      "id": "w3",
+      "scene": "S1",
+      "text": "IKEA",
+      "start": 0.58,
+      "end": 1.0
+    },
+    {
+      "id": "w4",
+      "scene": "S1",
+      "text": "for",
+      "start": 1.0,
+      "end": 1.32
+    },
+    {
+      "id": "w5",
+      "scene": "S1",
+      "text": "one",
+      "start": 1.32,
+      "end": 1.64
+    },
+    {
+      "id": "w6",
+      "scene": "S1",
+      "text": "five-dollar",
+      "start": 1.64,
+      "end": 2.16
+    },
+    {
+      "id": "w7",
+      "scene": "S1",
+      "text": "lamp.",
+      "start": 2.16,
+      "end": 2.74
+    },
+    {
+      "id": "w8",
+      "scene": "S1",
+      "text": "Ninety",
+      "start": 3.38,
+      "end": 3.7
+    },
+    {
+      "id": "w9",
+      "scene": "S1",
+      "text": "minutes",
+      "start": 3.7,
+      "end": 3.94
+    },
+    {
+      "id": "w10",
+      "scene": "S1",
+      "text": "later,",
+      "start": 3.94,
+      "end": 4.32
+    },
+    {
+      "id": "w11",
+      "scene": "S1",
+      "text": "you're",
+      "start": 4.7,
+      "end": 4.88
+    },
+    {
+      "id": "w12",
+      "scene": "S1",
+      "text": "holding",
+      "start": 4.88,
+      "end": 5.16
+    },
+    {
+      "id": "w13",
+      "scene": "S1",
+      "text": "a",
+      "start": 5.16,
+      "end": 5.38
+    },
+    {
+      "id": "w14",
+      "scene": "S1",
+      "text": "one-hundred-forty-seven-dollar",
+      "start": 5.38,
+      "end": 6.92
+    },
+    {
+      "id": "w15",
+      "scene": "S1",
+      "text": "receipt.",
+      "start": 6.92,
+      "end": 7.64
+    },
+    {
+      "id": "w16",
+      "scene": "S2",
+      "text": "IKEA's",
+      "start": 8.14,
+      "end": 8.6
+    },
+    {
+      "id": "w17",
+      "scene": "S2",
+      "text": "floor",
+      "start": 8.6,
+      "end": 8.88
+    },
+    {
+      "id": "w18",
+      "scene": "S2",
+      "text": "plan",
+      "start": 8.88,
+      "end": 9.28
+    },
+    {
+      "id": "w19",
+      "scene": "S2",
+      "text": "is",
+      "start": 9.28,
+      "end": 9.54
+    },
+    {
+      "id": "w20",
+      "scene": "S2",
+      "text": "a",
+      "start": 9.54,
+      "end": 9.62
+    },
+    {
+      "id": "w21",
+      "scene": "S2",
+      "text": "one-way",
+      "start": 9.62,
+      "end": 10.0
+    },
+    {
+      "id": "w22",
+      "scene": "S2",
+      "text": "maze",
+      "start": 10.0,
+      "end": 10.46
+    },
+    {
+      "id": "w23",
+      "scene": "S2",
+      "text": "turning",
+      "start": 10.9,
+      "end": 11.2
+    },
+    {
+      "id": "w24",
+      "scene": "S2",
+      "text": "every",
+      "start": 11.2,
+      "end": 11.56
+    },
+    {
+      "id": "w25",
+      "scene": "S2",
+      "text": "fifty",
+      "start": 11.56,
+      "end": 11.96
+    },
+    {
+      "id": "w26",
+      "scene": "S2",
+      "text": "feet",
+      "start": 11.96,
+      "end": 12.3
+    },
+    {
+      "id": "w27",
+      "scene": "S2",
+      "text": "so",
+      "start": 12.3,
+      "end": 12.62
+    },
+    {
+      "id": "w28",
+      "scene": "S2",
+      "text": "you",
+      "start": 12.62,
+      "end": 12.78
+    },
+    {
+      "id": "w29",
+      "scene": "S2",
+      "text": "never",
+      "start": 12.78,
+      "end": 12.98
+    },
+    {
+      "id": "w30",
+      "scene": "S2",
+      "text": "see",
+      "start": 12.98,
+      "end": 13.24
+    },
+    {
+      "id": "w31",
+      "scene": "S2",
+      "text": "the",
+      "start": 13.24,
+      "end": 13.38
+    },
+    {
+      "id": "w32",
+      "scene": "S2",
+      "text": "exit.",
+      "start": 13.38,
+      "end": 13.7
+    },
+    {
+      "id": "w33",
+      "scene": "S3",
+      "text": "Psychologists",
+      "start": 14.18,
+      "end": 14.86
+    },
+    {
+      "id": "w34",
+      "scene": "S3",
+      "text": "call",
+      "start": 14.86,
+      "end": 15.3
+    },
+    {
+      "id": "w35",
+      "scene": "S3",
+      "text": "it",
+      "start": 15.3,
+      "end": 15.5
+    },
+    {
+      "id": "w36",
+      "scene": "S3",
+      "text": "the",
+      "start": 15.5,
+      "end": 15.62
+    },
+    {
+      "id": "w37",
+      "scene": "S3",
+      "text": "Gruen",
+      "start": 15.62,
+      "end": 15.96
+    },
+    {
+      "id": "w38",
+      "scene": "S3",
+      "text": "Transfer:",
+      "start": 15.96,
+      "end": 16.42
+    },
+    {
+      "id": "w39",
+      "scene": "S3",
+      "text": "once",
+      "start": 16.98,
+      "end": 17.26
+    },
+    {
+      "id": "w40",
+      "scene": "S3",
+      "text": "your",
+      "start": 17.26,
+      "end": 17.46
+    },
+    {
+      "id": "w41",
+      "scene": "S3",
+      "text": "brain",
+      "start": 17.46,
+      "end": 17.84
+    },
+    {
+      "id": "w42",
+      "scene": "S3",
+      "text": "stops",
+      "start": 17.84,
+      "end": 18.2
+    },
+    {
+      "id": "w43",
+      "scene": "S3",
+      "text": "navigating,",
+      "start": 18.2,
+      "end": 18.92
+    },
+    {
+      "id": "w44",
+      "scene": "S3",
+      "text": "sixty",
+      "start": 19.52,
+      "end": 19.76
+    },
+    {
+      "id": "w45",
+      "scene": "S3",
+      "text": "percent",
+      "start": 19.76,
+      "end": 20.18
+    },
+    {
+      "id": "w46",
+      "scene": "S3",
+      "text": "of",
+      "start": 20.18,
+      "end": 20.4
+    },
+    {
+      "id": "w47",
+      "scene": "S3",
+      "text": "what",
+      "start": 20.4,
+      "end": 20.56
+    },
+    {
+      "id": "w48",
+      "scene": "S3",
+      "text": "you",
+      "start": 20.56,
+      "end": 20.76
+    },
+    {
+      "id": "w49",
+      "scene": "S3",
+      "text": "buy",
+      "start": 20.76,
+      "end": 21.06
+    },
+    {
+      "id": "w50",
+      "scene": "S3",
+      "text": "wasn't",
+      "start": 21.06,
+      "end": 21.58
+    },
+    {
+      "id": "w51",
+      "scene": "S3",
+      "text": "on",
+      "start": 21.58,
+      "end": 21.72
+    },
+    {
+      "id": "w52",
+      "scene": "S3",
+      "text": "your",
+      "start": 21.72,
+      "end": 21.84
+    },
+    {
+      "id": "w53",
+      "scene": "S3",
+      "text": "list.",
+      "start": 21.84,
+      "end": 22.22
+    },
+    {
+      "id": "w54",
+      "scene": "S4",
+      "text": "There",
+      "start": 22.48,
+      "end": 22.64
+    },
+    {
+      "id": "w55",
+      "scene": "S4",
+      "text": "are",
+      "start": 22.64,
+      "end": 22.76
+    },
+    {
+      "id": "w56",
+      "scene": "S4",
+      "text": "secret",
+      "start": 22.76,
+      "end": 23.12
+    },
+    {
+      "id": "w57",
+      "scene": "S4",
+      "text": "shortcut",
+      "start": 23.12,
+      "end": 23.62
+    },
+    {
+      "id": "w58",
+      "scene": "S4",
+      "text": "doors,",
+      "start": 23.62,
+      "end": 24.08
+    },
+    {
+      "id": "w59",
+      "scene": "S4",
+      "text": "tucked",
+      "start": 24.5,
+      "end": 24.78
+    },
+    {
+      "id": "w60",
+      "scene": "S4",
+      "text": "behind",
+      "start": 24.78,
+      "end": 25.22
+    },
+    {
+      "id": "w61",
+      "scene": "S4",
+      "text": "displays",
+      "start": 25.22,
+      "end": 25.66
+    },
+    {
+      "id": "w62",
+      "scene": "S4",
+      "text": "with",
+      "start": 25.66,
+      "end": 26.06
+    },
+    {
+      "id": "w63",
+      "scene": "S4",
+      "text": "tiny",
+      "start": 26.06,
+      "end": 26.46
+    },
+    {
+      "id": "w64",
+      "scene": "S4",
+      "text": "signs,",
+      "start": 26.46,
+      "end": 27.0
+    },
+    {
+      "id": "w65",
+      "scene": "S4",
+      "text": "so",
+      "start": 27.0,
+      "end": 27.6
+    },
+    {
+      "id": "w66",
+      "scene": "S4",
+      "text": "ninety",
+      "start": 27.6,
+      "end": 27.92
+    },
+    {
+      "id": "w67",
+      "scene": "S4",
+      "text": "percent",
+      "start": 27.92,
+      "end": 28.3
+    },
+    {
+      "id": "w68",
+      "scene": "S4",
+      "text": "of",
+      "start": 28.3,
+      "end": 28.46
+    },
+    {
+      "id": "w69",
+      "scene": "S4",
+      "text": "shoppers",
+      "start": 28.46,
+      "end": 28.94
+    },
+    {
+      "id": "w70",
+      "scene": "S4",
+      "text": "walk",
+      "start": 28.94,
+      "end": 29.22
+    },
+    {
+      "id": "w71",
+      "scene": "S4",
+      "text": "right",
+      "start": 29.22,
+      "end": 29.52
+    },
+    {
+      "id": "w72",
+      "scene": "S4",
+      "text": "past.",
+      "start": 29.52,
+      "end": 29.92
+    },
+    {
+      "id": "w73",
+      "scene": "S5",
+      "text": "Then",
+      "start": 30.48,
+      "end": 30.56
+    },
+    {
+      "id": "w74",
+      "scene": "S5",
+      "text": "right",
+      "start": 30.56,
+      "end": 30.8
+    },
+    {
+      "id": "w75",
+      "scene": "S5",
+      "text": "after",
+      "start": 30.8,
+      "end": 31.1
+    },
+    {
+      "id": "w76",
+      "scene": "S5",
+      "text": "checkout,",
+      "start": 31.1,
+      "end": 31.52
+    },
+    {
+      "id": "w77",
+      "scene": "S5",
+      "text": "IKEA",
+      "start": 31.98,
+      "end": 32.5
+    },
+    {
+      "id": "w78",
+      "scene": "S5",
+      "text": "hits",
+      "start": 32.5,
+      "end": 32.88
+    },
+    {
+      "id": "w79",
+      "scene": "S5",
+      "text": "you",
+      "start": 32.88,
+      "end": 33.08
+    },
+    {
+      "id": "w80",
+      "scene": "S5",
+      "text": "with",
+      "start": 33.08,
+      "end": 33.26
+    },
+    {
+      "id": "w81",
+      "scene": "S5",
+      "text": "a",
+      "start": 33.26,
+      "end": 33.38
+    },
+    {
+      "id": "w82",
+      "scene": "S5",
+      "text": "one-dollar",
+      "start": 33.38,
+      "end": 34.0
+    },
+    {
+      "id": "w83",
+      "scene": "S5",
+      "text": "hot",
+      "start": 34.0,
+      "end": 34.34
+    },
+    {
+      "id": "w84",
+      "scene": "S5",
+      "text": "dog",
+      "start": 34.34,
+      "end": 34.78
+    },
+    {
+      "id": "w85",
+      "scene": "S5",
+      "text": "tricking",
+      "start": 35.22,
+      "end": 35.7
+    },
+    {
+      "id": "w86",
+      "scene": "S5",
+      "text": "your",
+      "start": 35.7,
+      "end": 35.82
+    },
+    {
+      "id": "w87",
+      "scene": "S5",
+      "text": "brain",
+      "start": 35.82,
+      "end": 36.18
+    },
+    {
+      "id": "w88",
+      "scene": "S5",
+      "text": "into",
+      "start": 36.18,
+      "end": 36.44
+    },
+    {
+      "id": "w89",
+      "scene": "S5",
+      "text": "remembering",
+      "start": 36.44,
+      "end": 36.86
+    },
+    {
+      "id": "w90",
+      "scene": "S5",
+      "text": "the",
+      "start": 36.86,
+      "end": 37.12
+    },
+    {
+      "id": "w91",
+      "scene": "S5",
+      "text": "whole",
+      "start": 37.12,
+      "end": 37.36
+    },
+    {
+      "id": "w92",
+      "scene": "S5",
+      "text": "maze",
+      "start": 37.36,
+      "end": 37.8
+    },
+    {
+      "id": "w93",
+      "scene": "S5",
+      "text": "as",
+      "start": 37.8,
+      "end": 38.04
+    },
+    {
+      "id": "w94",
+      "scene": "S5",
+      "text": "a",
+      "start": 38.04,
+      "end": 38.12
+    },
+    {
+      "id": "w95",
+      "scene": "S5",
+      "text": "bargain.",
+      "start": 38.12,
+      "end": 38.52
+    },
+    {
+      "id": "w96",
+      "scene": "S6",
+      "text": "You",
+      "start": 38.96,
+      "end": 39.08
+    },
+    {
+      "id": "w97",
+      "scene": "S6",
+      "text": "didn't",
+      "start": 39.08,
+      "end": 39.28
+    },
+    {
+      "id": "w98",
+      "scene": "S6",
+      "text": "just",
+      "start": 39.28,
+      "end": 39.4
+    },
+    {
+      "id": "w99",
+      "scene": "S6",
+      "text": "shop",
+      "start": 39.4,
+      "end": 39.74
+    },
+    {
+      "id": "w100",
+      "scene": "S6",
+      "text": "at",
+      "start": 39.74,
+      "end": 39.94
+    },
+    {
+      "id": "w101",
+      "scene": "S6",
+      "text": "IKEA.",
+      "start": 39.94,
+      "end": 40.4
+    },
+    {
+      "id": "w102",
+      "scene": "S6",
+      "text": "You",
+      "start": 40.82,
+      "end": 40.98
+    },
+    {
+      "id": "w103",
+      "scene": "S6",
+      "text": "solved",
+      "start": 40.98,
+      "end": 41.3
+    },
+    {
+      "id": "w104",
+      "scene": "S6",
+      "text": "their",
+      "start": 41.3,
+      "end": 41.54
+    },
+    {
+      "id": "w105",
+      "scene": "S6",
+      "text": "blueprint.",
+      "start": 41.54,
+      "end": 41.86
+    }
+  ]
+}

@@ -4,7 +4,11 @@
     "ep01_e2e_test",
     "ep02_shorts_test",
     "ep01_panama_canal_locks",
-    "ep05_zero_capcut_test"
+    "ep05_zero_capcut_test",
+    "ep02_barton_swing_aqueduct",
+    "ep03_escalator_hidden_engineering",
+    "ep04_wind_turbine_hurricane_engineering",
+    "ep04_skyscraper_elevators"
   ],
   "asset_usage": {
     "wikimedia_50107768.jpg": [
@@ -14,7 +18,8 @@
       "ep00_smoke_test"
     ],
     "archive_0649_Television_Commercials_Color_Camera_Only_20_01_02_00.mp4": [
-      "ep00_smoke_test"
+      "ep00_smoke_test",
+      "ep02_barton_swing_aqueduct"
     ],
     "wikimedia_150425483.jpg": [
       "ep00_smoke_test"
@@ -45,7 +50,8 @@
     ],
     "archive_0171YourThriftHabits.mp4": [
       "ep00_smoke_test",
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "wikimedia_43961824.jpg": [
       "ep00_smoke_test"
@@ -118,16 +124,19 @@
       "ep01_panama_canal_locks"
     ],
     "archive_0817_Your_Name_Here_Story_The_Outtakes_05_39_41_00.mp4": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "archive_098945.mp4": [
       "ep01_panama_canal_locks"
     ],
     "archive_0584_Dollar_Store_2_10_38_14_00.mp4": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "archive_0247_Radio_and_Television_18_00_49_21.mp4": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "pixabay_2709298.jpg": [
       "ep01_panama_canal_locks"
@@ -139,7 +148,8 @@
       "ep01_panama_canal_locks"
     ],
     "archive_000579-4.mp4": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "pixabay_172575.mp4": [
       "ep01_panama_canal_locks"
@@ -151,7 +161,8 @@
       "ep01_panama_canal_locks"
     ],
     "pixabay_4948005.jpg": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep03_escalator_hidden_engineering"
     ],
     "archive_202648_Stallings_Collection_001495.mp4": [
       "ep01_panama_canal_locks"
@@ -163,13 +174,15 @@
       "ep01_panama_canal_locks"
     ],
     "wikimedia_8210717.jpg": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "archive_201114_Launch_of_the_SSS_Noreaster.mp4": [
       "ep01_panama_canal_locks"
     ],
     "wikimedia_92135879.jpg": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "wikimedia_80636823.jpg": [
       "ep05_zero_capcut_test"
@@ -197,7 +210,8 @@
     ],
     "wikimedia_68203760.jpg": [
       "ep05_zero_capcut_test",
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "wikimedia_80638184.jpg": [
       "ep05_zero_capcut_test"
@@ -221,7 +235,9 @@
       "ep01_panama_canal_locks"
     ],
     "pixabay_1236578.jpg": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep04_wind_turbine_hurricane_engineering",
+      "ep04_skyscraper_elevators"
     ],
     "wikimedia_72939342.jpg": [
       "ep01_panama_canal_locks"
@@ -239,7 +255,8 @@
       "ep01_panama_canal_locks"
     ],
     "wikimedia_14678163.jpg": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "pixabay_5365.mp4": [
       "ep01_panama_canal_locks"
@@ -266,7 +283,8 @@
       "ep01_panama_canal_locks"
     ],
     "wikimedia_92135304.jpg": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "pixabay_298972.jpg": [
       "ep01_panama_canal_locks"
@@ -311,7 +329,8 @@
       "ep01_panama_canal_locks"
     ],
     "wikimedia_45185827.jpg": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "pixabay_1924174.jpg": [
       "ep01_panama_canal_locks"
@@ -320,7 +339,8 @@
       "ep01_panama_canal_locks"
     ],
     "wikimedia_72924925.jpg": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "pixabay_10038606.jpg": [
       "ep01_panama_canal_locks"
@@ -359,22 +379,1393 @@
       "ep01_panama_canal_locks"
     ],
     "archive_000509_202005.mp4": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "archive_0033_Boats_aka_A_Boat_Trip_E00072_09_34_12_00.mp4": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "archive_000689_202005.mp4": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "archive_0040_Everyday_Courtesy_E00274_16_00_41_00.mp4": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
     ],
     "pixabay_11414.mp4": [
       "ep01_panama_canal_locks"
     ],
     "archive_0331_Conquer_by_the_Clock_09_00_55_00.mp4": [
-      "ep01_panama_canal_locks"
+      "ep01_panama_canal_locks",
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_153869052.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_71179726.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_22027658.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_3520955.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_5727975.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_7646552.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_402943.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_7401750.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_9040730.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_116523.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_93064387.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_168522230.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_203184151.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_24233774.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "archive_Powersof1947.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_3520954.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_26122128.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_114602992.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_116520.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_18867065.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_70455.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_116074290.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_1747130.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_177126.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_156400933.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_164539680.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_168524078.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_4103411.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_9296128.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_49092848.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_107330445.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_122905365.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_176371224.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_4516525.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_2488681.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_176371242.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_230248.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_7014904.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "archive_0059_HM_Air_Travel_San_Francisco_Salt_Lake_City_New_York_City_11.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_97359644.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "archive_0603_Look_at_Pontiac_for_1954_M02940_20_01_09_00.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "archive_0616_HM_Levy_collection_Norway_Sweden_Soviet_Union_23_29_32_00.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "archive_0838_Musical_Review_11_Louis_Armstrong_Soundie_11_33_03_18.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_51418871.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_109548137.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_41025728.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_51418890.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_8080859.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_136474932.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_155283154.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_114697765.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_25517829.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_154166497.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_51459186.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_106793325.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_137847100.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_164775566.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_136980152.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_462097.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_158427745.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_829957.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_123491186.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_135648744.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_14602034.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_143945059.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_97302884.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_110191030.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_738726.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_828831.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_42331172.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_143844923.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_97302885.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_496312.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_38295818.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_40682224.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_115573456.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_14560175.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_148441722.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_143945251.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_143944991.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_433349.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikivid_Kaiser-Wilhelm-Bruecke-Zeitraffer.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_33736689.png": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikivid_Itinerari_de_l_aigua.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_191216152.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikivid_Anderten_lock_locking_time_lapse_ani.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_58295833.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikivid_Barge_train_bridge_La_Crosse_swing_b.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_98210585.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikivid_Ballard_Locks_filling_the_large_lock.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_137118569.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikivid_Canal_de_Suez_Egypte__1928.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_136962042.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikivid_An-electrostatic-mechanism-for-Ca2_-.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_158870059.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikivid_Acueducto_de_Segovia_en_2016.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikivid_Artist_s_impression_of_the_black_hol.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikivid_HCC_Hydraulic_Ram_oggtheora.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikivid_Lock_and_Dam_6_time_lapse.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikivid_AccumulationMoussePollutionDe_leEclu.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikivid_Jerwan_Aqueducts0.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_137113024.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_159539947.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_760252.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikivid_Amsterdam_canal_123741.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_760265.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_162820479.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_120107.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_154264.mp4": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "wikimedia_162820484.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "pixabay_12006.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_222132.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_126276400.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_57526113.jpg": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_192865.mp4": [
+      "ep02_barton_swing_aqueduct",
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_156400586.jpg": [
+      "ep02_barton_swing_aqueduct"
+    ],
+    "openverse_4239a04c-956c-48a6-ba83-be273bb67fdf.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_157571278.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_71407257.jpg": [
+      "ep03_escalator_hidden_engineering",
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_97969342.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "openverse_bed7b936-3124-4526-9f02-5ad525c54666.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_14548064.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "openverse_5e1195c9-6dc4-4292-9b7b-63f41c53b789.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "openverse_f7ec3e47-336a-4dfd-aa5c-275eb11fb8c2.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_165123515.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_4341749.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_165172904.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_126701632.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_57557180.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_43765863.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_112598344.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_32155370.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_179053714.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_180795921.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_57525987.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_143945073.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_177963376.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_33446633.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_140713015.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_93996515.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_86618871.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_61899456.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_107592151.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_202081839.jpg": [
+      "ep03_escalator_hidden_engineering",
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_192838848.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_129651177.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_34061788.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_192838835.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_158804114.jpg": [
+      "ep03_escalator_hidden_engineering",
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_42fee672-fe83-4b40-9225-4af4ffc4e63f.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_107592152.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_129651170.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_129651743.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_107592157.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_129651150.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_129651159.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_107592154.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_129651152.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_23531385.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_204427983.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_129651169.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_203907078.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_23531469.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "openverse_347440aa-f7f1-4bf7-b5f8-9b099e00b50c.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "openverse_ef258635-2b6a-442d-8e3e-8989fee9d32d.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_125411621.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_10580860.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_197564.mp4": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_1212472.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikimedia_95156184.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_2817617.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_4531775.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_3779151.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_4762937.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_1584101.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_7042921.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_3155988.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_2412700.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_4474486.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_5034448.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_7528880.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_2304.mp4": [
+      "ep03_escalator_hidden_engineering",
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_244302.mp4": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_244304.mp4": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_1746279.jpg": [
+      "ep03_escalator_hidden_engineering",
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_1864261.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_283448.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_3305434.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_427965.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_4495287.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_4907329.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_5090499.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_64359.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_64361.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_7680326.jpg": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "pixabay_769790.jpg": [
+      "ep03_escalator_hidden_engineering",
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_3609.mp4": [
+      "ep03_escalator_hidden_engineering",
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_3611.mp4": [
+      "ep03_escalator_hidden_engineering",
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_71911.mp4": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "motion_diagram": [
+      "ep03_escalator_hidden_engineering",
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_88569.mp4": [
+      "ep03_escalator_hidden_engineering"
+    ],
+    "wikivid_Brooklyn_Wind_Turbine.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_4986958.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_9441f227-945f-48db-88b0-1a0b23adc98f.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_601332.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_8017.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_5745595.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikivid_Front_view_of_single_turbine_at_Alba.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikivid_Krnovo_Wind_farm_08.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_6885953.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_125460846.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikivid_Albany_Wind_Farm_with_a_coastal_view.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_3790491.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_9762992.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_286040.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_125460830.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_125460831.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_307864.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_125460816.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_e51171a9-b694-4a05-9166-5d00cc9546ac.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_2777465.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_125460832.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_5766512.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_3865293.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_46826771.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_45849392.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_4657667.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_8213517.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_116016055.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_11051.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_1f826cf5-94ae-434b-8b57-935de9c6a26f.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_5675905.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_6535595.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_202683516.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_5766562.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_d3621f19-a5cf-4310-99fb-f350bfc25439.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_66918217.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_45849394.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_1786475.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_4339580.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_28807267.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_fff9179f-babb-43a2-a7d7-034c87325fa2.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_5675897.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_5675893.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_125460847.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_47302798.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_331679.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikivid_Drone_video_of_wind_turbine_near_Kun.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_285982.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_285985.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_58713.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_24260661-5ea0-4f94-9828-3b0468088848.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_367e89a0-713b-4a68-9fba-9c4cb6e104fa.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_112957.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_3b2cf89f-17bb-42fd-9af6-d45e7cdaaa77.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_50943549-3f22-4568-8c5a-1bfd46759478.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_51704f9c-78f0-4f02-a597-56286f42788b.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_59a56eb3-81d1-4c2f-aa34-fd67af586ac3.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_166822.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_6da2ebd3-be5d-4d3c-816b-fb3886e92a9b.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_6f8359a4-23ce-42f1-98ed-6367506adfae.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_9a1f100f-a949-4bda-ba07-aaa58f5a2701.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_045fffda-abfe-466b-a7a9-7d9e6b814d44.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_109909757.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_318540.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_215425.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_375069.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_324020.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_201811187.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_3370999.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_e13e1a50-58d6-4c04-9cd0-bc5ac37fcf68.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_55714.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_4650105.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_190667.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_5239642.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_7963927.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_5884450.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_148159515.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_5902507.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_33495068.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_62257.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_18361928.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_184853055.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_190668.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_6297625.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_8f106d96-7d32-4125-93b9-683972283154.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_6839126.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_6972214.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_125193239.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_7019777.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_7488529.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_7963566.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_184853067.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_9812914.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_150078197.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_17206618.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_170139362.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_184283064.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_194153846.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_f427c86c-ceb3-42aa-8d79-81ccc8c42a6f.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_27332767.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_28807265.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_7685811.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_4336841.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_184853092.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_43503875.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_85349218.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_6566536.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikivid_2010_Hurricane_Earl_Moves_Up_the_US_.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_d1bf6abb-8146-4463-8757-998182a44c87.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_3291558.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikivid_Clouds_Swirls_Around_Center_of_Hurri.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_4549408.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_65952287-1af8-4627-9540-43ed7edc2745.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_182003087.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikivid_Hurricane_Wilma.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_edbf6300-5fe2-42cb-8da2-6a88820f8c46.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_7f30c4a5-e126-477a-b83e-f521a6326a3b.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_27768883.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_27768882.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_157281420.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_181032542.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_157281409.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_640efae2-72d6-45f4-89ce-32925b051934.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_808c98a3-3d92-4d5e-9c4e-bb43904feb98.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_63527119.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_125193236.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_199438862.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_58557066.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_ab00cdf5-8e2d-47a3-815f-38b496e32ff0.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "wikimedia_7185913.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_e67aa924-6d7d-4eb5-9ce2-9883a66dcf1d.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_c73b13c9-524b-4273-afcd-0892cf99e7a8.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_370706.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_215023.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_267120.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_6bd54a60-cf76-4057-a87d-a150ea931cd9.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_21421.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_2181904.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_2183142.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_2372163.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_408596.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "openverse_cecefa92-64ec-453d-82ff-1b94070139dc.jpg": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_372437.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_84623.mp4": [
+      "ep04_wind_turbine_hurricane_engineering"
+    ],
+    "pixabay_3735.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_10586797.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_18162.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_5001019.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_216470.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_60563352.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_4748202.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_76955741-6f6f-43e0-9da5-d5ea61c87716.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_34855.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_5478d053-abce-432a-a9a8-77d53ad167da.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_ed6d1322-b83a-417d-a109-addaa77c64f4.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_1598431.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_1210677.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_e1611a42-941f-4a13-ac96-b057ed58b5f9.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_1730630.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_147110872.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_17505.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_5089489.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_a2f5ff4d-6fef-429a-bdfa-d3efadf833d1.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_1730632.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_6777504.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_4544139.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_5001022.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_4896138.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_2147561.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_4657493.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_190677.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_200349378.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_2129870.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_8558516.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_383507b1-8012-42f5-852c-39e50ad0e1c8.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_162867451.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_3010870.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_2590536.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_43701314.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_76479.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_117379690.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_159590600.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_101331784.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_179024872.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_7887696.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_61554906.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_113270800.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_204583955.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_91950537.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_115961571.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_17940806.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_44208092.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_54781963.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_0b15d9dd-2407-4c28-9cb4-3081614e913b.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_0e08cd87-33e8-4009-86e2-1f960f1ec3a7.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_3b8c99f2-6cc0-4eaf-8f7b-7ec33c663ff2.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_7704f9d7-1f70-433e-807b-82bdb5c761b6.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_4661138.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_842484.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_92ed67f0-5fad-46dc-b024-2cdb569dbf65.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_6734159.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "openverse_e5a80993-584a-44af-93d0-3681a556e9c1.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_5053640.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_1127518.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_113485722.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_117011380.png": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_198.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_1452986.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_1452987.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_212001.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_1456716.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_150353.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_15216.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "wikimedia_2990190.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_2471662.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_3516132.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_2610964.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "S01.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "master_cutaway.png": [
+      "ep04_skyscraper_elevators"
+    ],
+    "S12.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "S19.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_3593.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_8246151.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_939515.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_6782.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_8416953.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_3122210.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_106340.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_187861.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_1052492.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_178866.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_4504.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_32742.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_8676545.jpg": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_42926.mp4": [
+      "ep04_skyscraper_elevators"
+    ],
+    "pixabay_27708.mp4": [
+      "ep04_skyscraper_elevators"
     ]
   }
 }

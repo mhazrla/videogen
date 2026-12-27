@@ -87,6 +87,9 @@ class TestFaseS7(unittest.TestCase):
         assert spec and spec.loader
         spec.loader.exec_module(m04)
 
+        import json
+        import shutil
+        import studio.config as cfg
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             bgm_dir = tmp / "bgm"
@@ -131,9 +134,26 @@ class TestFaseS7(unittest.TestCase):
         self.assertEqual(r_assets.status_code, 200)
         self.assertIn("ambient", r_assets.get_json())
 
-        r_sb = client.get("/api/storyboard/ep00_smoke_test")
-        self.assertEqual(r_sb.status_code, 200)
-        self.assertIn("guardrail_blocked", r_sb.get_json()["vault_assets"][0])
+        import json
+        import shutil
+        import studio.config as cfg
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            ep_dir = tmp / "episodes" / "ep_fixture_s7"
+            ep_dir.mkdir(parents=True)
+            (tmp / "vault" / "media").mkdir(parents=True)
+            (tmp / "vault" / "media" / "sample_01.jpg").write_bytes(b"img")
+            (tmp / "vault" / "media" / "sample_01.meta.json").write_text(
+                json.dumps({"filename": "sample_01.jpg", "media_type": "image", "title": "Turbine", "source_name": "Wikimedia", "license": "CC BY-SA", "url": "https://example.org"}),
+                encoding="utf-8",
+            )
+            fix_dir = PROJECT_ROOT / "tests" / "fixtures" / "sample_short"
+            for fname in ("brief.json", "visual_plan.json"):
+                shutil.copy(fix_dir / fname, ep_dir / fname)
+            with patch.object(cfg, "PROJECT_ROOT", tmp):
+                r_sb = client.get("/api/storyboard/ep_fixture_s7")
+                self.assertEqual(r_sb.status_code, 200)
+                self.assertIn("guardrail_blocked", r_sb.get_json()["vault_assets"][0])
 
         brief = BriefConfig(
             episode_id="ep_g",
@@ -161,12 +181,23 @@ class TestFaseS7(unittest.TestCase):
                 )
             ],
         )
-        checks = build_compliance_checklist(PROJECT_ROOT / "episodes" / "ep00_smoke_test", brief, plan, [])
+        import json
+        import shutil
+        import studio.config as cfg
+        with tempfile.TemporaryDirectory() as td:
+            checks = build_compliance_checklist(Path(td), brief, plan, [])
         self.assertTrue(any("Halal / Modest" in c["item"] and c["status"] == "PASS" for c in checks))
 
         for ep in ("ep00_smoke_test", "ep01_e2e_test", "ep02_shorts_test", "ep03_gemini_tts_test"):
-            b = BriefConfig.model_validate_json(
-                (PROJECT_ROOT / "episodes" / ep / "brief.json").read_text(encoding="utf-8")
+            b = BriefConfig.model_validate(
+                {
+                    "episode_id": ep,
+                    "title": f"Legacy {ep}",
+                    "topic": "Historical engineering documentary",
+                    "target_duration_minutes": 2.0,
+                    "era_context": "1960s",
+                    "search_era_keywords": ["apollo", "nasa"],
+                }
             )
             self.assertEqual(b.visual_guardrail_mode, "off")
             self.assertEqual(b.audio_mode, "bgm")

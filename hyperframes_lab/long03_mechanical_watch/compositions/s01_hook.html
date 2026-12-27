@@ -1,0 +1,92 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0B0C0F;
+    }
+    #s01-cam {
+      position: absolute;
+      inset: 0;
+      transform-origin: 58% 50%;
+    }
+    #s01-bg-wrap {
+      position: absolute;
+      inset: 0;
+    }
+    #s01-bg-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(11, 12, 15, 0.92) 0%, rgba(11, 12, 15, 0.65) 48%, rgba(11, 12, 15, 0.22) 100%);
+    }
+    .safe-stage {
+      position: absolute;
+      left: 192px;
+      top: 260px;
+      width: 860px;
+      height: 580px;
+    }
+    .mask-line {
+      overflow: hidden;
+      padding: 4px 12px 6px 2px;
+    }
+    .lead {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 42px;
+      color: #D4A359;
+    }
+    .hero {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 132px;
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+    }
+    .sub {
+      margin-top: 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 34px;
+      color: #F2EFE9;
+    }
+    .rule {
+      margin-top: 26px;
+      width: 180px;
+      height: 4px;
+      background: #E05A47;
+    }
+  </style>
+  <div id="root" data-composition-id="s01_hook" data-width="1920" data-height="1080">
+    <div id="s01-cam">
+      <div id="s01-bg-wrap" data-layout-ignore>
+        <img src="assets/img/watch_macro.jpg" alt="Mechanical watch movement" />
+      </div>
+      <div class="scrim" data-layout-ignore></div>
+      <div class="safe-stage">
+        <div class="mask-line"><div id="s01-lead" class="lead">Smaller than a coin.</div></div>
+        <div class="mask-line"><div id="s01-hero" class="hero">50 YEARS<br />NON-STOP</div></div>
+        <div class="mask-line"><div id="s01-sub" class="sub">zero batteries · zero microchips · zero cables</div></div>
+        <div id="s01-rule" class="rule"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s01-bg-wrap", { scale: 1.03 }, { scale: 1.14, duration: 9.8, ease: "power1.inOut" }, 0);
+    tl.fromTo("#s01-lead", { clipPath: "inset(100% 0 0 0)", y: 20 }, { clipPath: "inset(0% 0 0 0)", y: 0, duration: 0.6, ease: "expo.out" }, 0);
+    tl.fromTo("#s01-hero", { clipPath: "inset(100% 0 0 0)", y: 34 }, { clipPath: "inset(0% 0 0 0)", y: 0, duration: 0.72, ease: "expo.out" }, 0.08);
+    tl.fromTo("#s01-sub", { clipPath: "inset(100% 0 0 0)", y: 18 }, { clipPath: "inset(0% 0 0 0)", y: 0, duration: 0.6, ease: "expo.out" }, 0.16);
+    tl.fromTo("#s01-rule", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, 0.25);
+    tl.fromTo("#s01-cam", { scale: 1, filter: "blur(0px)" }, { scale: 3.2, filter: "blur(14px)", duration: 0.72, ease: "power3.in" }, 9.96);
+    window.__timelines["s01_hook"] = tl;
+  </script>
+</template>

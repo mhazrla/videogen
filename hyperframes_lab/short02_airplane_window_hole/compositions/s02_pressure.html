@@ -1,0 +1,101 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0C0D10;
+    }
+    .pool {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 46% 45%, rgba(27, 42, 59, 0.85) 0%, rgba(12, 13, 16, 1) 75%);
+    }
+    #s02-stage {
+      position: absolute;
+      inset: 0;
+    }
+    .safe-stage {
+      position: absolute;
+      left: 120px;
+      top: 318px;
+      width: 768px;
+      height: 760px;
+    }
+    .alt-row {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+    }
+    .alt-num {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 132px;
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+    }
+    .alt-unit {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 36px;
+      letter-spacing: 0.12em;
+      color: #94A3B8;
+    }
+    .sub-italic {
+      margin-top: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 36px;
+      color: #EDEAE4;
+    }
+    .hull-svg {
+      margin-top: 26px;
+      width: 768px;
+      height: 430px;
+      overflow: visible;
+    }
+  </style>
+  <div id="root" data-composition-id="s02_pressure" data-width="1080" data-height="1920">
+    <div class="pool" data-layout-ignore></div>
+    <div id="s02-stage">
+      <div class="safe-stage">
+        <div class="alt-row">
+          <div id="s02-num" class="alt-num">0</div>
+          <div id="s02-unit" class="alt-unit">FEET</div>
+        </div>
+        <div id="s02-sub" class="sub-italic">pressurized like a giant balloon</div>
+        <svg class="hull-svg" viewBox="0 0 768 430" width="768" height="430" xmlns="http://www.w3.org/2000/svg">
+          <circle id="s02-ring-outer" cx="384" cy="215" r="172" fill="none" stroke="rgba(237, 234, 228, 0.18)" stroke-width="1.5" stroke-dasharray="6 8" />
+          <circle id="s02-ring-hull" cx="384" cy="215" r="146" fill="rgba(27, 42, 59, 0.35)" stroke="#EDEAE4" stroke-width="3" />
+          <text x="384" y="206" text-anchor="middle" fill="#FFFFFF" font-family="Outfit, sans-serif" font-weight="800" font-size="42" letter-spacing="0.06em">CABIN</text>
+          <text x="384" y="246" text-anchor="middle" fill="#94A3B8" font-family="Montserrat, sans-serif" font-weight="600" font-size="28">HIGH PRESSURE</text>
+          <g id="s02-vectors" stroke="#E63946" stroke-width="3.5" stroke-linecap="round">
+            <line x1="384" y1="136" x2="384" y2="74" />
+            <line x1="384" y1="294" x2="384" y2="356" />
+            <line x1="274" y1="215" x2="200" y2="215" />
+            <line x1="494" y1="215" x2="568" y2="215" />
+          </g>
+          <text id="s02-outside" x="728" y="388" text-anchor="end" fill="#E63946" font-family="Montserrat, sans-serif" font-weight="700" font-size="28" letter-spacing="0.06em">-60°F OUTSIDE</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const numEl = document.querySelector("#s02-num");
+    const counter = { val: 0 };
+    const updateAlt = () => {
+      if (numEl) numEl.textContent = Math.round(counter.val).toLocaleString("en-US");
+    };
+    // Focus-pull arrival from S1 zoom
+    tl.fromTo("#s02-stage", { scale: 1.28, filter: "blur(12px)", opacity: 0 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.55, ease: "expo.out" }, 0);
+    tl.fromTo(counter, { val: 0 }, { val: 35000, duration: 1.6, ease: "expo.out", onUpdate: updateAlt, onStart: updateAlt }, 0.05);
+    tl.fromTo("#s02-sub", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, 4.2);
+    tl.fromTo("#s02-vectors", { scale: 0.65, opacity: 0, svgOrigin: "384 215" }, { scale: 1, opacity: 1, duration: 0.6, ease: "expo.out" }, 4.4);
+    tl.fromTo("#s02-outside", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 4.7);
+    // Whip-pan out to left
+    tl.fromTo("#s02-stage", { x: 0 }, { x: -1080, duration: 0.32, ease: "power3.in" }, 9.26);
+    window.__timelines["s02_pressure"] = tl;
+  </script>
+</template>

@@ -186,9 +186,49 @@ class TestFaseS1(unittest.TestCase):
         self.assertIn("Videogen Documentary Studio", r_idx.get_data(as_text=True))
 
     def test_backward_compatibility_ep00_brief(self) -> None:
-        brief_path = PROJECT_ROOT / "episodes" / "ep00_smoke_test" / "brief.json"
-        brief = BriefConfig.model_validate_json(brief_path.read_text(encoding="utf-8"))
+        legacy_brief = {
+            "episode_id": "ep00_smoke_test",
+            "title": "Legacy Smoke Test",
+            "topic": "Historical engineering documentary",
+            "target_duration_minutes": 1.5,
+            "era_context": "1960s",
+            "search_era_keywords": ["apollo", "nasa"],
+        }
+        brief = BriefConfig.model_validate(legacy_brief)
         self.assertEqual(brief.episode_id, "ep00_smoke_test")
+        self.assertEqual(brief.canvas_format, "landscape")
+        self.assertEqual(brief.upload_target, "youtube_main")
+
+    def test_edit_key_and_per_key_model_override(self) -> None:
+        app = studio_server.create_app()
+        client = app.test_client()
+        r_post = client.post(
+            "/api/keys",
+            json={"label": "Orig", "api_key": "AIzaOldSecret1111", "priority": 5, "model": "gemini-2.5-flash"},
+        )
+        self.assertEqual(r_post.status_code, 201)
+        kid = r_post.get_json()["key"]["id"]
+        self.assertEqual(r_post.get_json()["key"]["model"], "gemini-2.5-flash")
+
+        r_patch = client.patch(
+            f"/api/keys/{kid}",
+            json={"label": "Edited", "api_key": "AIzaNewSecret2222", "priority": 2, "model": "gemini-2.0-flash"},
+        )
+        self.assertEqual(r_patch.status_code, 200)
+        body = r_patch.get_data(as_text=True)
+        self.assertNotIn("AIzaNewSecret2222", body)
+        self.assertEqual(r_patch.get_json()["key"]["api_key_masked"], "AIza...2222")
+        self.assertEqual(r_patch.get_json()["key"]["model"], "gemini-2.0-flash")
+
+        seen_models: list[str] = []
+
+        def fake_caller(api_key, model, *args):
+            seen_models.append(model)
+            return "OK"
+
+        pool = GeminiKeyPool(caller=fake_caller)
+        pool.generate("ping")
+        self.assertEqual(seen_models[0], "gemini-2.0-flash")
 
 
 if __name__ == "__main__":

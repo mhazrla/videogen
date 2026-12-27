@@ -1,0 +1,103 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0C0D10;
+      color: #FFFFFF;
+    }
+    #s04-cam {
+      position: absolute;
+      inset: 0;
+    }
+    .crack-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .safe-stage {
+      position: absolute;
+      left: 120px;
+      top: 300px;
+      width: 768px;
+      height: 780px;
+    }
+    .title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 76px;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .italic-sub {
+      margin-top: 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 38px;
+      color: #E63946;
+    }
+    .shield-glass {
+      margin-top: 44px;
+      width: 768px;
+      height: 290px;
+      background: linear-gradient(135deg, rgba(27, 42, 59, 0.88), rgba(27, 42, 59, 0.55));
+      border-top: 2px solid rgba(255, 255, 255, 0.45);
+      border-left: 2px solid rgba(255, 255, 255, 0.30);
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: 0 28px 52px rgba(0, 0, 0, 0.55);
+    }
+    .shield-head {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 56px;
+      line-height: 1.04;
+      color: #FFFFFF;
+    }
+    .shield-sub {
+      margin-top: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 30px;
+      color: #EDEAE4;
+    }
+  </style>
+  <div id="root" data-composition-id="s04_failsafe" data-width="1080" data-height="1920">
+    <div id="s04-cam">
+      <svg class="crack-bg" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg" data-layout-ignore>
+        <path id="s04-c1" d="M 190 0 L 285 350 L 155 680 L 310 1030 L 180 1490 L 250 1920" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-dasharray="2200" stroke-dashoffset="2200" />
+        <path id="s04-c2" d="M 285 350 L 540 500 L 720 450" fill="none" stroke="#E63946" stroke-width="2.5" stroke-dasharray="600" stroke-dashoffset="600" opacity="0.75" />
+        <path id="s04-c3" d="M 310 1030 L 640 1190 L 820 1130" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="600" stroke-dashoffset="600" />
+      </svg>
+      <div class="safe-stage">
+        <div id="s04-title" class="title">IF OUTER PANE<br />CRACKS</div>
+        <div id="s04-italic" class="italic-sub">the middle pane holds</div>
+        <div id="s04-shield" class="shield-glass">
+          <div class="shield-head">FULL-STRENGTH BACKUP</div>
+          <div class="shield-sub">CABIN STAYS PRESSURIZED WHILE PILOTS DESCEND</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Damped 6-step impact camera shake synced to chapter_thud.wav
+    tl.fromTo("#s04-cam", { x: -16, y: 6 }, { x: 14, y: -4, duration: 0.05 }, 0.03);
+    tl.to("#s04-cam", { x: -9, y: 3, duration: 0.05 }, 0.08);
+    tl.to("#s04-cam", { x: 6, y: -2, duration: 0.05 }, 0.13);
+    tl.to("#s04-cam", { x: -3, y: 1, duration: 0.05 }, 0.18);
+    tl.to("#s04-cam", { x: 0, y: 0, duration: 0.08, ease: "power2.out" }, 0.23);
+
+    tl.fromTo("#s04-c1", { strokeDashoffset: 2200 }, { strokeDashoffset: 0, duration: 0.75, ease: "expo.out" }, 0.05);
+    tl.fromTo("#s04-c2", { strokeDashoffset: 600 }, { strokeDashoffset: 0, duration: 0.5, ease: "expo.out" }, 0.22);
+    tl.fromTo("#s04-c3", { strokeDashoffset: 600 }, { strokeDashoffset: 0, duration: 0.5, ease: "expo.out" }, 0.4);
+    tl.fromTo("#s04-title", { filter: "blur(10px)", opacity: 0 }, { filter: "blur(0px)", opacity: 1, duration: 0.45, ease: "expo.out" }, 0);
+    tl.fromTo("#s04-italic", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.35);
+    tl.fromTo("#s04-shield", { y: 220, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: "expo.out" }, 1.7);
+    window.__timelines["s04_failsafe"] = tl;
+  </script>
+</template>

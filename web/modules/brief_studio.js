@@ -13,13 +13,17 @@ async function waitForJob(jobId, statusEl) {
 }
 
 export async function renderBriefStudioTab(container) {
-  const [presetsRes, voicesRes, epRes, assetsRes] = await Promise.all([
+  const [presetsRes, voicesRes, epRes, assetsRes, profilesRes, nicheRes] = await Promise.all([
     apiFetch("/api/briefs/presets"),
     apiFetch("/api/briefs/voices"),
     apiFetch("/api/briefs/episodes"),
     apiFetch("/api/assets"),
+    apiFetch("/api/profiles").catch(() => ({ profiles: [] })),
+    apiFetch("/api/niche-presets").catch(() => ({ presets: [] })),
   ]);
   const presets = presetsRes.presets || [];
+  const profiles = profilesRes.profiles || [];
+  const nichePresets = nicheRes.presets || [];
   const voices = voicesRes.voices || [];
   const geminiVoices = voicesRes.gemini_tts?.all || [];
   const vocalTags = voicesRes.vocal_tags || [];
@@ -80,6 +84,25 @@ export async function renderBriefStudioTab(container) {
             </div>
           </div>
 
+          <div class="form-row" style="padding:10px; border:1px solid var(--border,#2a3142); border-radius:6px; margin-bottom:12px;">
+            <label>Multi-Channel Profile</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="bf-profile-select" style="flex:1; min-width:180px;">
+                <option value="">-- Tanpa Profil --</option>
+                ${profiles.map((pr) => `<option value="${pr.id}">${pr.name}</option>`).join("")}
+              </select>
+              <button id="bf-profile-save" class="btn btn-sm" type="button">Simpan</button>
+              <button id="bf-profile-dup" class="btn btn-sm" type="button">Duplikat</button>
+              <button id="bf-profile-del" class="btn btn-sm" type="button">Hapus</button>
+            </div>
+            <div style="margin-top:8px;">
+              <label style="font-size:12px;">Preset Niche 1-Klik:</label>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+                ${nichePresets.map((np) => `<button type="button" class="btn btn-sm bf-niche-btn" data-niche="${np.id}" title="${np.description || ""}">${np.name}</button>`).join("")}
+              </div>
+            </div>
+          </div>
+
           <div class="grid-2" style="gap:12px;">
             <div class="form-row">
               <label for="bf-preset">Style Preset</label>
@@ -92,6 +115,25 @@ export async function renderBriefStudioTab(container) {
               <label for="bf-duration">Durasi Target (menit)</label>
               <input id="bf-duration" type="number" step="0.05" min="0.2" max="60" value="${initDur}">
             </div>
+          </div>
+
+          <div class="form-row">
+            <label for="bf-narrative-style">Narrative Style</label>
+            <select id="bf-narrative-style">
+              <option value="">-- Auto / Preset --</option>
+              <option value="storytelling_4act">Storytelling 4-Act (12–15m Long-Form)</option>
+              <option value="scale_mechanics_editorial">Scale &amp; Mechanics Editorial (6–7m + Short Package)</option>
+              <option value="explainer">Explainer (Standard / Shorts)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="bf-auto-shorts">Auto-Generate Companion Shorts (khusus YouTube Main)</label>
+            <select id="bf-auto-shorts" ${initTarget === "youtube_shorts" ? "disabled" : ""}>
+              <option value="0" selected>0 — Tidak ada (Main saja)</option>
+              <option value="1">1 — Buat 1 Companion Short</option>
+              <option value="2">2 — Buat 2 Companion Shorts</option>
+            </select>
           </div>
 
           <div class="form-row">
@@ -289,13 +331,16 @@ export async function renderBriefStudioTab(container) {
 
           <div class="form-row">
             <label>Sumber Aset Aktif (<code>sources_enabled</code>)</label>
+            <label style="display:inline-flex; gap:6px; align-items:center; margin-bottom:6px; font-size:13px;">
+              <input id="bf-auto-select-sources" type="checkbox" style="width:auto;" checked> Auto-pilih sumber aset sesuai topik
+            </label>
             <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:13px;">
               <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="wikimedia" style="width:auto;" checked> Wikimedia</label>
               <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="wikimedia_video" style="width:auto;" checked> Wikimedia Video</label>
-              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="nasa" style="width:auto;" checked> NASA</label>
+              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="nasa" style="width:auto;"> NASA</label>
               <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="dvids" style="width:auto;"> DVIDS</label>
               <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="prelinger" style="width:auto;"> Prelinger</label>
-              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="pixabay" style="width:auto;" checked> Pixabay</label>
+              <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="pixabay" style="width:auto;"> Pixabay</label>
               <label style="display:inline-flex; gap:4px; align-items:center;"><input class="bf-src-cb" type="checkbox" value="pexels" style="width:auto;" checked> Pexels</label>
             </div>
           </div>
@@ -334,7 +379,7 @@ export async function renderBriefStudioTab(container) {
       <h3>Daftar Episode di <code>episodes/</code> (${episodes.length})</h3>
       <table>
         <thead>
-          <tr><th>Episode ID</th><th>Judul</th><th>Target &amp; Kanvas</th><th>Durasi</th><th>Status</th></tr>
+          <tr><th>Episode ID</th><th>Judul</th><th>Target &amp; Kanvas</th><th>Durasi</th><th>Status</th><th>Aksi</th></tr>
         </thead>
         <tbody>
           ${episodes
@@ -346,6 +391,13 @@ export async function renderBriefStudioTab(container) {
               <td><code>${ep.upload_target}</code> · <code>${ep.canvas_format}</code></td>
               <td>${ep.target_duration_minutes}m</td>
               <td>${ep.has_final_video ? '<span class="badge badge-ok">Final Video Ready</span>' : '<span class="badge badge-muted">Draft</span>'}</td>
+              <td>${
+                ep.upload_target === "youtube_main"
+                  ? `<button class="btn btn-sm spawn-short-btn" data-ep="${ep.episode_id}" type="button">+ Spawn Short</button>`
+                  : ep.companion_of
+                  ? `<span class="muted" style="font-size:12px;">Companion of <code>${ep.companion_of}</code></span>`
+                  : `<span class="muted">-</span>`
+              }</td>
             </tr>`
             )
             .join("")}
@@ -359,6 +411,7 @@ export async function renderBriefStudioTab(container) {
   const durEl = document.getElementById("bf-duration");
   const burnEl = document.getElementById("bf-burn-sub");
   const creditsEl = document.getElementById("bf-credits");
+  const autoShortsEl = document.getElementById("bf-auto-shorts");
 
   targetEl.addEventListener("change", () => {
     const isShorts = targetEl.value === "youtube_shorts";
@@ -366,6 +419,122 @@ export async function renderBriefStudioTab(container) {
     durEl.value = isShorts ? "0.85" : "15";
     burnEl.checked = isShorts;
     creditsEl.checked = !isShorts;
+    if (autoShortsEl) {
+      if (isShorts) {
+        autoShortsEl.value = "0";
+        autoShortsEl.disabled = true;
+      } else {
+        autoShortsEl.disabled = false;
+      }
+    }
+  });
+
+  const presetEl = document.getElementById("bf-preset");
+  if (presetEl) {
+    presetEl.addEventListener("change", () => {
+      const p = presets.find((item) => item.id === presetEl.value);
+      if (!p) return;
+      if (p.upload_target) {
+        targetEl.value = p.upload_target;
+        targetEl.dispatchEvent(new Event("change"));
+      }
+      if (p.canvas_format) canvasEl.value = p.canvas_format;
+      if (p.target_duration_minutes != null) durEl.value = String(p.target_duration_minutes);
+      if (p.burn_subtitles != null) burnEl.checked = Boolean(p.burn_subtitles);
+      if (p.include_end_credits != null) creditsEl.checked = Boolean(p.include_end_credits);
+      if (p.language) document.getElementById("bf-lang").value = p.language;
+      if (p.narrative_style != null) {
+        const nsEl = document.getElementById("bf-narrative-style");
+        if (nsEl) nsEl.value = p.narrative_style;
+      }
+      if (p.voice) document.getElementById("bf-voice").value = p.voice;
+      if (p.visual_guardrail_mode) guardrailEl.value = p.visual_guardrail_mode;
+      if (p.guardrail_sensitivity) document.getElementById("bf-guardrail-sens").value = p.guardrail_sensitivity;
+      if (p.audio_mode) {
+        audioModeEl.value = p.audio_mode;
+        audioModeEl.dispatchEvent(new Event("change"));
+      }
+      if (p.show_archive_badge != null) document.getElementById("bf-show-badge").checked = Boolean(p.show_archive_badge);
+      if (p.chapter_transition_style) document.getElementById("bf-chapter-style").value = p.chapter_transition_style;
+      if (p.color_grade_preset) document.getElementById("bf-color-grade").value = p.color_grade_preset;
+      if (p.enable_hook_pacing != null) document.getElementById("bf-hook-pacing").checked = Boolean(p.enable_hook_pacing);
+      if (p.enable_stat_callouts != null) document.getElementById("bf-stat-callouts").checked = Boolean(p.enable_stat_callouts);
+      if (p.enable_auto_sfx != null) document.getElementById("bf-auto-sfx").checked = Boolean(p.enable_auto_sfx);
+      if (p.enable_fact_grounding != null) document.getElementById("bf-fact-grounding").checked = Boolean(p.enable_fact_grounding);
+      if (p.enable_vision_qc != null) document.getElementById("bf-vision-qc").checked = Boolean(p.enable_vision_qc);
+      if (p.enable_motion_diagrams != null) document.getElementById("bf-motion-diagrams").checked = Boolean(p.enable_motion_diagrams);
+      if (p.motion_diagram_ratio != null) document.getElementById("bf-motion-ratio").value = String(p.motion_diagram_ratio);
+      if (Array.isArray(p.sources_enabled)) {
+        const enabledSet = new Set(p.sources_enabled);
+        container.querySelectorAll(".bf-src-cb").forEach((cb) => {
+          cb.checked = enabledSet.has(cb.value);
+        });
+      }
+    });
+  }
+
+  function applySettingsToForm(cfg) {
+    if (!cfg) return;
+    if (cfg.visual_guardrail_mode && guardrailEl) guardrailEl.value = cfg.visual_guardrail_mode;
+    else if (cfg.objects_only != null && guardrailEl) guardrailEl.value = cfg.objects_only ? "objects_only" : "halal_modest";
+    if (cfg.color_grade_preset) document.getElementById("bf-color-grade").value = cfg.color_grade_preset;
+    if (cfg.narrative_style != null) {
+      const nsEl = document.getElementById("bf-narrative-style");
+      if (nsEl) nsEl.value = cfg.narrative_style;
+    }
+    if (cfg.audio_mode && audioModeEl) {
+      audioModeEl.value = cfg.audio_mode;
+      audioModeEl.dispatchEvent(new Event("change"));
+    }
+    if (cfg.enable_motion_diagrams != null) document.getElementById("bf-motion-diagrams").checked = Boolean(cfg.enable_motion_diagrams);
+    if (cfg.motion_diagram_ratio != null) document.getElementById("bf-motion-ratio").value = String(cfg.motion_diagram_ratio);
+    if (Array.isArray(cfg.sources_enabled)) {
+      const enabledSet = new Set(cfg.sources_enabled);
+      container.querySelectorAll(".bf-src-cb").forEach((cb) => {
+        cb.checked = enabledSet.has(cb.value);
+      });
+    }
+  }
+
+  container.querySelectorAll(".bf-niche-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const np = nichePresets.find((item) => item.id === btn.dataset.niche);
+      applySettingsToForm(np);
+    });
+  });
+
+  const profileSel = document.getElementById("bf-profile-select");
+  profileSel?.addEventListener("change", () => {
+    const pr = profiles.find((item) => item.id === profileSel.value);
+    applySettingsToForm(pr);
+  });
+  document.getElementById("bf-profile-save")?.addEventListener("click", async () => {
+    const name = prompt("Nama Channel Profile:", profiles.find((p) => p.id === profileSel?.value)?.name || "Channel Baru");
+    if (!name) return;
+    const sources = Array.from(container.querySelectorAll(".bf-src-cb:checked")).map((cb) => cb.value);
+    await apiFetch("/api/profiles", {
+      method: "POST",
+      body: JSON.stringify({
+        id: profileSel?.value || name,
+        name,
+        objects_only: guardrailEl?.value === "objects_only",
+        color_grade_preset: document.getElementById("bf-color-grade")?.value || "engineering_slate",
+        enable_motion_diagrams: Boolean(document.getElementById("bf-motion-diagrams")?.checked),
+        motion_diagram_ratio: parseFloat(document.getElementById("bf-motion-ratio")?.value || "0.28"),
+        sources_enabled: sources,
+      }),
+    });
+    renderBriefStudioTab(container);
+  });
+  document.getElementById("bf-profile-dup")?.addEventListener("click", async () => {
+    if (!profileSel?.value) return;
+    await apiFetch(`/api/profiles/${profileSel.value}/duplicate`, { method: "POST", body: JSON.stringify({}) });
+    renderBriefStudioTab(container);
+  });
+  document.getElementById("bf-profile-del")?.addEventListener("click", async () => {
+    if (!profileSel?.value) return;
+    await apiFetch(`/api/profiles/${profileSel.value}`, { method: "DELETE" });
+    renderBriefStudioTab(container);
   });
 
   document.getElementById("preview-voice-btn").addEventListener("click", async () => {
@@ -450,6 +619,7 @@ export async function renderBriefStudioTab(container) {
           target_duration_minutes: Number(durEl.value),
           voice: document.getElementById("bf-voice").value,
           style_preset_id: document.getElementById("bf-preset").value || null,
+          narrative_style: document.getElementById("bf-narrative-style")?.value || null,
           hook_angle: document.getElementById("bf-hook").value.trim() || null,
           search_era_keywords: kws.length ? kws : null,
           burn_subtitles: burnEl.checked,
@@ -474,13 +644,16 @@ export async function renderBriefStudioTab(container) {
           show_archive_badge: document.getElementById("bf-show-badge").checked,
           chapter_transition_style: document.getElementById("bf-chapter-style").value,
           color_grade_preset: document.getElementById("bf-color-grade").value,
+          color_grade: document.getElementById("bf-color-grade").value,
           enable_hook_pacing: document.getElementById("bf-hook-pacing").checked,
           enable_stat_callouts: document.getElementById("bf-stat-callouts").checked,
           enable_auto_sfx: document.getElementById("bf-auto-sfx").checked,
           enable_fact_grounding: document.getElementById("bf-fact-grounding").checked,
           enable_vision_qc: document.getElementById("bf-vision-qc").checked,
-          enable_motion_diagrams: document.getElementById("bf-motion-diagrams").checked,
-          motion_diagram_ratio: Number(document.getElementById("bf-motion-ratio").value || 0.25),
+          enable_motion_diagrams: Boolean(document.getElementById("bf-motion-diagrams")?.checked),
+          motion_diagram_ratio: Number.parseFloat(document.getElementById("bf-motion-ratio")?.value || "0.25") || 0.25,
+          auto_companion_shorts: Number.parseInt(document.getElementById("bf-auto-shorts")?.value || "0", 10) || 0,
+          auto_select_sources: Boolean(document.getElementById("bf-auto-select-sources")?.checked),
           companion_of: document.getElementById("bf-companion-of").value || null,
           portrait_framing: document.getElementById("bf-portrait-framing").value || "smart_crop_pan",
           sources_enabled: Array.from(container.querySelectorAll(".bf-src-cb:checked")).map((cb) => cb.value),
@@ -493,6 +666,27 @@ export async function renderBriefStudioTab(container) {
     } catch (err) {
       statusEl.textContent = `Error: ${err.message}`;
     }
+  });
+
+  container.querySelectorAll(".spawn-short-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const epId = btn.dataset.ep;
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Spawning...";
+      try {
+        const res = await apiFetch(`/api/briefs/episodes/${encodeURIComponent(epId)}/spawn-shorts`, {
+          method: "POST",
+          body: JSON.stringify({ count: 1 }),
+        });
+        await waitForJob(res.job.id, null);
+        await renderBriefStudioTab(container);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = origText;
+        alert(`Gagal spawn Short untuk ${epId}: ${err.message}`);
+      }
+    });
   });
 
   document.getElementById("analyze-style-btn").addEventListener("click", async () => {

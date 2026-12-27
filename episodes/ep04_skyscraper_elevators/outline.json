@@ -1,0 +1,395 @@
+{
+  "episode_id": "ep04_skyscraper_elevators",
+  "title": "Why Elevators Can't Fall—Even If Every Cable Snaps",
+  "total_target_words": 938,
+  "chapters": [
+    {
+      "chapter_number": 1,
+      "title": "The Eight-Cable Myth",
+      "summary": "Why does snapping a cable barely even budge a skyscraper elevator?",
+      "target_words": 245,
+      "visual_keywords": [
+        "Cinematic shot inside a dim modern skyscraper elevator",
+        "Fast downward pan on the architectural shaft cutaway",
+        "Clean matte dark editorial stat card highlighting upward",
+        "Wide view of the full skyscraper elevator shaft",
+        "Real close-up footage of multiple parallel steel elevator"
+      ]
+    },
+    {
+      "chapter_number": 2,
+      "title": "The Hidden Iron Twin That Makes You Fall Up",
+      "summary": "What happens if the power dies or the roof brake releases?",
+      "target_words": 237,
+      "visual_keywords": [
+        "Modern city skyscraper skyline at dusk as office",
+        "Pan across the top zone of the shaft",
+        "Mid-shaft cutaway framing comparing the elevator cabin on",
+        "Dramatic cinematic shot inside a skyscraper elevator shaft",
+        "Top machine room zoom on the cutaway highlighting"
+      ]
+    },
+    {
+      "chapter_number": 3,
+      "title": "The Seatbelt Trick That Bites Steel",
+      "summary": "How does a cabin stop itself mid-air if every single cable is gone?",
+      "target_words": 249,
+      "visual_keywords": [
+        "Top-right zoom on the cutaway highlighting the thin",
+        "Close-up real footage of a hand pulling a",
+        "Macro cutaway zoom on the spinning wheel showing",
+        "Tight zoom beneath the elevator cabin on the",
+        "Extreme macro cinematic shot underneath an elevator car"
+      ]
+    },
+    {
+      "chapter_number": 4,
+      "title": "The Bike Pump Effect and the Steel Limit",
+      "summary": "What waits at the bottom of the pit—and why can't steel reach the tallest roofs?",
+      "target_words": 207,
+      "visual_keywords": [
+        "Smooth vertical downward pan along the lower concrete",
+        "Architectural shot looking straight down a deep narrow",
+        "Bottom pit zoom on the cutaway spotlighting two",
+        "Sweeping aerial drone shot climbing up the glass",
+        "Sleek modern skyscraper elevator doors gliding shut inside"
+      ]
+    }
+  ],
+  "editorial_mode": true,
+  "disable_remotion_diagrams": true,
+  "editorial_segments": [
+    {
+      "segment_id": "S01",
+      "chapter": 1,
+      "beat_role": "hook",
+      "visual_type": "hero_clip",
+      "visual_direction": "Cinematic shot inside a dim modern skyscraper elevator shaft looking up at the cabin roof as lights flicker and six braided steel cables violently snap with sparks.",
+      "hud_text": "FLOOR 80",
+      "sfx_cue": "cable_snap",
+      "facts_used": [
+        "F1"
+      ],
+      "narration": "You are on the 80th floor when the lights flicker—and every steel cable above you snaps at once."
+    },
+    {
+      "segment_id": "S02",
+      "chapter": 1,
+      "beat_role": "payoff_tease",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Fast downward pan on the architectural shaft cutaway showing the cabin dropping one meter and locking onto the side rails.",
+      "hud_text": "POWER OFF",
+      "sfx_cue": "heavy_metal_lock",
+      "facts_used": [
+        "F5",
+        "F7"
+      ],
+      "narration": "In movies, that is the end. In real life, you drop barely a few feet before locking dead—using zero electricity."
+    },
+    {
+      "segment_id": "S03",
+      "chapter": 1,
+      "beat_role": "twist",
+      "visual_type": "minimal_hud_stat",
+      "visual_direction": "Clean matte dark editorial stat card highlighting upward runaway direction.",
+      "hud_text": "FALLING UP",
+      "sfx_cue": "rising_whoosh",
+      "facts_used": [
+        "F4"
+      ],
+      "narration": "Even weirder: lose the main brake on an empty ride, and you do not drop. You fall straight up into the roof."
+    },
+    {
+      "segment_id": "S04",
+      "chapter": 1,
+      "beat_role": "open_loop",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Wide view of the full skyscraper elevator shaft cutaway spanning from the top machine room down to the bottom pit.",
+      "hud_text": "4 TRAPS",
+      "sfx_cue": null,
+      "facts_used": [
+        "F1",
+        "F5",
+        "F7",
+        "F8"
+      ],
+      "narration": "To actually crash a skyscraper elevator, you have to beat four separate mechanical traps stacked from roof to basement."
+    },
+    {
+      "segment_id": "S05",
+      "chapter": 1,
+      "beat_role": "mechanism",
+      "visual_type": "stock_broll",
+      "visual_direction": "Real close-up footage of multiple parallel steel elevator cables moving smoothly inside a modern machine room.",
+      "hud_text": "4 TO 8 CABLES",
+      "sfx_cue": "mechanical_hum",
+      "facts_used": [
+        "F1"
+      ],
+      "narration": "Start with the biggest movie lie of all: the single lonely rope. No skyscraper elevator hangs from one cord. Look above any high-rise cabin, and you will find 4 to 8 separate braided steel cables running side by side."
+    },
+    {
+      "segment_id": "S06",
+      "chapter": 1,
+      "beat_role": "mechanism",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Close-up pan across the top hitch plate and braided steel strands gripping the grooved steel drive wheel.",
+      "hud_text": null,
+      "sfx_cue": null,
+      "facts_used": [
+        "F1"
+      ],
+      "narration": "Each cable is not a stiff metal rod, which would fatigue and crack from bending over a wheel thousands of times a day. Instead, dozens of tough piano-like steel wires are twisted into thick braids wrapped around a flexible core."
+    },
+    {
+      "segment_id": "S07",
+      "chapter": 1,
+      "beat_role": "escalation",
+      "visual_type": "minimal_hud_stat",
+      "visual_direction": "Clean matte editorial stat card emphasizing 12x cable safety margin.",
+      "hud_text": "12X SAFETY MARGIN",
+      "sfx_cue": "bass_drop",
+      "facts_used": [
+        "F2"
+      ],
+      "narration": "Here is the wild part. Engineers build these cables with an 8 to 12 times safety margin. Just one steel cable can hold the entire cabin packed shoulder to shoulder with riders. That is like hanging several small cars from a single metal braid."
+    },
+    {
+      "segment_id": "S08",
+      "chapter": 1,
+      "beat_role": "escalation",
+      "visual_type": "stock_broll",
+      "visual_direction": "Dramatic architectural view looking straight up a tall glass-and-steel skyscraper elevator hoistway.",
+      "hud_text": null,
+      "sfx_cue": null,
+      "facts_used": [
+        "F1",
+        "F2"
+      ],
+      "narration": "So if someone took giant bolt cutters and sliced three, four, or even five cables in a row, the remaining braid would still hold you fine. You would hear a loud metallic bang, nothing more. So how could the ride ever go rogue?"
+    },
+    {
+      "segment_id": "S09",
+      "chapter": 2,
+      "beat_role": "mechanism",
+      "visual_type": "stock_broll",
+      "visual_direction": "Modern city skyscraper skyline at dusk as office tower lights dim during a blackout.",
+      "hud_text": "TOTAL BLACKOUT",
+      "sfx_cue": "power_down",
+      "facts_used": [
+        "F4",
+        "F5"
+      ],
+      "narration": "Forget the cables snapping for a second. Imagine the whole city power grid dies mid-ride, or the roof motor completely burns out. Shouldn't gravity win right then and send you straight to the basement?"
+    },
+    {
+      "segment_id": "S10",
+      "chapter": 2,
+      "beat_role": "mechanism",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Pan across the top zone of the shaft cutaway from the cabin over the grooved drive wheel down to the heavy iron stack behind the wall.",
+      "hud_text": "IRON TWIN",
+      "sfx_cue": null,
+      "facts_used": [
+        "F3"
+      ],
+      "narration": "Not when your cabin has a hidden iron twin. Those steel cables loop up over a grooved steel drive wheel at the roof—like a giant bicycle pulley—and drop straight down the back wall to a massive stack of iron slabs."
+    },
+    {
+      "segment_id": "S11",
+      "chapter": 2,
+      "beat_role": "mechanism",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Mid-shaft cutaway framing comparing the elevator cabin on the left side with the heavy iron stack on the right.",
+      "hud_text": "45 PERCENT BALANCE",
+      "sfx_cue": null,
+      "facts_used": [
+        "F3"
+      ],
+      "narration": "Think of it like a giant vertical playground seesaw. Engineers load that iron twin to match the empty cabin plus 40 to 50 percent of a full crowd. That way, the motor never lifts the whole room. It only nudges the small difference in weight."
+    },
+    {
+      "segment_id": "S12",
+      "chapter": 2,
+      "beat_role": "twist",
+      "visual_type": "hero_clip",
+      "visual_direction": "Dramatic cinematic shot inside a skyscraper elevator shaft as the heavy cast-iron block plunges downward on the right track while the illuminated cabin shoots upward on the left.",
+      "hud_text": "UPWARD PULL",
+      "sfx_cue": null,
+      "facts_used": [
+        "F3",
+        "F4"
+      ],
+      "narration": "Now picture riding alone at midnight. That iron stack behind the wall is heavier than you and the cabin combined. Lose the top brake now, and you will not fall down. The heavy iron plunges, catapulting your cabin straight into the roof."
+    },
+    {
+      "segment_id": "S13",
+      "chapter": 2,
+      "beat_role": "mechanism",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Top machine room zoom on the cutaway highlighting the coiled spring clamps gripping the steel drive drum.",
+      "hud_text": "SPRING CLAMP",
+      "sfx_cue": null,
+      "facts_used": [
+        "F5"
+      ],
+      "narration": "To keep a blackout from turning the roof into a launchpad, engineers flipped how the top brake works. A heavy spring-loaded clamp squeezes the drive wheel shut by default, just like a giant mousetrap waiting to snap."
+    },
+    {
+      "segment_id": "S14",
+      "chapter": 2,
+      "beat_role": "escalation",
+      "visual_type": "minimal_hud_stat",
+      "visual_direction": "Clean matte dark stat card emphasizing fail-safe spring lock when electricity cuts out.",
+      "hud_text": "NO POWER LOCK",
+      "sfx_cue": null,
+      "facts_used": [
+        "F5"
+      ],
+      "narration": "Electricity is only used to pull those clamps open while you move. The millisecond power fails, the magnets die and the springs snap shut. The wheel freezes dead. Okay—but what if every cable snaps right below that frozen wheel?"
+    },
+    {
+      "segment_id": "S15",
+      "chapter": 3,
+      "beat_role": "mechanism",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Top-right zoom on the cutaway highlighting the thin secondary loop cable and round spinning speed wheel in the machine room.",
+      "hud_text": "SPEED TRAP",
+      "sfx_cue": "gear_spin",
+      "facts_used": [
+        "F7"
+      ],
+      "narration": "Now we hit trap number three—the pure mechanical trick that made modern skylines possible. Running down the shaft wall is one extra, skinny cable looped around a spinning speed trap bolted to the roof."
+    },
+    {
+      "segment_id": "S16",
+      "chapter": 3,
+      "beat_role": "mechanism",
+      "visual_type": "stock_broll",
+      "visual_direction": "Close-up real footage of a hand pulling a car seatbelt sharply until the mechanical ratchet catches and locks.",
+      "hud_text": null,
+      "sfx_cue": "ratchet_click",
+      "facts_used": [
+        "F7"
+      ],
+      "narration": "It works exactly like your car seatbelt. Pull a seatbelt slowly, and it glides out smoothly without a fight. Yank it too fast in a sudden stop, and a hidden latch locks it rock-solid in a heartbeat."
+    },
+    {
+      "segment_id": "S17",
+      "chapter": 3,
+      "beat_role": "mechanism",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Macro cutaway zoom on the spinning wheel showing hinged weighted arms swinging outward into stationary steel notches.",
+      "hud_text": "15 PERCENT OVERSPEED",
+      "sfx_cue": null,
+      "facts_used": [
+        "F7"
+      ],
+      "narration": "As your cabin rides, it spins that wheel at the same pace. The instant you drop 15 to 40 percent faster than normal, weighted arms fling outward. They catch on heavy steel teeth and freeze that skinny loop dead."
+    },
+    {
+      "segment_id": "S18",
+      "chapter": 3,
+      "beat_role": "mechanism",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Tight zoom beneath the elevator cabin on the cutaway showing fiery-orange angled steel wedge jaws pressing against the vertical rails.",
+      "hud_text": "STEEL JAWS",
+      "sfx_cue": null,
+      "facts_used": [
+        "F7"
+      ],
+      "narration": "Your cabin keeps dropping for a split second while that skinny cable stands still. That sudden tug yanks a steel lever tucked under your feet. The lever shoves angled steel jaws straight against the vertical metal rails on both sides."
+    },
+    {
+      "segment_id": "S19",
+      "chapter": 3,
+      "beat_role": "mechanism",
+      "visual_type": "hero_clip",
+      "visual_direction": "Extreme macro cinematic shot underneath an elevator car as angled steel wedge jaws slam onto the rushing vertical guide rail with bright fiery friction sparks until it shudders to a stop.",
+      "hud_text": "ZERO ELECTRICITY",
+      "sfx_cue": "metal_screech",
+      "facts_used": [
+        "F7"
+      ],
+      "narration": "Picture jamming a metal doorstop under a slamming door. The harder gravity pulls the cabin down, the tighter those steel jaws bite into the rails. Your own weight becomes the brake—with zero computers and zero electricity."
+    },
+    {
+      "segment_id": "S20",
+      "chapter": 3,
+      "beat_role": "brief_history",
+      "visual_type": "archival_footage",
+      "visual_direction": "Historical 1854 engraving of Elisha Otis demonstrating his safety hoist at the New York Crystal Palace exhibition.",
+      "hud_text": "NEW YORK 1854",
+      "sfx_cue": "crowd_gasp",
+      "facts_used": [
+        "F6"
+      ],
+      "narration": "Before this existed, nobody wanted to live above the fifth floor. In 1854, at the New York Crystal Palace, inventor Elisha Otis stood on a raised platform before a packed crowd. He ordered an assistant to chop the single rope with an axe. The platform dropped inches, the jaws bit, and Otis tipped his hat: all safe, gentlemen. Skyscrapers were born that afternoon."
+    },
+    {
+      "segment_id": "S21",
+      "chapter": 4,
+      "beat_role": "escalation",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Smooth vertical downward pan along the lower concrete shaft cutaway racing toward the pit floor.",
+      "hud_text": "FINAL TRAP",
+      "sfx_cue": null,
+      "facts_used": [
+        "F8"
+      ],
+      "narration": "Now push the nightmare to the absolute extreme. Suppose every cable snaps, the spring clamp fails, and the steel jaws somehow vanish into thin air. Even then, the shaft itself refuses to let you hit full speed."
+    },
+    {
+      "segment_id": "S22",
+      "chapter": 4,
+      "beat_role": "mechanism",
+      "visual_type": "stock_broll",
+      "visual_direction": "Architectural shot looking straight down a deep narrow concrete skyscraper shaft.",
+      "hud_text": "AIR CUSHION",
+      "sfx_cue": null,
+      "facts_used": [
+        "F8"
+      ],
+      "narration": "A skyscraper shaft is a tight concrete tube. A falling cabin traps a massive column of air underneath it. Put your thumb over a bike pump and push down—the squeezed air pushes straight back, acting like a natural air cushion."
+    },
+    {
+      "segment_id": "S23",
+      "chapter": 4,
+      "beat_role": "mechanism",
+      "visual_type": "cutaway_pan",
+      "visual_direction": "Bottom pit zoom on the cutaway spotlighting two massive vertical cylindrical hydraulic oil shock absorber pistons bolted to the floor.",
+      "hud_text": "OIL SHOCK PIT",
+      "sfx_cue": "hydraulic_hiss",
+      "facts_used": [
+        "F8"
+      ],
+      "narration": "Waiting at the very bottom of the pit is trap number four: giant oil shock absorbers taller than a person. Like oversized pogo sticks packed with thick motor oil, they compress slowly on impact to soak up the crash energy."
+    },
+    {
+      "segment_id": "S24",
+      "chapter": 4,
+      "beat_role": "twist",
+      "visual_type": "stock_broll",
+      "visual_direction": "Sweeping aerial drone shot climbing up the glass facade of a supertall megatower piercing the clouds.",
+      "hud_text": "500M STEEL LIMIT",
+      "sfx_cue": null,
+      "facts_used": [
+        "F9"
+      ],
+      "narration": "Ironically, after solving how to keep elevators from falling, engineers hit a totally different wall: the steel cables themselves. Past 500 meters—about 1,640 feet—the hanging steel weighs as much as several school buses and snaps under its own weight."
+    },
+    {
+      "segment_id": "S25",
+      "chapter": 4,
+      "beat_role": "finale",
+      "visual_type": "stock_broll",
+      "visual_direction": "Sleek modern skyscraper elevator doors gliding shut inside a bright high-altitude glass lobby overlooking a city skyline.",
+      "hud_text": "1,000M REACH",
+      "sfx_cue": "elevator_ding",
+      "facts_used": [
+        "F10"
+      ],
+      "narration": "That is why mega-towers like the Jeddah Tower are ditching steel for featherlight carbon-fiber belts that can climb a full 1,000 meters in one nonstop ride. Next time those doors slide shut on the 80th floor, relax. Gravity wants you down, but four ruthless mechanical traps refuse to let it win."
+    }
+  ]
+}

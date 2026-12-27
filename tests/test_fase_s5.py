@@ -26,10 +26,13 @@ from studio.packaging import (
 )
 
 
+FIXTURES_DIR = PROJECT_ROOT / "tests" / "fixtures"
+
+
 class TestFaseS5(unittest.TestCase):
     def test_timestamps_attributions_and_tags_limit(self) -> None:
         plan = VisualPlan.model_validate_json(
-            (PROJECT_ROOT / "episodes" / "ep01_e2e_test" / "visual_plan.json").read_text(
+            (FIXTURES_DIR / "sample_landscape" / "visual_plan.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -64,7 +67,7 @@ class TestFaseS5(unittest.TestCase):
             ep_dir.mkdir(parents=True)
             for fname in ("brief.json", "outline.json", "narasi.txt", "vo.wav", "visual_plan.json"):
                 shutil.copy(
-                    PROJECT_ROOT / "episodes" / "ep02_shorts_test" / fname,
+                    FIXTURES_DIR / "sample_short" / fname,
                     ep_dir / fname,
                 )
 
@@ -80,8 +83,15 @@ class TestFaseS5(unittest.TestCase):
     def test_flask_packaging_and_cli(self) -> None:
         app = studio_server.create_app()
         client = app.test_client()
-        r = client.get("/api/packaging/ep00_smoke_test")
-        self.assertEqual(r.status_code, 200)
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            ep_dir = tmp / "episodes" / "ep_fixture_pkg"
+            ep_dir.mkdir(parents=True)
+            for fname in ("brief.json", "outline.json", "narasi.txt", "vo.wav", "visual_plan.json"):
+                shutil.copy(FIXTURES_DIR / "sample_short" / fname, ep_dir / fname)
+            with patch.object(cfg, "PROJECT_ROOT", tmp):
+                r = client.get("/api/packaging/ep_fixture_pkg")
+                self.assertEqual(r.status_code, 200)
 
         r_bad = client.get("/api/packaging/..%2F..%2F.env")
         self.assertIn(r_bad.status_code, (400, 403, 404))
@@ -89,7 +99,7 @@ class TestFaseS5(unittest.TestCase):
         with patch(
             "studio.packaging.generate_youtube_package",
             return_value={
-                "episode_id": "ep01_e2e_test",
+                "episode_id": "ep_fixture_pkg",
                 "upload_target": "youtube_main",
                 "canvas_format": "landscape",
                 "titles": ["T1"],
@@ -98,8 +108,21 @@ class TestFaseS5(unittest.TestCase):
             },
         ):
             parser = cli.build_parser()
-            args = parser.parse_args(["package", "--episode", "episodes/ep01_e2e_test"])
+            args = parser.parse_args(["package", "--episode", "episodes/ep_fixture_pkg"])
             self.assertEqual(args.func(args), 0)
+
+    def test_no_tests_read_real_episodes_dir(self) -> None:
+        """Guardrail: unit tests must use tests/fixtures/ or tempfile, never real PROJECT_ROOT/episodes/<ep>."""
+        import re
+
+        tests_dir = PROJECT_ROOT / "tests"
+        pat = re.compile(r'PROJECT_ROOT\s*/\s*["\']episodes["\']\s*/')
+        for py in sorted(tests_dir.glob("test_*.py")):
+            txt = py.read_text(encoding="utf-8")
+            self.assertIsNone(
+                pat.search(txt),
+                f"{py.name} reads directly from real episodes folder; use tests/fixtures/ or tempfile instead.",
+            )
 
 
 if __name__ == "__main__":

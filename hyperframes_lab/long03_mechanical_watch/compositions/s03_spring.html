@@ -1,0 +1,78 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0B0C0F;
+    }
+    #s03-stage {
+      position: absolute;
+      inset: 0;
+      background: #F2EFE9;
+    }
+    .left-spiral {
+      position: absolute;
+      left: 192px;
+      top: 190px;
+      width: 680px;
+      height: 680px;
+    }
+    .right-copy {
+      position: absolute;
+      left: 960px;
+      top: 300px;
+      width: 760px;
+    }
+    .title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 86px;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: #0B0C0F;
+    }
+    .accent {
+      color: #E05A47;
+    }
+    .sub {
+      margin-top: 20px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 34px;
+      line-height: 1.35;
+      color: #334155;
+    }
+  </style>
+  <div id="root" data-composition-id="s03_spring" data-width="1920" data-height="1080">
+    <div id="s03-stage">
+      <div class="left-spiral">
+        <svg viewBox="0 0 680 680" width="680" height="680" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="340" cy="340" r="270" fill="none" stroke="rgba(11,12,15,0.20)" stroke-width="5" />
+          <g id="s03-coil">
+            <path
+              d="M 340 340 m 0 -28 a 28 28 0 1 1 -1 0 m 1 -36 a 64 64 0 1 1 -2 0 m 2 -36 a 100 100 0 1 1 -2 0 m 2 -36 a 136 136 0 1 1 -2 0 m 2 -36 a 172 172 0 1 1 -2 0 m 2 -36 a 208 208 0 1 1 -2 0"
+              fill="none"
+              stroke="#0B0C0F"
+              stroke-width="10"
+              stroke-linecap="round"
+            />
+          </g>
+          <circle cx="340" cy="340" r="20" fill="#E05A47" />
+        </svg>
+      </div>
+      <div class="right-copy">
+        <div id="s03-title" class="title">LIKE A COILED<br /><span class="accent">TAPE MEASURE</span></div>
+        <div id="s03-sub" class="sub">Gears roll a thin steel ribbon tighter and tighter—packing hours of motion into pure tension.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s03-stage", { x: 1920 }, { x: 0, duration: 0.48, ease: "expo.out" }, 0);
+    tl.fromTo("#s03-coil", { rotation: 0, scale: 1.06, svgOrigin: "340 340" }, { rotation: 720, scale: 0.82, duration: 11.8, ease: "power2.inOut" }, 0.4);
+    tl.fromTo("#s03-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.25);
+    tl.fromTo("#s03-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 0.45);
+    window.__timelines["s03_spring"] = tl;
+  </script>
+</template>

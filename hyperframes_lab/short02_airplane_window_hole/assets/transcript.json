@@ -1,0 +1,1004 @@
+{
+  "duration": 52.932,
+  "scenes": {
+    "S1": [
+      0.0,
+      9.08
+    ],
+    "S2": [
+      9.62,
+      18.66
+    ],
+    "S3": [
+      19.2,
+      31.88
+    ],
+    "S4": [
+      32.3,
+      40.4
+    ],
+    "S5": [
+      40.94,
+      49.5
+    ],
+    "S6": [
+      50.1,
+      52.56
+    ]
+  },
+  "words": [
+    {
+      "id": "w0",
+      "scene": "S1",
+      "text": "Next",
+      "start": 0.0,
+      "end": 0.2
+    },
+    {
+      "id": "w1",
+      "scene": "S1",
+      "text": "time",
+      "start": 0.2,
+      "end": 0.54
+    },
+    {
+      "id": "w2",
+      "scene": "S1",
+      "text": "you",
+      "start": 0.54,
+      "end": 0.68
+    },
+    {
+      "id": "w3",
+      "scene": "S1",
+      "text": "sit",
+      "start": 0.68,
+      "end": 0.92
+    },
+    {
+      "id": "w4",
+      "scene": "S1",
+      "text": "by",
+      "start": 0.92,
+      "end": 1.16
+    },
+    {
+      "id": "w5",
+      "scene": "S1",
+      "text": "an",
+      "start": 1.16,
+      "end": 1.32
+    },
+    {
+      "id": "w6",
+      "scene": "S1",
+      "text": "airplane",
+      "start": 1.32,
+      "end": 1.62
+    },
+    {
+      "id": "w7",
+      "scene": "S1",
+      "text": "window,",
+      "start": 1.62,
+      "end": 2.18
+    },
+    {
+      "id": "w8",
+      "scene": "S1",
+      "text": "look",
+      "start": 2.48,
+      "end": 2.7
+    },
+    {
+      "id": "w9",
+      "scene": "S1",
+      "text": "closely",
+      "start": 2.7,
+      "end": 3.12
+    },
+    {
+      "id": "w10",
+      "scene": "S1",
+      "text": "at",
+      "start": 3.12,
+      "end": 3.32
+    },
+    {
+      "id": "w11",
+      "scene": "S1",
+      "text": "the",
+      "start": 3.32,
+      "end": 3.38
+    },
+    {
+      "id": "w12",
+      "scene": "S1",
+      "text": "bottom.",
+      "start": 3.38,
+      "end": 3.72
+    },
+    {
+      "id": "w13",
+      "scene": "S1",
+      "text": "There's",
+      "start": 4.38,
+      "end": 4.62
+    },
+    {
+      "id": "w14",
+      "scene": "S1",
+      "text": "a",
+      "start": 4.62,
+      "end": 4.74
+    },
+    {
+      "id": "w15",
+      "scene": "S1",
+      "text": "tiny",
+      "start": 4.74,
+      "end": 5.12
+    },
+    {
+      "id": "w16",
+      "scene": "S1",
+      "text": "one-millimeter",
+      "start": 5.12,
+      "end": 5.94
+    },
+    {
+      "id": "w17",
+      "scene": "S1",
+      "text": "hole",
+      "start": 5.94,
+      "end": 6.46
+    },
+    {
+      "id": "w18",
+      "scene": "S1",
+      "text": "and",
+      "start": 6.84,
+      "end": 7.0
+    },
+    {
+      "id": "w19",
+      "scene": "S1",
+      "text": "it's",
+      "start": 7.0,
+      "end": 7.18
+    },
+    {
+      "id": "w20",
+      "scene": "S1",
+      "text": "there",
+      "start": 7.18,
+      "end": 7.4
+    },
+    {
+      "id": "w21",
+      "scene": "S1",
+      "text": "to",
+      "start": 7.4,
+      "end": 7.6
+    },
+    {
+      "id": "w22",
+      "scene": "S1",
+      "text": "keep",
+      "start": 7.6,
+      "end": 7.82
+    },
+    {
+      "id": "w23",
+      "scene": "S1",
+      "text": "the",
+      "start": 7.82,
+      "end": 7.98
+    },
+    {
+      "id": "w24",
+      "scene": "S1",
+      "text": "cabin",
+      "start": 7.98,
+      "end": 8.32
+    },
+    {
+      "id": "w25",
+      "scene": "S1",
+      "text": "from",
+      "start": 8.32,
+      "end": 8.56
+    },
+    {
+      "id": "w26",
+      "scene": "S1",
+      "text": "exploding.",
+      "start": 8.56,
+      "end": 9.08
+    },
+    {
+      "id": "w27",
+      "scene": "S2",
+      "text": "At",
+      "start": 9.62,
+      "end": 9.76
+    },
+    {
+      "id": "w28",
+      "scene": "S2",
+      "text": "thirty-five",
+      "start": 9.76,
+      "end": 10.24
+    },
+    {
+      "id": "w29",
+      "scene": "S2",
+      "text": "thousand",
+      "start": 10.24,
+      "end": 10.86
+    },
+    {
+      "id": "w30",
+      "scene": "S2",
+      "text": "feet,",
+      "start": 10.86,
+      "end": 11.16
+    },
+    {
+      "id": "w31",
+      "scene": "S2",
+      "text": "the",
+      "start": 11.54,
+      "end": 11.66
+    },
+    {
+      "id": "w32",
+      "scene": "S2",
+      "text": "outside",
+      "start": 11.66,
+      "end": 12.0
+    },
+    {
+      "id": "w33",
+      "scene": "S2",
+      "text": "air",
+      "start": 12.0,
+      "end": 12.48
+    },
+    {
+      "id": "w34",
+      "scene": "S2",
+      "text": "is",
+      "start": 12.48,
+      "end": 12.68
+    },
+    {
+      "id": "w35",
+      "scene": "S2",
+      "text": "freezing",
+      "start": 12.68,
+      "end": 13.12
+    },
+    {
+      "id": "w36",
+      "scene": "S2",
+      "text": "and",
+      "start": 13.12,
+      "end": 13.4
+    },
+    {
+      "id": "w37",
+      "scene": "S2",
+      "text": "razor-thin.",
+      "start": 13.4,
+      "end": 14.1
+    },
+    {
+      "id": "w38",
+      "scene": "S2",
+      "text": "To",
+      "start": 14.74,
+      "end": 14.88
+    },
+    {
+      "id": "w39",
+      "scene": "S2",
+      "text": "keep",
+      "start": 14.88,
+      "end": 15.08
+    },
+    {
+      "id": "w40",
+      "scene": "S2",
+      "text": "you",
+      "start": 15.08,
+      "end": 15.28
+    },
+    {
+      "id": "w41",
+      "scene": "S2",
+      "text": "breathing,",
+      "start": 15.28,
+      "end": 15.66
+    },
+    {
+      "id": "w42",
+      "scene": "S2",
+      "text": "the",
+      "start": 16.12,
+      "end": 16.22
+    },
+    {
+      "id": "w43",
+      "scene": "S2",
+      "text": "cabin",
+      "start": 16.22,
+      "end": 16.6
+    },
+    {
+      "id": "w44",
+      "scene": "S2",
+      "text": "is",
+      "start": 16.6,
+      "end": 16.78
+    },
+    {
+      "id": "w45",
+      "scene": "S2",
+      "text": "pressurized",
+      "start": 16.78,
+      "end": 17.5
+    },
+    {
+      "id": "w46",
+      "scene": "S2",
+      "text": "like",
+      "start": 17.5,
+      "end": 17.72
+    },
+    {
+      "id": "w47",
+      "scene": "S2",
+      "text": "a",
+      "start": 17.72,
+      "end": 17.84
+    },
+    {
+      "id": "w48",
+      "scene": "S2",
+      "text": "giant",
+      "start": 17.84,
+      "end": 18.26
+    },
+    {
+      "id": "w49",
+      "scene": "S2",
+      "text": "balloon.",
+      "start": 18.26,
+      "end": 18.66
+    },
+    {
+      "id": "w50",
+      "scene": "S3",
+      "text": "An",
+      "start": 19.2,
+      "end": 19.32
+    },
+    {
+      "id": "w51",
+      "scene": "S3",
+      "text": "airplane",
+      "start": 19.32,
+      "end": 19.64
+    },
+    {
+      "id": "w52",
+      "scene": "S3",
+      "text": "window",
+      "start": 19.64,
+      "end": 20.24
+    },
+    {
+      "id": "w53",
+      "scene": "S3",
+      "text": "isn't",
+      "start": 20.24,
+      "end": 20.58
+    },
+    {
+      "id": "w54",
+      "scene": "S3",
+      "text": "one",
+      "start": 20.58,
+      "end": 20.8
+    },
+    {
+      "id": "w55",
+      "scene": "S3",
+      "text": "sheet",
+      "start": 20.8,
+      "end": 21.06
+    },
+    {
+      "id": "w56",
+      "scene": "S3",
+      "text": "of",
+      "start": 21.06,
+      "end": 21.22
+    },
+    {
+      "id": "w57",
+      "scene": "S3",
+      "text": "glass",
+      "start": 21.22,
+      "end": 21.54
+    },
+    {
+      "id": "w58",
+      "scene": "S3",
+      "text": "it's",
+      "start": 22.12,
+      "end": 22.38
+    },
+    {
+      "id": "w59",
+      "scene": "S3",
+      "text": "three",
+      "start": 22.38,
+      "end": 22.64
+    },
+    {
+      "id": "w60",
+      "scene": "S3",
+      "text": "acrylic",
+      "start": 22.64,
+      "end": 23.02
+    },
+    {
+      "id": "w61",
+      "scene": "S3",
+      "text": "panes.",
+      "start": 23.02,
+      "end": 23.76
+    },
+    {
+      "id": "w62",
+      "scene": "S3",
+      "text": "That",
+      "start": 24.22,
+      "end": 24.46
+    },
+    {
+      "id": "w63",
+      "scene": "S3",
+      "text": "tiny",
+      "start": 24.46,
+      "end": 24.84
+    },
+    {
+      "id": "w64",
+      "scene": "S3",
+      "text": "bleed",
+      "start": 24.84,
+      "end": 25.12
+    },
+    {
+      "id": "w65",
+      "scene": "S3",
+      "text": "hole",
+      "start": 25.12,
+      "end": 25.56
+    },
+    {
+      "id": "w66",
+      "scene": "S3",
+      "text": "sits",
+      "start": 25.56,
+      "end": 25.86
+    },
+    {
+      "id": "w67",
+      "scene": "S3",
+      "text": "in",
+      "start": 25.86,
+      "end": 26.12
+    },
+    {
+      "id": "w68",
+      "scene": "S3",
+      "text": "the",
+      "start": 26.12,
+      "end": 26.22
+    },
+    {
+      "id": "w69",
+      "scene": "S3",
+      "text": "middle",
+      "start": 26.22,
+      "end": 26.4
+    },
+    {
+      "id": "w70",
+      "scene": "S3",
+      "text": "pane,",
+      "start": 26.4,
+      "end": 26.8
+    },
+    {
+      "id": "w71",
+      "scene": "S3",
+      "text": "letting",
+      "start": 27.26,
+      "end": 27.52
+    },
+    {
+      "id": "w72",
+      "scene": "S3",
+      "text": "cabin",
+      "start": 27.52,
+      "end": 27.94
+    },
+    {
+      "id": "w73",
+      "scene": "S3",
+      "text": "air",
+      "start": 27.94,
+      "end": 28.24
+    },
+    {
+      "id": "w74",
+      "scene": "S3",
+      "text": "pass",
+      "start": 28.24,
+      "end": 28.58
+    },
+    {
+      "id": "w75",
+      "scene": "S3",
+      "text": "through",
+      "start": 28.58,
+      "end": 28.92
+    },
+    {
+      "id": "w76",
+      "scene": "S3",
+      "text": "so",
+      "start": 28.92,
+      "end": 29.1
+    },
+    {
+      "id": "w77",
+      "scene": "S3",
+      "text": "only",
+      "start": 29.1,
+      "end": 29.52
+    },
+    {
+      "id": "w78",
+      "scene": "S3",
+      "text": "the",
+      "start": 29.52,
+      "end": 29.72
+    },
+    {
+      "id": "w79",
+      "scene": "S3",
+      "text": "thick",
+      "start": 29.72,
+      "end": 29.96
+    },
+    {
+      "id": "w80",
+      "scene": "S3",
+      "text": "outer",
+      "start": 29.96,
+      "end": 30.24
+    },
+    {
+      "id": "w81",
+      "scene": "S3",
+      "text": "pane",
+      "start": 30.24,
+      "end": 30.64
+    },
+    {
+      "id": "w82",
+      "scene": "S3",
+      "text": "takes",
+      "start": 30.64,
+      "end": 31.04
+    },
+    {
+      "id": "w83",
+      "scene": "S3",
+      "text": "the",
+      "start": 31.04,
+      "end": 31.24
+    },
+    {
+      "id": "w84",
+      "scene": "S3",
+      "text": "full",
+      "start": 31.24,
+      "end": 31.46
+    },
+    {
+      "id": "w85",
+      "scene": "S3",
+      "text": "pressure.",
+      "start": 31.46,
+      "end": 31.88
+    },
+    {
+      "id": "w86",
+      "scene": "S4",
+      "text": "If",
+      "start": 32.3,
+      "end": 32.38
+    },
+    {
+      "id": "w87",
+      "scene": "S4",
+      "text": "that",
+      "start": 32.38,
+      "end": 32.58
+    },
+    {
+      "id": "w88",
+      "scene": "S4",
+      "text": "outer",
+      "start": 32.58,
+      "end": 32.88
+    },
+    {
+      "id": "w89",
+      "scene": "S4",
+      "text": "pane",
+      "start": 32.88,
+      "end": 33.32
+    },
+    {
+      "id": "w90",
+      "scene": "S4",
+      "text": "ever",
+      "start": 33.32,
+      "end": 33.54
+    },
+    {
+      "id": "w91",
+      "scene": "S4",
+      "text": "cracks,",
+      "start": 33.54,
+      "end": 33.96
+    },
+    {
+      "id": "w92",
+      "scene": "S4",
+      "text": "the",
+      "start": 34.48,
+      "end": 34.58
+    },
+    {
+      "id": "w93",
+      "scene": "S4",
+      "text": "middle",
+      "start": 34.58,
+      "end": 34.76
+    },
+    {
+      "id": "w94",
+      "scene": "S4",
+      "text": "pane",
+      "start": 34.76,
+      "end": 35.1
+    },
+    {
+      "id": "w95",
+      "scene": "S4",
+      "text": "acts",
+      "start": 35.1,
+      "end": 35.52
+    },
+    {
+      "id": "w96",
+      "scene": "S4",
+      "text": "as",
+      "start": 35.52,
+      "end": 35.78
+    },
+    {
+      "id": "w97",
+      "scene": "S4",
+      "text": "a",
+      "start": 35.78,
+      "end": 35.9
+    },
+    {
+      "id": "w98",
+      "scene": "S4",
+      "text": "full-strength",
+      "start": 35.9,
+      "end": 36.52
+    },
+    {
+      "id": "w99",
+      "scene": "S4",
+      "text": "backup",
+      "start": 36.52,
+      "end": 36.94
+    },
+    {
+      "id": "w100",
+      "scene": "S4",
+      "text": "shield",
+      "start": 36.94,
+      "end": 37.38
+    },
+    {
+      "id": "w101",
+      "scene": "S4",
+      "text": "holding",
+      "start": 37.94,
+      "end": 38.24
+    },
+    {
+      "id": "w102",
+      "scene": "S4",
+      "text": "the",
+      "start": 38.24,
+      "end": 38.44
+    },
+    {
+      "id": "w103",
+      "scene": "S4",
+      "text": "cabin",
+      "start": 38.44,
+      "end": 38.68
+    },
+    {
+      "id": "w104",
+      "scene": "S4",
+      "text": "safe",
+      "start": 38.68,
+      "end": 39.08
+    },
+    {
+      "id": "w105",
+      "scene": "S4",
+      "text": "while",
+      "start": 39.08,
+      "end": 39.38
+    },
+    {
+      "id": "w106",
+      "scene": "S4",
+      "text": "the",
+      "start": 39.38,
+      "end": 39.52
+    },
+    {
+      "id": "w107",
+      "scene": "S4",
+      "text": "pilots",
+      "start": 39.52,
+      "end": 39.9
+    },
+    {
+      "id": "w108",
+      "scene": "S4",
+      "text": "descend.",
+      "start": 39.9,
+      "end": 40.4
+    },
+    {
+      "id": "w109",
+      "scene": "S5",
+      "text": "And",
+      "start": 40.94,
+      "end": 41.04
+    },
+    {
+      "id": "w110",
+      "scene": "S5",
+      "text": "because",
+      "start": 41.04,
+      "end": 41.28
+    },
+    {
+      "id": "w111",
+      "scene": "S5",
+      "text": "air",
+      "start": 41.28,
+      "end": 41.6
+    },
+    {
+      "id": "w112",
+      "scene": "S5",
+      "text": "flows",
+      "start": 41.6,
+      "end": 41.98
+    },
+    {
+      "id": "w113",
+      "scene": "S5",
+      "text": "through",
+      "start": 41.98,
+      "end": 42.3
+    },
+    {
+      "id": "w114",
+      "scene": "S5",
+      "text": "the",
+      "start": 42.3,
+      "end": 42.44
+    },
+    {
+      "id": "w115",
+      "scene": "S5",
+      "text": "hole,",
+      "start": 42.44,
+      "end": 42.74
+    },
+    {
+      "id": "w116",
+      "scene": "S5",
+      "text": "it",
+      "start": 43.22,
+      "end": 43.3
+    },
+    {
+      "id": "w117",
+      "scene": "S5",
+      "text": "also",
+      "start": 43.3,
+      "end": 43.58
+    },
+    {
+      "id": "w118",
+      "scene": "S5",
+      "text": "drains",
+      "start": 43.58,
+      "end": 44.02
+    },
+    {
+      "id": "w119",
+      "scene": "S5",
+      "text": "moisture",
+      "start": 44.02,
+      "end": 44.58
+    },
+    {
+      "id": "w120",
+      "scene": "S5",
+      "text": "between",
+      "start": 44.58,
+      "end": 44.86
+    },
+    {
+      "id": "w121",
+      "scene": "S5",
+      "text": "the",
+      "start": 44.86,
+      "end": 45.06
+    },
+    {
+      "id": "w122",
+      "scene": "S5",
+      "text": "panes",
+      "start": 45.06,
+      "end": 45.66
+    },
+    {
+      "id": "w123",
+      "scene": "S5",
+      "text": "stopping",
+      "start": 46.04,
+      "end": 46.48
+    },
+    {
+      "id": "w124",
+      "scene": "S5",
+      "text": "frost",
+      "start": 46.48,
+      "end": 46.94
+    },
+    {
+      "id": "w125",
+      "scene": "S5",
+      "text": "from",
+      "start": 46.94,
+      "end": 47.24
+    },
+    {
+      "id": "w126",
+      "scene": "S5",
+      "text": "blocking",
+      "start": 47.24,
+      "end": 47.6
+    },
+    {
+      "id": "w127",
+      "scene": "S5",
+      "text": "your",
+      "start": 47.6,
+      "end": 47.82
+    },
+    {
+      "id": "w128",
+      "scene": "S5",
+      "text": "view",
+      "start": 47.82,
+      "end": 48.14
+    },
+    {
+      "id": "w129",
+      "scene": "S5",
+      "text": "at",
+      "start": 48.14,
+      "end": 48.34
+    },
+    {
+      "id": "w130",
+      "scene": "S5",
+      "text": "minus",
+      "start": 48.34,
+      "end": 48.68
+    },
+    {
+      "id": "w131",
+      "scene": "S5",
+      "text": "sixty",
+      "start": 48.68,
+      "end": 49.1
+    },
+    {
+      "id": "w132",
+      "scene": "S5",
+      "text": "degrees.",
+      "start": 49.1,
+      "end": 49.5
+    },
+    {
+      "id": "w133",
+      "scene": "S6",
+      "text": "One",
+      "start": 50.1,
+      "end": 50.3
+    },
+    {
+      "id": "w134",
+      "scene": "S6",
+      "text": "tiny",
+      "start": 50.3,
+      "end": 50.64
+    },
+    {
+      "id": "w135",
+      "scene": "S6",
+      "text": "hole.",
+      "start": 50.64,
+      "end": 50.98
+    },
+    {
+      "id": "w136",
+      "scene": "S6",
+      "text": "Two",
+      "start": 51.36,
+      "end": 51.52
+    },
+    {
+      "id": "w137",
+      "scene": "S6",
+      "text": "lifesaving",
+      "start": 51.52,
+      "end": 52.16
+    },
+    {
+      "id": "w138",
+      "scene": "S6",
+      "text": "jobs.",
+      "start": 52.16,
+      "end": 52.56
+    }
+  ]
+}

@@ -20,11 +20,11 @@ export const ProcessFlow: React.FC<Props> = ({ data, canvasFormat }) => {
       style={{
         display: "flex",
         flexDirection: "column",
-        gap: isPortrait ? 28 : 36,
+        gap: isPortrait ? 16 : 36,
         backgroundColor: THEME.surface,
         border: `1px solid ${THEME.grid}`,
         borderRadius: 10,
-        padding: isPortrait ? "40px 32px" : "48px 56px",
+        padding: isPortrait ? "24px 24px" : "48px 56px",
       }}
     >
       <div>
@@ -96,11 +96,11 @@ export const ProcessFlow: React.FC<Props> = ({ data, canvasFormat }) => {
                   border: `1.5px solid ${node.accent ? THEME.amber : THEME.grid}`,
                   borderTop: `4px solid ${accentColor}`,
                   borderRadius: 8,
-                  padding: isPortrait ? "24px 24px" : "28px 24px",
+                  padding: isPortrait ? "14px 18px" : "28px 24px",
                   opacity: nodeOpacity,
                   display: "flex",
                   flexDirection: "column",
-                  gap: 8,
+                  gap: isPortrait ? 4 : 8,
                 }}
               >
                 <div
@@ -138,7 +138,7 @@ export const ProcessFlow: React.FC<Props> = ({ data, canvasFormat }) => {
 
               {idx < nodes.length - 1 ? (
                 isPortrait ? (
-                  <svg width="36" height="44" viewBox="0 0 36 44">
+                  <svg width="32" height="28" viewBox="0 0 36 44">
                     <line
                       x1="18"
                       y1="2"

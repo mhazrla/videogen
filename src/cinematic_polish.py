@@ -14,6 +14,49 @@ from PIL import Image, ImageDraw
 
 from src.overlay_builder import _pick_font, resolve_canvas_size
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+ASSETS_OVERLAYS_DIR = PROJECT_ROOT / "assets" / "overlays"
+
+
+def ensure_soft_vignette_overlay(
+    canvas_format: str = "landscape",
+    out_path: Path | None = None,
+    edge_alpha: int = 51,
+) -> Path:
+    """Generate or reuse assets/overlays/soft_vignette_dark_18.png (18-22% #050810 radial edge)."""
+    width, height = resolve_canvas_size(canvas_format)
+    if out_path is None:
+        fname = (
+            "soft_vignette_dark_18_portrait.png"
+            if canvas_format == "portrait"
+            else "soft_vignette_dark_18.png"
+        )
+        out_path = ASSETS_OVERLAYS_DIR / fname
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if out_path.exists() and out_path.stat().st_size > 512:
+        try:
+            with Image.open(out_path) as im:
+                if im.size == (width, height):
+                    return out_path
+        except Exception:
+            pass
+
+    yy, xx = np.mgrid[0:height, 0:width].astype(np.float32)
+    nx = (xx - width * 0.5) / max(1.0, width * 0.5)
+    ny = (yy - height * 0.5) / max(1.0, height * 0.5)
+    radius = np.sqrt(nx * nx + ny * ny)
+    # Center stays completely transparent (<= 0.42), edges ramp smoothly to edge_alpha (~20%)
+    ramp = np.clip((radius - 0.42) / 0.78, 0.0, 1.0)
+    alpha = (np.power(ramp, 1.6) * float(np.clip(edge_alpha, 10, 90))).astype(np.uint8)
+
+    rgba = np.zeros((height, width, 4), dtype=np.uint8)
+    rgba[..., 0] = 5   # #05
+    rgba[..., 1] = 8   # #08
+    rgba[..., 2] = 16  # #10
+    rgba[..., 3] = alpha
+    Image.fromarray(rgba, mode="RGBA").save(out_path)
+    return out_path
+
 
 def asset_thumb_filename(asset_filename: str, clip_start_sec: float | None = None) -> str:
     """Return deterministic asset-keyed thumbnail filename (never keyed by beat_index)."""
@@ -63,10 +106,14 @@ def trim_scan_border(
     return bgr
 
 _STAT_UNIT_RE = re.compile(
-    r"(?<![A-Za-z0-9\-/.,])((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?[\s\-]*(?:million|billion|thousand)?[\s\-]*"
-    r"(?:tons?|feet|foot|miles?|meters?|kilometers?|km|gallons?|liters?|percent|%|years?|"
-    r"pumps?|engines?|locks?|gates?|pounds?|lbs|psi|mph|degrees?|stories|floors|seconds?|minutes?|hours?|"
-    r"megawatts?|kilowatts?))\b",
+    r"(?<![A-Za-z0-9\-/.,])((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?[\s\-]*"
+    r"(?:meters?\s+per\s+second\s+squared|m/s\^?2|m/s²|meters?\s+per\s+second|m/s|"
+    r"miles?\s+per\s+hour|mph|km/h|kph|kilometers?\s+per\s+hour|"
+    r"pounds?\s+per\s+square\s+inch|psi|"
+    r"millimeters?|mm|people\s+per\s+hour|passengers\s+per\s+hour|riders\s+per\s+hour|"
+    r"(?:million|billion|thousand)?[\s\-]*(?:tons?|feet|foot|miles?|meters?|kilometers?|km|"
+    r"gallons?|liters?|percent|%|years?|pumps?|engines?|gates?|pounds?|lbs|"
+    r"degrees?|°|stories|floors|seconds?|minutes?|hours?|megawatts?|kilowatts?)))\b",
     re.IGNORECASE,
 )
 _NUMBER_WORD_UNIT_RE = re.compile(
@@ -77,11 +124,36 @@ _NUMBER_WORD_UNIT_RE = re.compile(
 _YEAR_RE = re.compile(r"(?<![A-Za-z0-9\-/])\b(1[5-9]\d{2}|20[0-2]\d)\b")
 
 
-def _idiomatic_label_for_unit(val_lower: str) -> str:
+def _idiomatic_label_for_unit(val_lower: str, context_text: str = "") -> str:
     """Map matched stat value/unit to a clean idiomatic documentary sub-label."""
+    ctx = (context_text or "").lower()
+    if "per second squared" in val_lower or "m/s2" in val_lower or "m/s^2" in val_lower or "m/s²" in val_lower:
+        return "DECELERATION LIMIT"
+    if any(u in val_lower for u in ("miles per hour", "mph", "km/h", "kph", "kilometers per hour", "kilometer per hour")):
+        return "SPEED"
+    if "pounds per square inch" in val_lower or "psi" in val_lower:
+        if any(k in ctx for k in ("hydraulic", "fluid", "oil", "brake", "actuator")):
+            return "HYDRAULIC PRESSURE"
+        return "PRESSURE"
+    if "per second" in val_lower or "m/s" in val_lower:
+        return "SPEED"
+    if "per hour" in val_lower:
+        return "HOURLY CAPACITY"
+    if "mm" in val_lower or "millimeter" in val_lower:
+        return "SAFETY CLEARANCE"
+    if "degree" in val_lower or "°" in val_lower:
+        return "INCLINE ANGLE" if any(k in ctx for k in ("incline", "angle", "slope", "step", "escalator")) else "PERFORMANCE SPEC"
     if any(u in val_lower for u in ("ton", "pound", "lb")):
         return "TOTAL WEIGHT"
-    if any(u in val_lower for u in ("feet", "foot", "meter", "storie", "floor")):
+    if any(u in val_lower for u in ("feet", "foot", "meter")):
+        if any(k in ctx for k in ("span", "long", "length", "wide", "width", "trough", "bridge", "canal", "aqueduct", "across", "tunnel", "runway", "track")):
+            return "SPAN LENGTH"
+        if any(k in ctx for k in ("structure", "chamber", "hull", "vessel", "ship", "arch", "deck")) and not any(
+            v in ctx for v in ("tall", "high", "height", "deep", "depth", "tower", "stories", "floors", "lift", "drop", "above", "below")
+        ):
+            return "STRUCTURE SCALE"
+        return "VERTICAL SCALE"
+    if any(u in val_lower for u in ("storie", "floor")):
         return "VERTICAL SCALE"
     if any(u in val_lower for u in ("mile", "kilometer", "km")):
         return "TOTAL SPAN"
@@ -122,6 +194,9 @@ def extract_stat_callouts(
         m = _STAT_UNIT_RE.search(text)
         if m:
             val = re.sub(r"[\s\-]+", " ", m.group(1)).strip().upper()
+            val = re.sub(r"\bMILES?\s+PER\s+HOUR\b", "MPH", val)
+            val = re.sub(r"\bKILOMETERS?\s+PER\s+HOUR\b", "KM/H", val)
+            val = re.sub(r"\bPOUNDS?\s+PER\s+SQUARE\s+INCH\b", "PSI", val)
             # Reject singular "1" followed by plural unit (e.g. "1 ENGINES")
             num_part = val.split()[0]
             if num_part == "1" and len(val.split()) > 1 and val.split()[1].endswith("S"):
@@ -129,14 +204,14 @@ def extract_stat_callouts(
             if m:
                 if val.endswith(" TON") and num_part != "1":
                     val += "S"
-                lbl = _idiomatic_label_for_unit(val.lower())
+                lbl = _idiomatic_label_for_unit(val.lower(), text)
                 candidates.append((b_idx, start_s, dur_s, is_ch_start, val, lbl))
                 continue
 
         m2 = _NUMBER_WORD_UNIT_RE.search(text)
         if m2:
             val = f"{m2.group(1)} {m2.group(2)}".upper()
-            lbl = _idiomatic_label_for_unit(val.lower())
+            lbl = _idiomatic_label_for_unit(val.lower(), text)
             candidates.append((b_idx, start_s, dur_s, is_ch_start, val, lbl))
             continue
 

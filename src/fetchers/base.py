@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 from src.schemas import AssetMetadata
 
 DEFAULT_USER_AGENT = (
-    "DocuPipeline/1.0 (Automated Documentary Pipeline; contact@example.com)"
+    "VideogenStudio/1.0 (https://github.com/mhazrla/videogen)"
 )
 
 

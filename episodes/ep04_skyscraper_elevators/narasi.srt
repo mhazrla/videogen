@@ -1,0 +1,380 @@
+1
+00:00:00,000 --> 00:00:03,580
+You are on the 80th floor when the lights flicker and every
+
+2
+00:00:03,580 --> 00:00:05,960
+steel cable above you snaps at once.
+
+3
+00:00:06,460 --> 00:00:08,060
+In movies, that is the end.
+
+4
+00:00:08,540 --> 00:00:12,240
+In real life, you drop barely a few feet before locking dead,
+
+5
+00:00:12,700 --> 00:00:17,780
+using zero electricity. Even weirder, lose the main brake on an empty
+
+6
+00:00:17,780 --> 00:00:19,360
+ride and you do not drop.
+
+7
+00:00:19,920 --> 00:00:23,880
+You fall straight up into the roof to actually crash a skyscraper
+
+8
+00:00:23,880 --> 00:00:28,740
+elevator. You have to beat four separate mechanical traps stacked from roof
+
+9
+00:00:28,740 --> 00:00:32,200
+to basement. Start with the biggest movie, Lie of All.
+
+10
+00:00:32,660 --> 00:00:37,320
+The single lonely rope. No skyscraper elevator hangs from one cord.
+
+11
+00:00:37,840 --> 00:00:41,760
+Look above any high-rise cabin and you will find four to eight
+
+12
+00:00:41,760 --> 00:00:45,280
+separate braided steel cables running side by side.
+
+13
+00:00:45,760 --> 00:00:48,140
+Each cable is not a stiff metal rod,
+
+14
+00:00:48,500 --> 00:00:52,680
+which would fatigue and crack from bending over a wheel thousands of
+
+15
+00:00:52,680 --> 00:00:58,280
+times a day. Instead, dozens of tough piano-like steel wires are twisted
+
+16
+00:00:58,280 --> 00:01:01,180
+into thick braids wrapped around a flexible core.
+
+17
+00:01:01,640 --> 00:01:03,080
+Here is the wild part.
+
+18
+00:01:03,600 --> 00:01:07,760
+Engineers build these cables with an 8 to 12 times safety margin.
+
+19
+00:01:08,340 --> 00:01:12,520
+Just one steel cable can hold the entire cabin packed shoulder to
+
+20
+00:01:12,520 --> 00:01:17,040
+shoulder with riders. That is like hanging several small cars from a
+
+21
+00:01:17,040 --> 00:01:21,040
+single metal braid. So if someone took giant bolt cutters and sliced
+
+22
+00:01:21,040 --> 00:01:24,380
+three, four, or even five cables in a row,
+
+23
+00:01:24,380 --> 00:01:27,440
+the remaining braid would still hold you fine.
+
+24
+00:01:27,880 --> 00:01:31,040
+You would hear a loud metallic bang, nothing more.
+
+25
+00:01:31,440 --> 00:01:33,400
+So how could the ride ever go rogue?
+
+26
+00:01:33,880 --> 00:01:35,860
+Forget the cables snapping for a second.
+
+27
+00:01:36,380 --> 00:01:41,400
+Imagine the whole city power grid dies mid-ride or the roof motor
+
+28
+00:01:41,400 --> 00:01:45,860
+completely burns out. Shouldn't gravity win right then and send you straight
+
+29
+00:01:45,860 --> 00:01:49,460
+to the basement? Not when your cabin has a hidden iron twin.
+
+30
+00:01:50,040 --> 00:01:54,020
+Those steel cables loop up over a grooved steel drive wheel at
+
+31
+00:01:54,020 --> 00:01:58,440
+the roof like a giant bicycle pulley and drop straight down the
+
+32
+00:01:58,440 --> 00:02:01,440
+back wall to a massive stack of iron slabs.
+
+33
+00:02:01,820 --> 00:02:04,980
+Think of it like a giant vertical playground seesaw.
+
+34
+00:02:05,400 --> 00:02:09,820
+Engineers load that iron twin to match the empty cabin plus 40
+
+35
+00:02:09,820 --> 00:02:11,720
+to 50 % of a full crowd.
+
+36
+00:02:12,180 --> 00:02:15,120
+That way, the motor never lifts the whole room.
+
+37
+00:02:15,580 --> 00:02:18,120
+It only nudges the small difference in weight.
+
+38
+00:02:18,460 --> 00:02:20,820
+Now picture riding alone at midnight.
+
+39
+00:02:20,820 --> 00:02:24,760
+That iron stack behind the wall is heavier than you and the
+
+40
+00:02:24,760 --> 00:02:29,000
+cabin combined. Lose the top brake now and you will not fall
+
+41
+00:02:29,000 --> 00:02:34,280
+down. The heavy iron plunges, catapulting your cabin straight into the roof.
+
+42
+00:02:34,720 --> 00:02:37,820
+To keep a blackout from turning the roof into a launch pad,
+
+43
+00:02:38,280 --> 00:02:40,720
+engineers flipped how the top brake works.
+
+44
+00:02:41,360 --> 00:02:46,360
+A heavy spring-loaded clamp squeezes the drive wheel shut by default just
+
+45
+00:02:46,360 --> 00:02:48,840
+like a giant mousetrap waiting to snap.
+
+46
+00:02:48,840 --> 00:02:53,120
+Electricity is only used to pull those clamps open while you move.
+
+47
+00:02:53,620 --> 00:02:58,320
+The millisecond power fails, the magnets die, and the spring snaps shut.
+
+48
+00:02:58,840 --> 00:03:03,260
+The wheel freezes dead. Okay, but what if every cable snaps right
+
+49
+00:03:03,260 --> 00:03:06,920
+below that frozen wheel? Now we hit trap number three,
+
+50
+00:03:07,460 --> 00:03:11,140
+the pure mechanical trick that made modern skylines possible.
+
+51
+00:03:11,760 --> 00:03:14,140
+Running down the shaft wall is one extra.
+
+52
+00:03:14,640 --> 00:03:18,760
+Skinny cable looped around a spinning speed trap bolted to the roof.
+
+53
+00:03:19,260 --> 00:03:21,520
+It works exactly like your car seatbelt.
+
+54
+00:03:21,960 --> 00:03:26,220
+Pull a seatbelt slowly and it glides out smoothly without a fight.
+
+55
+00:03:26,760 --> 00:03:30,220
+Yank it too fast in a sudden stop and a hidden latch
+
+56
+00:03:30,220 --> 00:03:32,200
+locks it rock solid in a heartbeat.
+
+57
+00:03:32,700 --> 00:03:36,300
+As your cabin rides, it spins that wheel at the same pace.
+
+58
+00:03:36,960 --> 00:03:41,380
+The instant you drop 15 to 40 % faster than normal weighted
+
+59
+00:03:41,380 --> 00:03:45,900
+arms fling outward, they catch on heavy steel teeth and freeze that
+
+60
+00:03:45,900 --> 00:03:49,900
+skinny loop dead. Your cabin keeps dropping for a split second while
+
+61
+00:03:49,900 --> 00:03:51,760
+that skinny cable stands still.
+
+62
+00:03:52,320 --> 00:03:55,900
+That sudden tug yanks a steel lever tucked under your feet.
+
+63
+00:03:56,360 --> 00:04:00,920
+The lever shoves angled steel jaw straight against the vertical metal rails
+
+64
+00:04:00,920 --> 00:04:05,800
+on both sides, pictured jamming a metal doorstop under a slamming door.
+
+65
+00:04:06,320 --> 00:04:10,880
+The harder gravity pulls the cabin down, the tighter those steel jaws
+
+66
+00:04:10,880 --> 00:04:14,200
+bite into the rails. Your own weight becomes the break,
+
+67
+00:04:14,200 --> 00:04:17,380
+with zero computers and zero electricity.
+
+68
+00:04:18,140 --> 00:04:21,660
+Before this existed, nobody wanted to live above the fifth floor.
+
+69
+00:04:22,180 --> 00:04:26,400
+In 1854, at the New York Crystal Palace,
+
+70
+00:04:26,960 --> 00:04:31,920
+inventor Elisha Otis stood on a raised platform before a packed crowd.
+
+71
+00:04:32,420 --> 00:04:35,520
+He ordered an assistant to chop the single rope with an axe.
+
+72
+00:04:36,080 --> 00:04:40,520
+The platform dropped inches, the jaws bit and Otis tipped his hat,
+
+73
+00:04:40,980 --> 00:04:45,180
+all safe gentlemen. Skyscrapers were born that afternoon.
+
+74
+00:04:45,780 --> 00:04:48,360
+Now push the nightmare to the absolute extreme.
+
+75
+00:04:48,940 --> 00:04:52,140
+Suppose every cable snaps, the spring clamp fails,
+
+76
+00:04:52,700 --> 00:04:56,000
+and the steel jaws somehow vanish into thin air.
+
+77
+00:04:56,400 --> 00:05:00,500
+Even then, the shaft itself refuses to let you hit full speed.
+
+78
+00:05:01,040 --> 00:05:04,080
+A skyscraper shaft is a tight concrete tube.
+
+79
+00:05:04,560 --> 00:05:08,140
+A falling cabin traps a massive column of air underneath it.
+
+80
+00:05:08,400 --> 00:05:10,940
+Put your thumb over a bike pump and push down.
+
+81
+00:05:10,940 --> 00:05:15,840
+The squeezed air pushes straight back, acting like a natural air cushion.
+
+82
+00:05:16,400 --> 00:05:19,740
+Waiting at the very bottom of the pit is trap number four.
+
+83
+00:05:20,320 --> 00:05:23,440
+Giant oil shock absorbers taller than a person.
+
+84
+00:05:23,980 --> 00:05:27,440
+Like oversized pogo sticks packed with thick motor oil,
+
+85
+00:05:27,880 --> 00:05:31,320
+they compress slowly on impact to soak up the crash energy.
+
+86
+00:05:31,880 --> 00:05:35,560
+Ironically, after solving how to keep elevators from falling,
+
+87
+00:05:36,140 --> 00:05:38,460
+engineers hit a totally different wall.
+
+88
+00:05:38,460 --> 00:05:45,780
+The steel cables themselves. Past 500 meters, about 1,640 feet,
+
+89
+00:05:46,340 --> 00:05:50,280
+the hanging steel weighs as much as several school buses and snaps
+
+90
+00:05:50,280 --> 00:05:54,080
+under its own weight. That is why mega towers like the Jeddah
+
+91
+00:05:54,080 --> 00:05:58,800
+Tower are ditching steel for feather-light carbon fiber belts that can climb
+
+92
+00:05:58,800 --> 00:06:02,200
+a full 1,000 meters in one non-stop ride.
+
+93
+00:06:02,580 --> 00:06:06,060
+Next time those doors slide shut on the 80th floor,
+
+94
+00:06:06,500 --> 00:06:12,320
+relax. Gravity wants you down, but four ruthless mechanical traps refuse to
+
+95
+00:06:12,320 --> 00:06:12,820
+let it win.
+

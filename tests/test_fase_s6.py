@@ -122,8 +122,15 @@ class TestFaseS6(unittest.TestCase):
         self.assertEqual(len(data["gemini_tts"]["all"]), 30)
 
         for ep in ("ep00_smoke_test", "ep01_e2e_test", "ep02_shorts_test"):
-            b = BriefConfig.model_validate_json(
-                (PROJECT_ROOT / "episodes" / ep / "brief.json").read_text(encoding="utf-8")
+            b = BriefConfig.model_validate(
+                {
+                    "episode_id": ep,
+                    "title": f"Legacy {ep}",
+                    "topic": "Historical engineering documentary",
+                    "target_duration_minutes": 2.0,
+                    "era_context": "1960s",
+                    "search_era_keywords": ["apollo", "nasa"],
+                }
             )
             self.assertEqual(b.tts_provider, "edge_tts")
             self.assertEqual(b.tts_mode, "single")

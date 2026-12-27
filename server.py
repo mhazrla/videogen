@@ -8,6 +8,7 @@ from pathlib import Path
 from flask import Flask, jsonify, request, send_file, send_from_directory
 from waitress import serve
 
+from src.companion_planner import create_companion_short_folders
 from studio.briefs import (
     AVAILABLE_VOICES,
     analyze_reference_style,
@@ -68,6 +69,14 @@ logger = logging.getLogger("studio.server")
 
 def create_app() -> Flask:
     app = Flask(__name__, static_folder=str(WEB_DIR), static_url_path="")
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+
+    @app.after_request
+    def _no_cache_spa_assets(resp):
+        path = request.path or ""
+        if path == "/" or path.endswith((".js", ".css", ".html")):
+            resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        return resp
 
     @app.get("/api/health")
     def api_health():
@@ -108,6 +117,7 @@ def create_app() -> Flask:
                 api_key=str(payload.get("api_key", "")),
                 priority=int(payload.get("priority", 10)),
                 enabled=bool(payload.get("enabled", True)),
+                model=str(payload.get("model", "")),
             )
             return jsonify({"ok": True, "key": created}), 201
         except ValueError as exc:
@@ -211,6 +221,36 @@ def create_app() -> Flask:
     def api_briefs_episodes():
         return jsonify({"ok": True, "episodes": list_episodes(), "history": list_brief_history()})
 
+    @app.post("/api/briefs/episodes/<episode_id>/spawn-shorts")
+    def api_spawn_companion_shorts(episode_id: str):
+        payload = request.get_json(silent=True) or {}
+        try:
+            ep_dir = safe_resolve_under(STUDIO_ROOT / "episodes", Path(episode_id).name)
+        except ValueError:
+            return jsonify({"ok": False, "error": "Invalid episode_id"}), 400
+        if not (ep_dir / "brief.json").exists():
+            return jsonify({"ok": False, "error": "Episode brief.json not found"}), 404
+        count = max(1, min(2, int(payload.get("count", 1))))
+
+        def _spawn_task(ctx):
+            ctx.log(f"Planning {count} companion Short(s) for {episode_id}...")
+            ctx.set_progress(40)
+            created = create_companion_short_folders(ep_dir, count=count)
+            ctx.set_progress(100)
+            return {
+                "episode_id": episode_id,
+                "created": [p.name for p in created],
+                "paths": [str(p) for p in created],
+            }
+
+        job = get_job_manager().submit(
+            job_type="spawn_shorts",
+            title=f"Spawn Shorts: {episode_id}",
+            episode_id=episode_id,
+            fn=_spawn_task,
+        )
+        return jsonify({"ok": True, "job": job}), 202
+
     @app.get("/api/briefs/voices")
     def api_briefs_voices():
         return jsonify(
@@ -273,6 +313,19 @@ def create_app() -> Flask:
         def _task(ctx):
             ctx.log(f"Membuat brief.json untuk '{topic[:50]}'...")
             ctx.set_progress(40)
+            raw_motion_flag = payload.get("enable_motion_diagrams")
+            eff_motion_flag = bool(raw_motion_flag) if raw_motion_flag is not None else None
+            raw_motion_ratio = payload.get("motion_diagram_ratio")
+            eff_motion_ratio = (
+                float(raw_motion_ratio)
+                if raw_motion_ratio is not None and str(raw_motion_ratio).strip() != ""
+                else None
+            )
+            eff_color_grade = payload.get("color_grade_preset") or payload.get("color_grade")
+
+            raw_auto_src = payload.get("auto_select_sources")
+            eff_auto_src = bool(raw_auto_src) if raw_auto_src is not None else None
+
             res = generate_brief(
                 topic=topic,
                 episode_id=payload.get("episode_id"),
@@ -281,6 +334,7 @@ def create_app() -> Flask:
                 upload_target=payload.get("upload_target", "youtube_main"),
                 canvas_format=payload.get("canvas_format"),
                 target_duration_minutes=payload.get("target_duration_minutes"),
+                narrative_style=payload.get("narrative_style"),
                 voice=payload.get("voice"),
                 style_preset_id=payload.get("style_preset_id"),
                 hook_angle=payload.get("hook_angle"),
@@ -305,7 +359,7 @@ def create_app() -> Flask:
                 show_archive_badge=payload.get("show_archive_badge"),
                 show_chapter_lower_third=payload.get("show_chapter_lower_third"),
                 chapter_transition_style=payload.get("chapter_transition_style"),
-                color_grade_preset=payload.get("color_grade_preset"),
+                color_grade_preset=eff_color_grade,
                 enable_hook_pacing=payload.get("enable_hook_pacing"),
                 enable_stat_callouts=payload.get("enable_stat_callouts"),
                 enable_auto_sfx=payload.get("enable_auto_sfx"),
@@ -314,8 +368,10 @@ def create_app() -> Flask:
                 vision_qc_max_retries=payload.get("vision_qc_max_retries"),
                 companion_of=payload.get("companion_of"),
                 portrait_framing=payload.get("portrait_framing"),
-                enable_motion_diagrams=payload.get("enable_motion_diagrams"),
-                motion_diagram_ratio=payload.get("motion_diagram_ratio"),
+                enable_motion_diagrams=eff_motion_flag,
+                motion_diagram_ratio=eff_motion_ratio,
+                auto_companion_shorts=int(payload.get("auto_companion_shorts") or 0),
+                auto_select_sources=eff_auto_src,
                 enable_room_tone_fallback=payload.get("enable_room_tone_fallback"),
                 create_episode=bool(payload.get("create_episode", True)),
             )
@@ -396,19 +452,39 @@ def create_app() -> Flask:
         stop_after = payload.get("stop_after") or None
         force = bool(payload.get("force", False))
         clean_work = bool(payload.get("clean_work", False))
+        include_companions = bool(payload.get("include_companions", False))
+        auto_shutdown = bool(payload.get("auto_shutdown", False))
+        script_override = Path(payload["script_override"]) if payload.get("script_override") else None
+        plan_only = bool(payload.get("plan_only", False))
+        render_from_blueprint = bool(payload.get("render_from_blueprint", False))
+        low_cpu = bool(payload.get("low_cpu", False))
 
-        job = get_job_manager().submit(
-            job_type="pipeline_run",
-            title=f"Pipeline {episode_id} ({start_from} -> {stop_after or '04'})",
-            episode_id=episode_id,
-            fn=lambda ctx: run_pipeline_stages(
+        def _run_with_optional_shutdown(ctx):
+            res = run_pipeline_stages(
                 episode_dir=ep_dir,
                 start_from=start_from,
                 stop_after=stop_after,
                 force=force,
                 clean_work=clean_work,
                 job_ctx=ctx,
-            ),
+                include_companions=include_companions,
+                script_override=script_override,
+                plan_only=plan_only,
+                render_from_blueprint=render_from_blueprint,
+                low_cpu=low_cpu,
+            )
+            if auto_shutdown and sys.platform == "win32":
+                import subprocess
+                ctx.log("Auto-Shutdown enabled: scheduling Windows shutdown in 60s (use Cancel Shutdown to abort).")
+                subprocess.run(["shutdown", "/s", "/t", "60"], check=False)
+                res["auto_shutdown_scheduled"] = True
+            return res
+
+        job = get_job_manager().submit(
+            job_type="pipeline_run",
+            title=f"Pipeline {episode_id} ({start_from} -> {stop_after or '04'})",
+            episode_id=episode_id,
+            fn=_run_with_optional_shutdown,
         )
         return jsonify({"ok": True, "job": job}), 202
 
@@ -532,6 +608,96 @@ def create_app() -> Flask:
         if not target.exists():
             return jsonify({"ok": False, "error": f"{fname} not found"}), 404
         return send_file(str(target), as_attachment=True, download_name=f"{episode_id}_{fname}")
+
+    # --- Fase S11: CapCut Draft Exporter, Multi-Channel Profiles, Niche Presets & Auto-Shutdown ---
+    @app.post("/api/episodes/<episode_id>/export-capcut")
+    def api_export_capcut(episode_id: str):
+        from src.capcut_exporter import export_capcut_draft
+
+        payload = request.get_json(silent=True) or {}
+        try:
+            ep_dir = safe_resolve_under(STUDIO_ROOT / "episodes", Path(episode_id).name)
+        except ValueError:
+            return jsonify({"ok": False, "error": "Invalid episode_id"}), 400
+        if not ep_dir.exists():
+            return jsonify({"ok": False, "error": "Episode not found"}), 404
+        try:
+            res = export_capcut_draft(ep_dir, copy_to_capcut=bool(payload.get("copy_to_capcut", False)))
+            return jsonify({"ok": True, **res})
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.post("/api/system/cancel-shutdown")
+    def api_cancel_shutdown():
+        if sys.platform == "win32":
+            import subprocess
+            subprocess.run(["shutdown", "/a"], check=False)
+        return jsonify({"ok": True, "cancelled": True})
+
+    @app.get("/api/niche-presets")
+    def api_niche_presets():
+        from studio.profiles import list_niche_presets
+        return jsonify({"ok": True, "presets": list_niche_presets()})
+
+    @app.get("/api/profiles")
+    def api_list_profiles():
+        from studio.profiles import list_profiles
+        return jsonify({"ok": True, "profiles": list_profiles()})
+
+    @app.post("/api/profiles")
+    def api_save_profile():
+        from studio.profiles import save_profile
+        payload = request.get_json(silent=True) or {}
+        try:
+            saved = save_profile(payload)
+            return jsonify({"ok": True, "profile": saved})
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
+
+    @app.get("/api/profiles/<profile_id>")
+    def api_get_profile(profile_id: str):
+        from studio.profiles import get_profile
+        try:
+            return jsonify({"ok": True, "profile": get_profile(profile_id)})
+        except FileNotFoundError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+
+    @app.delete("/api/profiles/<profile_id>")
+    def api_delete_profile(profile_id: str):
+        from studio.profiles import delete_profile
+        deleted = delete_profile(profile_id)
+        return jsonify({"ok": True, "deleted": deleted})
+
+    @app.post("/api/profiles/<profile_id>/duplicate")
+    def api_duplicate_profile(profile_id: str):
+        from studio.profiles import duplicate_profile
+        payload = request.get_json(silent=True) or {}
+        try:
+            dup = duplicate_profile(profile_id, new_name=payload.get("name"))
+            return jsonify({"ok": True, "profile": dup})
+        except FileNotFoundError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+
+    @app.get("/api/profiles/<profile_id>/export")
+    def api_export_profile(profile_id: str):
+        from studio.profiles import export_profile_json
+        try:
+            raw = export_profile_json(profile_id)
+            return app.response_class(raw, mimetype="application/json")
+        except FileNotFoundError as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 404
+
+    @app.post("/api/profiles/import")
+    def api_import_profile():
+        from studio.profiles import import_profile_json
+        payload = request.get_json(silent=True) or {}
+        try:
+            raw = payload.get("json")
+            raw_str = json.dumps(raw) if isinstance(raw, dict) else str(raw or json.dumps(payload))
+            prof = import_profile_json(raw_str)
+            return jsonify({"ok": True, "profile": prof})
+        except Exception as exc:
+            return jsonify({"ok": False, "error": str(exc)}), 400
 
     # --- SPA Static Files ---
     @app.get("/")

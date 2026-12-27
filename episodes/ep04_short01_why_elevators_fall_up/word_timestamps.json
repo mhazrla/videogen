@@ -1,0 +1,322 @@
+[
+  {
+    "word": "If",
+    "start": 0.0,
+    "end": 0.1
+  },
+  {
+    "word": "an",
+    "start": 0.1,
+    "end": 0.18
+  },
+  {
+    "word": "elevator's",
+    "start": 0.18,
+    "end": 0.86
+  },
+  {
+    "word": "brakes",
+    "start": 0.86,
+    "end": 1.06
+  },
+  {
+    "word": "fail,",
+    "start": 1.06,
+    "end": 1.54
+  },
+  {
+    "word": "you",
+    "start": 1.76,
+    "end": 1.82
+  },
+  {
+    "word": "won't",
+    "start": 1.82,
+    "end": 2.1
+  },
+  {
+    "word": "fall",
+    "start": 2.1,
+    "end": 2.32
+  },
+  {
+    "word": "down.",
+    "start": 2.32,
+    "end": 2.74
+  },
+  {
+    "word": "You'll",
+    "start": 3.18,
+    "end": 3.28
+  },
+  {
+    "word": "fall",
+    "start": 3.28,
+    "end": 3.52
+  },
+  {
+    "word": "up.",
+    "start": 3.52,
+    "end": 3.82
+  },
+  {
+    "word": "Behind",
+    "start": 4.28,
+    "end": 4.36
+  },
+  {
+    "word": "the",
+    "start": 4.36,
+    "end": 4.58
+  },
+  {
+    "word": "shaft",
+    "start": 4.58,
+    "end": 4.82
+  },
+  {
+    "word": "wall",
+    "start": 4.82,
+    "end": 5.18
+  },
+  {
+    "word": "hangs",
+    "start": 5.18,
+    "end": 5.58
+  },
+  {
+    "word": "a",
+    "start": 5.58,
+    "end": 5.76
+  },
+  {
+    "word": "hidden",
+    "start": 5.76,
+    "end": 6.04
+  },
+  {
+    "word": "iron",
+    "start": 6.04,
+    "end": 6.48
+  },
+  {
+    "word": "twin.",
+    "start": 6.48,
+    "end": 6.86
+  },
+  {
+    "word": "It",
+    "start": 7.42,
+    "end": 7.5
+  },
+  {
+    "word": "matches",
+    "start": 7.5,
+    "end": 7.86
+  },
+  {
+    "word": "the",
+    "start": 7.86,
+    "end": 8.12
+  },
+  {
+    "word": "empty",
+    "start": 8.12,
+    "end": 8.42
+  },
+  {
+    "word": "cabin",
+    "start": 8.42,
+    "end": 8.88
+  },
+  {
+    "word": "plus",
+    "start": 8.88,
+    "end": 9.14
+  },
+  {
+    "word": "half",
+    "start": 9.14,
+    "end": 9.5
+  },
+  {
+    "word": "a",
+    "start": 9.5,
+    "end": 9.6
+  },
+  {
+    "word": "full",
+    "start": 9.6,
+    "end": 9.8
+  },
+  {
+    "word": "crowd.",
+    "start": 9.8,
+    "end": 10.22
+  },
+  {
+    "word": "So",
+    "start": 10.74,
+    "end": 10.8
+  },
+  {
+    "word": "riding",
+    "start": 10.8,
+    "end": 11.16
+  },
+  {
+    "word": "alone",
+    "start": 11.16,
+    "end": 11.56
+  },
+  {
+    "word": "means",
+    "start": 11.56,
+    "end": 12.18
+  },
+  {
+    "word": "that",
+    "start": 12.18,
+    "end": 12.4
+  },
+  {
+    "word": "iron",
+    "start": 12.4,
+    "end": 12.74
+  },
+  {
+    "word": "stack",
+    "start": 12.74,
+    "end": 13.06
+  },
+  {
+    "word": "outweighs",
+    "start": 13.06,
+    "end": 13.72
+  },
+  {
+    "word": "you.",
+    "start": 13.72,
+    "end": 13.9
+  },
+  {
+    "word": "Lose",
+    "start": 14.3,
+    "end": 14.54
+  },
+  {
+    "word": "the",
+    "start": 14.54,
+    "end": 14.72
+  },
+  {
+    "word": "roof",
+    "start": 14.72,
+    "end": 14.9
+  },
+  {
+    "word": "brake",
+    "start": 14.9,
+    "end": 15.24
+  },
+  {
+    "word": "and",
+    "start": 15.24,
+    "end": 15.54
+  },
+  {
+    "word": "that",
+    "start": 15.54,
+    "end": 15.7
+  },
+  {
+    "word": "iron",
+    "start": 15.7,
+    "end": 16.1
+  },
+  {
+    "word": "plunges,",
+    "start": 16.1,
+    "end": 16.84
+  },
+  {
+    "word": "catapulting",
+    "start": 17.18,
+    "end": 17.88
+  },
+  {
+    "word": "you",
+    "start": 17.88,
+    "end": 18.0
+  },
+  {
+    "word": "upward.",
+    "start": 18.0,
+    "end": 18.32
+  },
+  {
+    "word": "That's",
+    "start": 18.92,
+    "end": 19.1
+  },
+  {
+    "word": "why",
+    "start": 19.1,
+    "end": 19.3
+  },
+  {
+    "word": "electricity",
+    "start": 19.3,
+    "end": 19.86
+  },
+  {
+    "word": "holds",
+    "start": 19.86,
+    "end": 20.3
+  },
+  {
+    "word": "elevator",
+    "start": 20.3,
+    "end": 20.72
+  },
+  {
+    "word": "brakes",
+    "start": 20.72,
+    "end": 21.1
+  },
+  {
+    "word": "open.",
+    "start": 21.1,
+    "end": 21.52
+  },
+  {
+    "word": "Cut",
+    "start": 22.06,
+    "end": 22.2
+  },
+  {
+    "word": "power",
+    "start": 22.2,
+    "end": 22.68
+  },
+  {
+    "word": "and",
+    "start": 22.68,
+    "end": 22.98
+  },
+  {
+    "word": "springs",
+    "start": 22.98,
+    "end": 23.34
+  },
+  {
+    "word": "clamp",
+    "start": 23.34,
+    "end": 23.78
+  },
+  {
+    "word": "shut.",
+    "start": 23.78,
+    "end": 24.16
+  }
+]

@@ -8,6 +8,13 @@ interface Props {
   canvasFormat: CanvasFormat;
 }
 
+function inferDecimals(val: number): number {
+  if (!Number.isFinite(val) || Math.floor(val) === val) return 0;
+  const s = String(val);
+  const dot = s.indexOf(".");
+  return dot >= 0 ? Math.min(3, s.length - dot - 1) : 0;
+}
+
 export const ScaleComparison: React.FC<Props> = ({ data, canvasFormat }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -15,7 +22,7 @@ export const ScaleComparison: React.FC<Props> = ({ data, canvasFormat }) => {
 
   const items = Array.isArray(data?.items) ? data.items.slice(0, 4) : [];
   const maxVal = Math.max(
-    1,
+    1e-6,
     ...items.map((it) => (typeof it.value === "number" ? Math.abs(it.value) : 0))
   );
 
@@ -145,7 +152,10 @@ export const ScaleComparison: React.FC<Props> = ({ data, canvasFormat }) => {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {Math.round(displayVal).toLocaleString("en-US")}
+                  {displayVal.toLocaleString("en-US", {
+                    minimumFractionDigits: inferDecimals(item.value || 0),
+                    maximumFractionDigits: inferDecimals(item.value || 0),
+                  })}
                   {item.unit ? ` ${item.unit}` : ""}
                 </span>
               </div>

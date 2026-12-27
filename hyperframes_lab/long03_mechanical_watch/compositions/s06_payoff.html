@@ -1,0 +1,82 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0B0C0F;
+    }
+    .bg-photo {
+      position: absolute;
+      inset: 0;
+      opacity: 0.25;
+    }
+    .bg-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 35% 50%, rgba(11, 12, 15, 0.55) 0%, rgba(11, 12, 15, 0.96) 75%);
+    }
+    .safe-stage {
+      position: absolute;
+      left: 192px;
+      top: 250px;
+      width: 1200px;
+      height: 580px;
+    }
+    .num {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 132px;
+      line-height: 0.94;
+      color: #D4A359;
+    }
+    .hero {
+      margin-top: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 86px;
+      line-height: 0.98;
+      color: #FFFFFF;
+    }
+    .rule {
+      margin-top: 26px;
+      width: 240px;
+      height: 4px;
+      background: #E05A47;
+    }
+    .sub {
+      margin-top: 24px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 34px;
+      color: #F2EFE9;
+    }
+  </style>
+  <div id="root" data-composition-id="s06_payoff" data-width="1920" data-height="1080">
+    <div id="s06-bg" class="bg-photo" data-layout-ignore>
+      <img src="assets/img/watch_dial.jpg" alt="Mechanical watch dial" />
+    </div>
+    <div class="vignette" data-layout-ignore></div>
+    <div class="safe-stage">
+      <div id="s06-num" class="num">48 HOURS</div>
+      <div id="s06-hero" class="hero">PURE STEEL &amp; GRAVITY</div>
+      <div id="s06-rule" class="rule"></div>
+      <div id="s06-sub" class="sub">No battery. No circuit board. Just your wrist keeping time for a lifetime.</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s06-bg", { scale: 1.0 }, { scale: 1.08, duration: 14.0, ease: "none" }, 0);
+    tl.fromTo("#s06-num", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, 0);
+    tl.fromTo("#s06-hero", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 0.12);
+    tl.fromTo("#s06-rule", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, 0.3);
+    tl.fromTo("#s06-sub", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.55);
+    window.__timelines["s06_payoff"] = tl;
+  </script>
+</template>
